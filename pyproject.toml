@@ -18,7 +18,7 @@ plots = ["matplotlib>=3.7"]
 test = ["pytest>=7"]
 
 [project.urls]
-Repository = "https://github.com/VKHS/High-performance-power-spectral-bispectral-estimator-for-biomedical-signal-processing-applications"
+Repository = "https://github.com/VKHS/Power-Spectral-Bispectral-Estimator-Biomedical-Signal"
 Article = "https://doi.org/10.1016/j.vlsi.2024.102241"
 
 [tool.setuptools.packages.find]

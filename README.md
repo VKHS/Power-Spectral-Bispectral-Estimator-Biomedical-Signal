@@ -1,6 +1,6 @@
 # Memory-based radix-8 FFT power spectral and bispectral estimator
 
-[![ci](https://github.com/VKHS/High-performance-power-spectral-bispectral-estimator-for-biomedical-signal-processing-applications/actions/workflows/ci.yml/badge.svg)](https://github.com/VKHS/High-performance-power-spectral-bispectral-estimator-for-biomedical-signal-processing-applications/actions/workflows/ci.yml) [![DOI](https://img.shields.io/badge/DOI-10.1016%2Fj.vlsi.2024.102241-blue)](https://doi.org/10.1016/j.vlsi.2024.102241) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![ci](https://github.com/VKHS/Power-Spectral-Bispectral-Estimator-Biomedical-Signal/actions/workflows/ci.yml/badge.svg)](https://github.com/VKHS/Power-Spectral-Bispectral-Estimator-Biomedical-Signal/actions/workflows/ci.yml) [![DOI](https://img.shields.io/badge/DOI-10.1016%2Fj.vlsi.2024.102241-blue)](https://doi.org/10.1016/j.vlsi.2024.102241) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 Author of this repository: Abdolvahab Khalili Sadaghiani ([ORCID 0000-0003-4870-2768](https://orcid.org/0000-0003-4870-2768)).
 
@@ -863,7 +863,7 @@ please cite it as well:
 @software{KhaliliSadaghiani2026,
   author  = {Khalili Sadaghiani, Abdolvahab},
   title   = {Memory-based radix-8 {FFT} power spectral and bispectral estimator: models, reference {RTL} and figures},
-  url     = {https://github.com/VKHS/High-performance-power-spectral-bispectral-estimator-for-biomedical-signal-processing-applications},
+  url     = {https://github.com/VKHS/Power-Spectral-Bispectral-Estimator-Biomedical-Signal},
   year    = {2026},
   license = {MIT}
 }

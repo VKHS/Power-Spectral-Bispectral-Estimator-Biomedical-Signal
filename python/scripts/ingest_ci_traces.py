@@ -53,7 +53,7 @@ def main() -> int:
     ap.add_argument("--run", required=True, help="GitHub Actions run id")
     ap.add_argument("--commit", required=True, help="commit the run simulated")
     ap.add_argument("--created", required=True, help="time the run was created (UTC, ISO 8601)")
-    ap.add_argument("--repo", default="VKHS/High-performance-power-spectral-bispectral-estimator-for-biomedical-signal-processing-applications")
+    ap.add_argument("--repo", default="VKHS/Power-Spectral-Bispectral-Estimator-Biomedical-Signal")
     args = ap.parse_args()
 
     text = args.log.read_text(errors="replace")
