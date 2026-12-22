@@ -64,7 +64,7 @@ def test_readme_shows_every_panel_with_its_caption_one_per_row(entry):
 def test_every_image_in_the_readme_exists_and_none_shares_a_row():
     paths = [p for p in re.findall(r"!\[[^\]]*\]\(([^)]+\.(?:png|jpg|svg))\)", README) if not p.startswith("http")]
     paths += re.findall(r'<img src="([^"]+)"', README)
-    assert len(paths) == len(set(paths)) == 37 + 89  # 37 sheets, 89 large single plots
+    assert len(paths) == len(set(paths)) == 45 + 89  # 45 sheets, 89 large single plots
     for p in paths:
         assert (ROOT / p).is_file(), p
     for line in README.splitlines():  # the badges (remote images) share the first row; figures never share one

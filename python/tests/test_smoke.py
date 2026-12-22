@@ -1,6 +1,7 @@
 """Tests of the smoke test itself: it passes on a healthy checkout, and it fails when the things it guards go stale."""
 from __future__ import annotations
 
+import dataclasses
 import shutil
 import subprocess
 import sys
@@ -40,7 +41,7 @@ def test_every_check_is_registered_once_and_documented():
     names = [n for n, _, _ in smoke.CHECKS]
     assert len(names) == len(set(names))
     assert {"environment", "layout", "generated_rtl", "golden_vectors", "schedule", "fft_model", "psd_model", "bispectrum_model",
-            "bispectrum_theory", "trispectrum_theory", "trispectrum_model", "synthetic_dataset",
+            "bispectrum_theory", "trispectrum_theory", "trispectrum_model", "synthetic_dataset", "paper_structures",
             "model_composer_files", "model_composer_model", "verilog_lint", "icarus_testbenches", "xsim_testbenches",
             "figure_framework", "figures_present"} <= set(names)
     for _, _, meta in smoke.CHECKS:
@@ -159,6 +160,34 @@ def test_a_stale_model_composer_file_is_detected(monkeypatch):
     monkeypatch.setattr(g, "bundle_text", lambda *a, **k: real(*a, **k) + "// stale\n")
     r = _by_name(smoke.run_checks(["model_composer_files"]))["model_composer_files"]
     assert r.status == "FAIL" and "bt_psd_mc_bundle.v" in r.detail and "gen_mc.py" in r.detail
+
+
+def test_a_changed_table_or_drawing_of_the_paper_is_detected(monkeypatch):
+    from btpsd import crunet, paperdata
+
+    r = _by_name(smoke.run_checks(["paper_structures"]))["paper_structures"]
+    assert r.status == "PASS" and "45 + 21 of 128" in r.detail and "24 multiples" in r.detail, r.detail
+    table1, load = paperdata.table1, crunet.load
+
+    def late():
+        t = table1()
+        t["R3"] = {clock: None if clock == 3 else word for clock, word in t["R3"].items()}
+        return t
+
+    monkeypatch.setattr(paperdata, "table1", late)
+    r = _by_name(smoke.run_checks(["paper_structures"]))["paper_structures"]
+    assert r.status == "FAIL" and "leaves the rule" in r.detail, r.detail
+    monkeypatch.setattr(paperdata, "table1", table1)
+
+    def other_shift():
+        d = load()
+        n = next(n for n, b in enumerate(d.blocks) if b.kind == "shift")
+        d.blocks[n] = dataclasses.replace(d.blocks[n], shift=d.blocks[n].shift + 3)
+        return d
+
+    monkeypatch.setattr(crunet, "load", other_shift)
+    r = _by_name(smoke.run_checks(["paper_structures"]))["paper_structures"]
+    assert r.status == "FAIL" and "Fig. 17" in r.detail, r.detail
 
 
 def test_a_wrong_generator_constant_is_detected(monkeypatch):

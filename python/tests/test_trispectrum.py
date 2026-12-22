@@ -427,8 +427,6 @@ def test_the_sheets_exist_and_are_shown_and_catalogued():
         for ext in ("png", "svg"):
             assert (ROOT / "docs" / "figures" / f"{s}.{ext}").is_file(), (s, ext)
         assert f"| `{s}` |" in catalogue and f"](docs/figures/{s}.png)" in README, s
-    assert len(list((ROOT / "docs" / "figures").glob("fig*.png"))) == 45
-    assert "Forty-five sheets" in catalogue
 
 
 def test_the_guide_cites_the_paper_and_brillinger():

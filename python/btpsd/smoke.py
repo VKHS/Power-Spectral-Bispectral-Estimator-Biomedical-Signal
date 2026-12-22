@@ -22,6 +22,8 @@ What it establishes, in order:
   the closed-form spectra of linear processes and the flat levels of i.i.d. noise, keep their symmetries, and the
   bit-accurate trispectrum tracks floating point; the trispectrum's principal domain holds one point per symmetry orbit;
 * the synthetic data set ``data/synthetic`` (records, reference values, golden outputs) is what its generator makes today;
+* the paper's register sequences (Tables 1 and 2), its rotational unit (Fig. 17) and its rotations (Table 6) hang together as
+  ``docs/ESTIMATOR_EXPLAINED.md`` says;
 * the Model Composer pack (``modelcomposer/``): its generated files are current, the model of the test-signal generator and of
   the record-and-replay wrapper hang together, and (with a simulator) the wrapper, the bundle, the generator and the self-test
   pass their testbenches;
@@ -353,6 +355,34 @@ def synthetic_dataset_check() -> str:
     bad = SY.check_dataset(ROOT / "data" / "synthetic")
     assert not bad, "stale (run `python python/scripts/gen_synthetic.py`): " + "; ".join(bad[:4])
     return f"{len(SY.RECORDS)} records, references and goldens current"
+
+
+@check("paper_structures")
+def paper_structures_check() -> str:
+    """Tables 1 and 2 follow one rule, Fig. 17 joins to a netlist, and its trees and the pairs of Table 6 multiply as stated."""
+    from . import crunet, paperdata, regseq
+
+    odd = {seq: regseq.deviations(seq) for seq in (1, 2)}
+    assert not any(d["clock_off"] for seq in odd for d in odd[seq]), "a clock of Table 1 or 2 leaves the rule"
+    assert [len(odd[seq]) for seq in (1, 2)] == [19, 43], f"addresses off the rule: {len(odd[1])} and {len(odd[2])} registers"
+    for seq in (1, 2):  # eight new words per clock (Table 1 lists its second group at once, from clock 8)
+        t = regseq.printed(seq)
+        new = (t >= 0) & np.concatenate([np.ones((8, 8, 1), bool), t[:, :, 1:] != t[:, :, :-1]], axis=2)
+        n = new.sum(axis=(0, 1))
+        assert set(int(v) for v in n) <= ({8, 64, 0} if seq == 1 else {8}), f"Table {seq}: {n.tolist()} new words per clock"
+    nl = crunet.netlist(crunet.load())
+    c = sorted(set(crunet.trees(nl).values()))
+    rows = paperdata.table6_printed()
+    known = {r[k] for r in rows for k in "ab"}
+    assert len(nl.drawing.blocks) == 370 and len(nl.open_pins) == 5, "Fig. 17: blocks or open pins"
+    assert len(c) == 24 and sum(v in known for v in c) == 19, f"Fig. 17 forms {c}"
+    worst = 0.0
+    for r in rows:  # (a + jb) turns a vector by the printed angle, except in the rows that the notes list
+        if not r["flag"]:
+            z = complex(r["a"], r["b"]) * complex(300, 200)
+            worst = max(worst, abs(np.angle(z * np.exp(-1j * r["k_label"] * np.pi / 512) / complex(300, 200))))
+    assert worst < 0.01, f"Table 6: {worst:.4f} rad"
+    return f"registers on the rule: {64 - len(odd[1])} + {64 - len(odd[2])} of 128, all clocks; Fig. 17 forms {len(c)} multiples; Table 6 within {worst:.4f} rad"
 
 
 # ---------------------------------------------------------------------------------------------------------------

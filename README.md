@@ -14,7 +14,7 @@ The design computes a 1024-bin power spectrum from overlapping 512-sample chunks
 memory-based radix-8 FFT, a 6-tap fractional-delay merge of the chunk spectra, a frequency-domain window and a
 sum-of-odds squarer, and a direct bispectrum `B(f1, f2) = F(f1) F(f2) F*(f1 + f2)` from the same FFT core.
 
-**Status.** The Python model is tested (660 tests). The RTL is simulated: `make -C sim all` compiles it with Icarus
+**Status.** The Python model is tested (714 tests). The RTL is simulated: `make -C sim all` compiles it with Icarus
 Verilog (`iverilog -g2005 -Wall`) and runs nine self-checking testbenches, which match the golden vectors of the model bit
 for bit: six for the estimator (rotator 9216 vectors, butterfly 2048, squarer 1024, FFT 4 chunks, PSD 1024 bins, bispectrum
 32 x 32 bins) and three for the Model Composer pack (record-and-replay wrapper, test-signal generator, in-fabric self-test).
@@ -26,8 +26,11 @@ activity of every net were measured in simulation (section [Hardware analysis](#
 `docs/TRISPECTRUM.md` takes the estimator one order further, to the trispectrum, with a model in the repository's
 arithmetic, a bit-accurate version on the memory-based FFT and a synthetic data set with known answers (`data/synthetic`;
 section [Higher-order spectra](#higher-order-spectra-the-bispectrum-and-the-trispectrum)).
-Forty-five figure sheets are drawn from the models, from the Verilog sources, from the simulation traces and from the
-hardware runs; the 32 figures of the paper are included with a manifest.
+`docs/ESTIMATOR_EXPLAINED.md` explains the block diagram, the register tables and the rotational unit of the paper (Figs. 3 and
+17, Tables 1, 2 and 6) with eight sheets of their own (section
+[The architecture explained](#the-architecture-explained-figs-3-and-17-tables-1-2-and-6)).
+Fifty-three figure sheets are drawn from the models, from the Verilog sources, from the simulation traces, from the
+hardware runs and from the paper's tables and diagrams; the 32 figures of the paper are included with a manifest.
 `docs/FFT.md` explains the 512-point FFT down to its block diagram, `docs/MODEL_COMPOSER.md` drives the estimator from
 Simulink signal sources in Vitis Model Composer and from a signal generator inside the fabric, and `make smoke` checks
 the whole repository in seconds (about four minutes more when Icarus Verilog is installed and runs the testbenches). Not done: simulation with another simulator, running the MATLAB, Simulink and Vivado
@@ -43,11 +46,12 @@ here is *model*, *RTL simulation* or a *hardware run* of the open-source tools, 
 | Testbenches and golden vectors | `tb/`, `sim/` | 9 of 9 pass (`make sim`, CI; the wrapper testbench runs on the sources and on the bundle); 25 of 25 configurations (`make matrix`, CI) |
 | Higher-order spectra: the trispectrum explained, estimated (direct, indirect, bit-accurate), its symmetry and principal domain, coupling and closed-form demonstrations, word length, an engine sketch | `docs/TRISPECTRUM.md`, `python/btpsd/trispectrum.py`, `results/hos_*`, `fig38` to `fig45` | model tested; the engine is projected from the measured bispectrum engine, not implemented |
 | Synthetic data set: 14 records with known answers, bispectrum and trispectrum references, integer golden outputs | `data/synthetic/` (`data/synthetic/README.md`) | regenerated and compared by `make smoke` |
-| Smoke test: files, generated sources, vectors, models, higher-order spectra, synthetic data set, Model Composer pack, lint, testbenches, figures | `python/scripts/smoke_test.py`, `make smoke` | CI job `smoke`; the Vivado simulator script `sim/xsim_smoke.sh` is not executed |
+| Smoke test: files, generated sources, vectors, models, higher-order spectra, synthetic data set, the paper's register tables and rotational unit, Model Composer pack, lint, testbenches, figures | `python/scripts/smoke_test.py`, `make smoke` | CI job `smoke`; the Vivado simulator script `sim/xsim_smoke.sh` is not executed |
 | Experiments (model on synthetic signals; RTL simulation data with provenance) | `results/` (`results/README.md`) | `make experiments` |
-| Figure sheets, 45 (architecture, RTL, simulation, windows, PSD examples, bispectra, FFT, spectral study, Model Composer, hardware analysis, higher-order spectra) | `docs/figures/` (`docs/figures/README.md`) | `make figures`; byte-identical on re-runs |
+| Figure sheets, 53 (architecture, RTL, simulation, windows, PSD examples, bispectra, FFT, spectral study, Model Composer, hardware analysis, higher-order spectra, the paper's Figs. 3 and 17 and Tables 1, 2 and 6 explained) | `docs/figures/` (`docs/figures/README.md`) | `make figures`; byte-identical on re-runs |
 | The 512-point FFT: mathematics, address map, block diagram, pass snapshots, twiddles, fixed-point accuracy | `docs/FFT.md`, `docs/figures/fig24` to `fig28` | model, Verilog, simulation traces |
 | Model Composer pack: Black Box wrapper, Simulink bench with signal-generator sources, in-fabric test-signal generator and self-test | `modelcomposer/`, `docs/MODEL_COMPOSER.md`, `fig30`, `fig31` | Verilog simulated (Icarus), cycles equal the model's prediction; MATLAB, Simulink and Vivado simulator parts not executed |
+| The paper's Figs. 3 and 17 and Tables 1, 2 and 6 explained: the estimator block by block, the register sequences clock by clock, the shift-and-add network with the multiple of every tree, the 128 rotations as geometry and as hardware | `docs/ESTIMATOR_EXPLAINED.md`, `python/btpsd/regseq.py`, `python/btpsd/crunet.py`, `data/paper_fig17_*.csv`, `fig46` to `fig53` | every number tested against the tables and the drawing of the paper |
 | The 32 figures of the paper, with the counterpart sheet of each | `docs/paper_figures/` | manifest and rights note in its `README.md` |
 | Notes on the paper (findings, candidate errata) | `docs/PAPER_NOTES.md` | |
 | Paper-to-code map: sections, equations (1)-(32), tables 1-10, figures 1-32 | `docs/PAPER_TO_CODE.md` | complete |
@@ -64,7 +68,7 @@ make smoke         # whole-repository check in seconds; with Icarus Verilog inst
 make sim           # RTL testbenches (Icarus Verilog); prints TB_RESULT: PASS/FAIL per testbench
 make matrix        # both top levels against the model for 25 configurations (Icarus Verilog; about ten minutes on a CI runner)
 make experiments   # results/*.csv from the models (about half a minute)
-make figures       # docs/figures/* (45 sheets; fig19, fig20, fig23, fig31, fig32 to fig36 and fig38 to fig45 read results/ or data/) and the README's large plots
+make figures       # docs/figures/* (53 sheets; fig19, fig20, fig23, fig31, fig32 to fig36 and fig38 to fig53 read results/ or data/) and the README's large plots
 make hw            # synthesis, place and route, gate-level simulation, cycles, switching activity (Yosys, nextpnr, Icarus Verilog)
 make hos           # higher-order spectra: experiments, the synthetic data set, fig38 to fig45, tables (a few minutes)
 ```
@@ -90,6 +94,68 @@ Txyz = T.trispectrum_fixed_to_float(T.trispectrum_fixed(x3, pts, cfg), "hann")
 ```
 
 The Vivado script `fpga/synth_ooc.tcl` (untested) produces out-of-context utilisation and timing reports.
+
+## The architecture explained: Figs. 3 and 17, Tables 1, 2 and 6
+
+Five items of the paper describe its hardware: Fig. 3 the whole estimator, Tables 1 and 2 the order in which 128 registers
+feed its butterfly, Fig. 17 the unit that multiplies with shifts and adders, and Table 6 the 128 rotations of this unit. The
+eight sheets below redraw and explain them. `docs/ESTIMATOR_EXPLAINED.md` is the full guide, with a job for every block, one
+word followed through the registers clock by clock, and one rotation worked out in numbers.
+
+### Fig. 3: the whole estimator
+
+One radix-8 butterfly computes the 512-point FFT. Eight memory banks give it eight words per clock and take eight back, and
+every word makes this round three times, because 512 = 8 x 8 x 8. The last round goes to the memory `M_9`. There the spectra of two
+neighbouring chunks meet and become one spectrum of 1024 bins, which then passes the filter chain at the bottom from right to left:
+half-sample delay, window, square, sum. The three green blocks are one unit in hardware, the central rotational unit (CRU).
+
+![Fig. 3 of the paper, block by block](docs/figures/fig46_estimator_explained.png)\
+`fig46` Fig. 3 of the paper, block by block: the numbers in the drawing lead to the list at the bottom
+
+![Fig. 3 at work](docs/figures/fig47_estimator_steps.png)\
+`fig47` Fig. 3 at work: the blocks and paths that each of the six steps from samples to spectrum uses, and who uses the CRU
+
+### Tables 1 and 2: two register sequences keep the butterfly busy
+
+A bank gives one word per clock, but a butterfly needs eight at once, and here all eight come from the same bank. So each bank
+first fills eight registers of its own (Table 1). After eight clocks, eight complete butterflies are waiting, and one of them is
+computed in every clock. The second sequence (Table 2) takes the results back into bank order. Drawn as 8 x 8 arrays, the tables
+are two transpositions: written by columns and read by rows, then the other way round.
+
+![Tables 1 and 2 as register arrays](docs/figures/fig48_register_arrays.png)\
+`fig48` Tables 1 and 2 as two 8 x 8 arrays: which clock fills which register, every clock of both tables, and the overlap of the groups
+
+![Tables 1 and 2 as printed](docs/figures/fig49_register_timeline.png)\
+`fig49` Tables 1 and 2 as printed: all 128 registers, the address each one holds and when; small signed numbers mark entries that leave the rule
+
+### Fig. 17: multiplication with shifts and adders
+
+`10 x` is `8 x + 2 x`, two shifted copies and one adder. Fig. 17 builds all its constants in this way and uses switches to share the adders
+between them: 71 adders form 24 different multiples, 28 more join them to the real and imaginary parts, and there is no multiplier. The sheet
+keeps every block and wire of the printed figure and writes into each tree the multiple it forms; filled orange numbers are
+coefficients of Table 6.
+
+![Fig. 17 redrawn wire by wire](docs/figures/fig50_cru_network.png)\
+`fig50` Fig. 17 of the paper, redrawn wire by wire, with the multiple that each shift-and-add tree forms
+
+### Table 6: the 128 rotations
+
+A rotation multiplies by a pair of small integers `a + jb` that points in the wanted direction, and then scales the length back.
+For `45 pi/512` the pair is 25 + j7: three adders, three shifts, and an angle error of 0.003 rad.
+
+![One rotation worked through](docs/figures/fig51_cru_rotation.png)\
+`fig51` one row of Table 6 worked through: choosing the pair, the shift-and-add products in numbers, the geometry, the row as printed
+
+The 128 pairs use only eleven values of `a`. Rotations with the same `a` need the same product `a x`, so they can share hardware.
+
+![Table 6 as geometry](docs/figures/fig52_table6_pairs.png)\
+`fig52` Table 6 as geometry: the 128 integer pairs in the plane, the small ones enlarged, and how the rows spread over the values of `a`
+
+If every angle had hardware of its own, the 128 rotations would take 529 adders and 580 shifts. The shared network of Fig. 17 has
+99 adders and 77 shifts.
+
+![Table 6 as hardware](docs/figures/fig53_table6_cost.png)\
+`fig53` Table 6 as hardware: adders and shifts of every rotation, mean cost by value of `a`, and 128 separate rotations against one network
 
 ## Signal generators and Vitis Model Composer
 
@@ -145,7 +211,7 @@ formula and test signals are not fully specified (`docs/PAPER_NOTES.md`, section
 
 Reading the table: from WL = 14 the PSD SQNR is set by the merge, not by the word length, because six taps keep
 about 93 % of the interpolation kernel energy. `docs/PAPER_NOTES.md` explains this, lists what the paper leaves open,
-and lists fifteen candidate errata with the printed and the expected form (one of them: the window panels of the paper's
+and lists eighteen candidate errata with the printed and the expected form (one of them: the window panels of the paper's
 Figs. 13-15 are drawn with symmetric windows, whose frequency-domain kernel is not the exact 3- or 5-bin kernel of Eq. 13).
 
 ## Hardware analysis
@@ -332,8 +398,9 @@ What the model shows (synthetic signals; `results/hos_*.csv`):
 
 ## Figures
 
-The 45 sheets in `docs/figures/` (PNG for reading, SVG for editing) are drawn by `python/scripts/make_*.py`; each one is
-based on the model, on the Verilog sources, on the simulation traces or on the hardware runs, never on a mixture on one number
+The 53 sheets in `docs/figures/` (PNG for reading, SVG for editing) are drawn by `python/scripts/make_*.py`; each one is
+based on the model, on the Verilog sources, on the simulation traces, on the hardware runs or on the printed tables and diagrams
+of the paper, never on a mixture on one number
 (`docs/figures/README.md` lists script and basis of every sheet). The paper's own figures are in `docs/paper_figures/`
 (manifest and rights note in that folder's `README.md`).
 
@@ -343,6 +410,9 @@ sheet); the paper's figures of the recorded signals are shown the same way at th
 resolution.
 
 ### Architecture and datapath
+
+The architecture as the paper draws it, `fig46` to `fig53`, is shown in the section
+[The architecture explained](#the-architecture-explained-figs-3-and-17-tables-1-2-and-6). The sheets here show the datapath of the model.
 
 ![System overview](docs/figures/fig01_system_overview.png)\
 `fig01` system overview
@@ -704,10 +774,12 @@ python/btpsd/        models: fixedpoint, windows, fdfilter, reference (Welch), c
                      metrics, paperdata, rtlparse (reads the Verilog), viz; fftstudy, spectralstudy (the studies behind
                      fig24 to fig29); mcmodel, siggen (Model Composer wrapper and test-signal generator); smoke;
                      hwreport (reads the Yosys and nextpnr reports); trispectrum (fourth order, principal domain,
-                     bit-accurate), synthetic (the data set of data/synthetic)
-python/tests/        660 tests: model, RTL transliteration, structure of the Verilog, simulation results, figure data,
+                     bit-accurate), synthetic (the data set of data/synthetic); regseq (the register sequences of
+                     Tables 1 and 2), crunet (the network of Fig. 17 as a netlist)
+python/tests/        714 tests: model, RTL transliteration, structure of the Verilog, simulation results, figure data,
                      configuration matrix, Model Composer pack and its guide, smoke test, the README's large plots,
-                     the hardware runs, the higher-order spectra and the synthetic data set, the licence and the citation
+                     the hardware runs, the higher-order spectra and the synthetic data set, the licence and the citation,
+                     Figs. 3 and 17 and Tables 1, 2 and 6 of the paper with their guide, the tables and links of the Markdown pages
 python/scripts/      run_experiments; make_diagrams_a/b/c, make_plots, make_rtl_figures, make_sim_figures,
                      make_signal_figures, make_fft_figures, make_spectral_figures, make_mc_figures, make_hw_figures (the
                      figure sheets); make_readme_panels (the large single plots of this README); make_hw_tables;
@@ -715,6 +787,7 @@ python/scripts/      run_experiments; make_diagrams_a/b/c, make_plots, make_rtl_
                      run_hw_xbar_variant, hw_provenance (the hardware runs, docs/HARDWARE.md);
                      run_hos_experiments, make_hos_figures, make_hos_tables, gen_synthetic (higher-order spectra,
                      docs/TRISPECTRUM.md, data/synthetic);
+                     make_paper_figures (fig46 to fig53, docs/ESTIMATOR_EXPLAINED.md), extract_paper_fig17;
                      run_rtl_matrix (25 configurations against the model); smoke_test;
                      ingest_ci_traces, ingest_ci_matrix (simulation output -> results/);
                      gen_mc, export_mc_stimulus, compare_mc_result (Model Composer pack);
@@ -727,13 +800,14 @@ sim/                 Makefile for Icarus Verilog (all, matrix), xsim_smoke.sh fo
                      golden vectors (sim/vectors, see its README.md)
 scripts/lint_rtl.py  structural check of the Verilog sources
 fpga/                out-of-context Vivado synthesis script (untested; the open-source runs are in results/hw*)
-data/                the ten tables of the paper as printed, values read from its figures, generated ROM tables;
+data/                the ten tables of the paper as printed, values read from its figures, Fig. 17 as blocks and wires,
+                     generated ROM tables;
                      synthetic/: 14 test records with known answers, references and golden outputs
 results/             model experiments (provenance.json), RTL simulation data (rtl_*.csv, rtl_sim_provenance.json),
                      hardware runs (hw_*.csv, hw/: Yosys and nextpnr reports, logs, raw activity counts; hw_provenance.json),
                      higher-order spectra (hos_*.csv, hos_provenance.json)
-docs/                ARCHITECTURE.md, FFT.md, HARDWARE.md, MODEL_COMPOSER.md, PAPER_NOTES.md, PAPER_TO_CODE.md, TRISPECTRUM.md,
-                     figures/ (45 sheets; panels/: their plots drawn large), paper_figures/ (32; panels/: Figs. 18-20 and 24-32
+docs/                ARCHITECTURE.md, ESTIMATOR_EXPLAINED.md, FFT.md, HARDWARE.md, MODEL_COMPOSER.md, PAPER_NOTES.md,
+                     PAPER_TO_CODE.md, TRISPECTRUM.md, figures/ (53 sheets; panels/: their plots drawn large), paper_figures/ (32; panels/: Figs. 18-20 and 24-32
                      cut into plots)
 CITATION.cff         how to cite this repository (author: Abdolvahab Khalili Sadaghiani) and the article it implements
 LICENSE              MIT License for the repository's own files (the article's figures in docs/paper_figures/ excepted)
@@ -749,7 +823,7 @@ The original files of the repository are kept unchanged in `legacy/`; the mainta
    paper's overlapped design, verification map.
 2. `docs/PAPER_NOTES.md` - findings on the paper's claims, SQNR definitions, squarer throughput, candidate errata.
 3. `docs/PAPER_TO_CODE.md` - every section, equation, table and figure of the paper and where it lives here.
-4. `docs/figures/README.md`, `docs/paper_figures/README.md` - the 45 sheets with their basis, the paper's 32 figures.
+4. `docs/figures/README.md`, `docs/paper_figures/README.md` - the 53 sheets with their basis, the paper's 32 figures.
 5. `results/README.md` - which file is model output, which is RTL simulation output, and how each is produced.
 6. `rtl/README.md`, `sim/vectors/README.md`, `data/README.md` - RTL files, parameters, vector formats, tables.
 7. `docs/FFT.md` - the 512-point memory-based FFT: mathematics, address map, block diagram, timing, twiddles, accuracy.
@@ -759,6 +833,8 @@ The original files of the repository are kept unchanged in `legacy/`; the mainta
    critical paths, gate-level simulation, clock cycles, switching activity; how to reproduce them.
 10. `docs/TRISPECTRUM.md`, `data/synthetic/README.md` - the trispectrum: concept, estimator, symmetry, demonstrations,
     word length, an engine sketch; the synthetic data set and its files.
+11. `docs/ESTIMATOR_EXPLAINED.md` - Figs. 3 and 17 and Tables 1, 2 and 6 of the paper, explained with eight sheets: blocks,
+    control word, register sequences, shift-and-add network, rotations and their cost.
 
 ## Citation
 

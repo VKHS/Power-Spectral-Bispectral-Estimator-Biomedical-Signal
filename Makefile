@@ -9,12 +9,12 @@ HW = PYTHONPATH=python $(PY) python/scripts
 help:
 	@echo "test         unit tests of the Python model and of the RTL transliteration"
 	@echo "lint         structural check of the Verilog sources"
-	@echo "smoke        check of the whole repository: files, generated sources, vectors, models, higher-order spectra, synthetic data set, Model Composer pack, lint, figures (about 15 s); with iverilog installed the testbenches add about 4 minutes"
+	@echo "smoke        check of the whole repository: files, generated sources, vectors, models, higher-order spectra, synthetic data set, the paper's register tables and Fig. 17, Model Composer pack, lint, figures (about 15 s); with iverilog installed the testbenches add about 4 minutes"
 	@echo "sim          RTL testbenches with Icarus Verilog (needs the golden vectors in sim/vectors)"
 	@echo "matrix       RTL against the model for 25 word-length, window, rounding and squarer variants (Icarus Verilog)"
 	@echo "vectors      regenerate rtl/cru_rom.v, rtl/btpsd_consts.vh and sim/vectors/*"
 	@echo "experiments  regenerate results/*.csv (about half a minute)"
-	@echo "figures      regenerate docs/figures/* (45 sheets; fig19, fig20, fig23, fig31, fig32 to fig36 and fig38 to fig45 read results/ or data/) and the README's large single plots"
+	@echo "figures      regenerate docs/figures/* (53 sheets; fig19, fig20, fig23, fig31, fig32 to fig36 and fig38 to fig53 read results/ or data/) and the README's large single plots"
 	@echo "check        test + lint"
 	@echo "hw           all hardware runs below, in order (about two hours on two cores; results/hw_*.csv, results/hw/)"
 	@echo "hw-synth     Yosys synth_xilinx of 23 configurations, resources per block (about seven minutes)"
@@ -62,6 +62,7 @@ figures:
 	$(PY) python/scripts/make_mc_figures.py
 	$(PY) python/scripts/make_hw_figures.py
 	$(PY) python/scripts/make_hos_figures.py
+	$(PY) python/scripts/make_paper_figures.py
 	$(PY) python/scripts/make_readme_panels.py
 	$(PY) python/scripts/make_hw_tables.py
 	$(PY) python/scripts/make_hos_tables.py

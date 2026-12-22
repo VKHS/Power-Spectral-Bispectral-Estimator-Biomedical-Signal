@@ -1,6 +1,6 @@
 # Figure sheets
 
-Forty-five sheets, each as PNG (for reading) and SVG (for editing). They are drawn by the scripts in `python/scripts/`
+Fifty-three sheets, each as PNG (for reading) and SVG (for editing). They are drawn by the scripts in `python/scripts/`
 (`make figures` runs all of them) and share one style (`python/btpsd/viz.py`). The paper's own figures are in
 `docs/paper_figures/`; the manifest there says which sheet is the counterpart of which paper figure.
 
@@ -13,8 +13,9 @@ Forty-five sheets, each as PNG (for reading) and SVG (for editing). They are dra
 | *simulation* | cycle traces printed by the testbenches during the Icarus Verilog run of the CI workflow, stored in `results/rtl_*.csv` with the run id and commit in `results/rtl_sim_provenance.json` |
 | *MATLAB source* | block names, ports, types and parameters read as text from `modelcomposer/matlab/*.m`; those scripts have not been run where this repository was written (no MATLAB there), so the sheet shows what they set, not what Simulink did |
 | *hardware runs* | reports and counts of the open-source runs on the RTL (`make hw`): Yosys synthesis for 7-series cells, nextpnr place and route on an ECP5, Icarus Verilog cycle counts, state timelines and switching activity, stored in `results/hw_*` with tools, versions and hashes in `results/hw_provenance.json` (`docs/HARDWARE.md`) |
+| *paper* | the printed tables and diagrams of the paper, through `data/` (Tables 1, 2, 6 as printed, Fig. 17 as blocks and wires read from the vector drawing) and the text; what is worked out from them (sums, multiples, an example) is named on the sheet |
 
-Values reported in the paper appear only as hollow diamonds or in text marked *paper*.
+On the sheets of the model, values reported in the paper appear only as hollow diamonds or in text marked *paper*.
 
 **Large single plots for the README (`panels/`).** GitHub shows a README at most about 880 pixels wide, where the plots of a
 sheet, several to a row, come out small. `python/scripts/make_readme_panels.py` (run by `make figures` after the sheets) draws
@@ -25,6 +26,22 @@ the sheet scripts again with `btpsd.viz.SAVE_HOOK` set, so the data, curves, lim
 (the treemap, timeline, ladder and activity plots of the hardware sheets are drawn again at README size by their own function). It also cuts the paper's Figs. 18-20 and 24-32 into their
 single plots (`docs/paper_figures/panels/`). `panels/manifest.json` lists every image with its source, caption and display
 width; `python/tests/test_readme_panels.py` checks it against the README.
+
+## The paper's architecture explained (`docs/ESTIMATOR_EXPLAINED.md`)
+
+`fig46` and `fig50` are redrawn after Figs. 3 and 17 of the paper (`docs/paper_figures/`); the other sheets are new drawings of
+the printed tables.
+
+| Sheet | Content | Script | Basis |
+|---|---|---|---|
+| `fig46_estimator_explained` | Fig. 3 block by block: control unit and counter bits, eight channels with banks and registers, the three parts of the rotational unit, `M_9`, the filter chain, a job for each of the 13 numbered blocks | `make_paper_figures.py` | paper |
+| `fig47_estimator_steps` | Fig. 3 at work: the blocks and paths used in each of the six steps from samples to spectrum, the use of the rotational unit | `make_paper_figures.py` | paper |
+| `fig48_register_arrays` | Tables 1 and 2 as two 8 x 8 arrays, every clock of both tables, the overlap of the groups | `make_paper_figures.py` | paper (Tables 1, 2) |
+| `fig49_register_timeline` | Tables 1 and 2 as printed: 128 registers against the clock, with the entries that leave the rule | `make_paper_figures.py` | paper (Tables 1, 2) |
+| `fig50_cru_network` | Fig. 17 redrawn wire by wire, the multiple that each shift-and-add tree forms, blocks per section, open pins | `make_paper_figures.py` | paper (`data/paper_fig17_*.csv`) |
+| `fig51_cru_rotation` | one row of Table 6 worked through: the pair in the integer grid, the shift-and-add products in numbers, the geometry, the row as printed | `make_paper_figures.py` | paper (Table 6) |
+| `fig52_table6_pairs` | Table 6 as geometry: the 128 pairs in the plane, the small ones enlarged, rows per value of `a` | `make_paper_figures.py` | paper (Table 6) |
+| `fig53_table6_cost` | Table 6 as hardware: adders and shifts of every rotation, mean cost by value of `a`, sum of the rows against the blocks of Fig. 17 | `make_paper_figures.py` | paper (Table 6, `data/paper_fig17_*.csv`) |
 
 ## Architecture and datapath
 
