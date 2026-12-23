@@ -18,6 +18,12 @@ What it establishes, in order:
   reproduces the bit-accurate FFT;
 * the FFT, the PSD estimator and the bispectrum estimator agree with floating-point references to the accuracy documented in
   ``docs/``;
+* the higher-order spectra behave as the theory says: the bispectrum and the trispectrum find their phase couplings, match
+  the closed-form spectra of linear processes and the flat levels of i.i.d. noise, keep their symmetries, and the
+  bit-accurate trispectrum tracks floating point; the trispectrum's principal domain holds one point per symmetry orbit;
+* the synthetic data set ``data/synthetic`` (records, reference values, golden outputs) is what its generator makes today;
+* the paper's register sequences (Tables 1 and 2), its rotational unit (Fig. 17) and its rotations (Table 6) hang together as
+  ``docs/ESTIMATOR_EXPLAINED.md`` says;
 * the Model Composer pack (``modelcomposer/``): its generated files are current, the model of the test-signal generator and of
   the record-and-replay wrapper hang together, and (with a simulator) the wrapper, the bundle, the generator and the self-test
   pass their testbenches;
@@ -51,6 +57,14 @@ FFT_SQNR_MIN_DB = 40.0
 PSD_VS_FLOAT_MIN_DB = 50.0  # quantisation only (the floating-point six-tap merge is the reference)
 PSD_VS_EXACT_MIN_DB = 35.0  # includes the error of the six-tap merge, see docs/PAPER_NOTES.md section 2.2
 BSP_MIN_DB = 35.0
+# higher-order spectra (measured: bicoherence 0.9998 coupled / 0.012 not, tricoherence 0.9998 / 0.002, NMSE 0.029 / 0.200,
+# levels 0.962 of c3 and 1.028 of c4, trispectrum fixed point 56.6 dB wide against 16.7 dB narrow at WL 16); the margins
+# catch breakage, not drift
+COH_COUPLED_MIN = 0.95
+COH_UNCOUPLED_MAX = 0.2
+HOS_NMSE_MAX = (0.15, 0.5)  # bispectrum, trispectrum of a linear process (64-sample segments)
+HOS_LEVEL_TOL = 0.15  # relative error of the flat level of i.i.d. noise
+TRI_MIN_DB = 45.0  # bit-accurate trispectrum ("wide") at WL 16 against floating point
 TESTBENCHES = ("cru", "bfly", "sq", "fft", "psd", "bsp", "mc", "mcb", "sg", "st")  # targets of sim/Makefile
 
 
@@ -114,7 +128,7 @@ def env_check() -> str:
 @check("layout")
 def layout_check() -> str:
     """The files of the checkout that the simulations and the figures read are present."""
-    files = [ln.strip() for ln in (ROOT / "sim" / "filelist.f").read_text().splitlines() if ln.strip().endswith(".v")]
+    files = [ln.strip() for ln in (ROOT / "sim" / "filelist.f").read_text(encoding="utf-8").splitlines() if ln.strip().endswith(".v")]
     need = files + ["sim/Makefile", "rtl/btpsd_params.vh", "rtl/btpsd_consts.vh", "README.md", "docs/ARCHITECTURE.md", "requirements.txt"]
     need += [f"tb/tb_{n}.v" for n in ("cru_rotate", "r8_butterfly", "mag_sq_odd", "fft512_mem", "psd_top", "bispectrum_top",
                                       "bt_psd_mc", "sig_gen", "bt_psd_selftest")]
@@ -133,9 +147,9 @@ def generated_rtl_check() -> str:
     """rtl/cru_rom.v and rtl/btpsd_consts.vh equal what python/scripts/gen_rtl.py writes today."""
     g = _script("gen_rtl")
     stale = []
-    if (ROOT / "rtl" / "cru_rom.v").read_text() != g.cru_rom_v(0.01):
+    if (ROOT / "rtl" / "cru_rom.v").read_text(encoding="utf-8") != g.cru_rom_v(0.01):
         stale.append("rtl/cru_rom.v")
-    if (ROOT / "rtl" / "btpsd_consts.vh").read_text() != g.consts_vh():
+    if (ROOT / "rtl" / "btpsd_consts.vh").read_text(encoding="utf-8") != g.consts_vh():
         stale.append("rtl/btpsd_consts.vh")
     assert not stale, "stale (run `make -C sim vectors`): " + ", ".join(stale)
     return "cru_rom.v and btpsd_consts.vh are current"
@@ -226,11 +240,168 @@ def bispectrum_check() -> str:
     re, im, S, sh = B.bispectrum_fixed(x, B.BispecConfig(wl=16))
     hw = B.bispectrum_hw_to_float(re, im, 16, S, sh)
     q = sqnr_db(np.abs(ref), np.abs(hw))
-    pk_ref = np.unravel_index(int(np.argmax(np.abs(ref))), ref.shape)
-    pk_hw = np.unravel_index(int(np.argmax(np.abs(hw))), hw.shape)
+    # B(f1, f2) = B(f2, f1): rounding decides which of the two equal points argmax returns, so compare them in order
+    pk_ref = sorted(int(v) for v in np.unravel_index(int(np.argmax(np.abs(ref))), ref.shape))
+    pk_hw = sorted(int(v) for v in np.unravel_index(int(np.argmax(np.abs(hw))), hw.shape))
     assert q >= BSP_MIN_DB, f"bispectrum magnitude SQNR {q:.1f} dB < {BSP_MIN_DB}"
     assert pk_ref == pk_hw, f"peak at {pk_hw}, reference at {pk_ref}"
-    return f"WL 16, {S} frames: magnitude SQNR {q:.1f} dB, peak at (f1, f2) = {tuple(int(v) for v in pk_hw)}"
+    return f"WL 16, {S} frames: magnitude SQNR {q:.1f} dB, peak at (f1, f2) = {tuple(pk_hw)}"
+
+
+def _block_coherence(x, pt):
+    """Bicoherence (two frequencies) or tricoherence (three) at ``pt`` over 512-sample segments aligned with the
+    512-sample blocks in which the test signals redraw their phases."""
+    from .trispectrum import cumulant_terms, segment_dfts
+
+    F, _, _ = segment_dfts(x, 512, 512, "hann")
+    if len(pt) == 2:
+        f1, f2 = pt
+        X1, X2, X3 = F[:, f1], F[:, f2], F[:, (f1 + f2) % 512]
+        return float(np.abs(np.sum(X1 * X2 * np.conj(X3))) ** 2 / (np.sum(np.abs(X1 * X2) ** 2) * np.sum(np.abs(X3) ** 2)))
+    t = cumulant_terms(F, np.array([pt]))
+    return float(np.abs(t["m4"][0]) ** 2 / (np.real(t["n123"][0]) * np.real(t["n4"][0])))
+
+
+@check("bispectrum_theory")
+def bispectrum_theory_check() -> str:
+    """The bispectrum finds quadratic phase coupling, matches a linear skewed process and i.i.d. levels, and is symmetric."""
+    from . import bispectrum as B
+    from . import signals
+    from .reference import get_window
+    from .trispectrum import segment_dfts
+
+    on = _block_coherence(signals.qpc(512 * 32, coupled=True, seed=1)[0], (104, 32))
+    off = _block_coherence(signals.qpc(512 * 32, coupled=False, seed=1)[0], (104, 32))
+    assert on >= COH_COUPLED_MIN and off <= COH_UNCOUPLED_MAX, f"bicoherence coupled {on:.3f}, uncoupled {off:.3f}"
+    x, (b, a) = signals.eog_like(512 * 32, seed=1)
+    F, _, _ = segment_dfts(x, 64, 32, "hann")
+    s3 = float(np.sum(get_window("hann", 64) ** 3))
+    f1, f2 = np.array([(i, j) for i in range(1, 16) for j in range(1, i + 1)]).T
+    est = np.mean(F[:, f1] * F[:, f2] * np.conj(F[:, f1 + f2]), axis=0) / s3
+    th = B.bispectrum_linear(b, a, 2.0 * 0.1**3, f1, f2, 64)
+    nmse = float(np.sum(np.abs(est - th) ** 2) / np.sum(np.abs(th) ** 2))
+    assert nmse <= HOS_NMSE_MAX[0], f"linear skewed process: NMSE {nmse:.3f} against the closed form > {HOS_NMSE_MAX[0]}"
+    w = signals.iid(512 * 80, "exponential", seed=5, sigma=0.12)
+    F, _, _ = segment_dfts(w, 64, 32, "hann")
+    lvl = float(np.mean(np.real(np.mean(F[:, f1] * F[:, f2] * np.conj(F[:, f1 + f2]), axis=0) / s3)) / (2.0 * 0.12**3))
+    assert abs(lvl - 1.0) <= HOS_LEVEL_TOL, f"exponential noise: level {lvl:.3f} of c3"
+    Bf = B.bispectrum_direct(w[:512 * 8], L=64, hop=32, nfft=64, max_bin=32)
+    assert np.allclose(Bf, Bf.T), "B(f1, f2) != B(f2, f1)"
+    return f"bicoherence {on:.4f} coupled, {off:.3f} not; linear process NMSE {nmse:.3f}; i.i.d. level {lvl:.3f} of c3; symmetric"
+
+
+@check("trispectrum_theory")
+def trispectrum_theory_check() -> str:
+    """The trispectrum finds cubic phase coupling, matches linear processes and i.i.d. levels; its domain and symmetry hold."""
+    from . import signals
+    from . import trispectrum as T
+
+    on = _block_coherence(signals.cpc(512 * 32, coupled=True, seed=1)[0], (56, 40, 20))
+    off = _block_coherence(signals.cpc(512 * 32, coupled=False, seed=1)[0], (56, 40, 20))
+    assert on >= COH_COUPLED_MIN and off <= COH_UNCOUPLED_MAX, f"tricoherence coupled {on:.3f}, uncoupled {off:.3f}"
+    x, (b, a) = signals.eog_like(512 * 32, seed=1)
+    pts = T.inner_domain(64, 16)
+    pts = pts[pts[:, 1] > 0]
+    _, est = T.trispectrum_direct(x, pts=pts, L=64, hop=32, window="hann")
+    th = T.trispectrum_linear(b, a, 6.0 * 0.1**4, pts, 64)
+    nmse = float(np.sum(np.abs(est - th) ** 2) / np.sum(np.abs(th) ** 2))
+    assert nmse <= HOS_NMSE_MAX[1], f"linear process: NMSE {nmse:.3f} against the closed form > {HOS_NMSE_MAX[1]}"
+    w = signals.iid(512 * 80, "laplace", seed=5, sigma=0.12)
+    _, t = T.trispectrum_direct(w, pts=pts, L=64, hop=32, window="hann")
+    lvl = float(np.mean(t.real) / (3.0 * 0.12**4))
+    assert abs(lvl - 1.0) <= HOS_LEVEL_TOL, f"Laplacian noise: level {lvl:.3f} of c4"
+    g = np.stack(np.meshgrid(*[np.arange(16)] * 3, indexing="ij"), -1).reshape(-1, 3)
+    imgs, _ = T.symmetry_images(g, 16)
+    keys = (imgs[..., 0] * 256 + imgs[..., 1] * 16 + imgs[..., 2]).min(axis=0)
+    orbits = len(np.unique(keys))
+    assert orbits == T.orbit_count(16), f"Burnside {T.orbit_count(16)} orbits, enumeration {orbits}"
+    u = T.inner_uniqueness(32)
+    assert u["clashes"] == 0, f"{u['clashes']} inner points share an orbit"
+    F, _, s4 = T.segment_dfts(signals.iid(16 * 200, "exponential", seed=3), 16, 8, "hann")
+    full = (T.cumulant_terms(F, g)["cum"] / s4).reshape(16, 16, 16)
+    imgs, conj = T.symmetry_images(g, 16)
+    worst = max(float(np.max(np.abs(full[i[:, 0], i[:, 1], i[:, 2]] - (np.conj(full.ravel()) if c else full.ravel()))))
+                for i, c in zip(imgs, conj))
+    assert worst <= 1e-12 * float(np.abs(full).max()), f"estimate breaks the symmetry by {worst:.2e}"
+    return (f"tricoherence {on:.4f} coupled, {off:.3f} not; linear process NMSE {nmse:.3f}; i.i.d. level {lvl:.3f} of c4; "
+            f"{orbits} orbits at N = 16, inner domain unique at N = 32; estimate invariant under the 48 symmetries")
+
+
+@check("trispectrum_model")
+def trispectrum_model_check() -> str:
+    """The bit-accurate trispectrum (wide partial products) tracks floating point and finds the coupled point."""
+    from . import signals
+    from . import trispectrum as T
+    from .metrics import snr_complex_db
+
+    x = signals.cpc(512 * 16, coupled=True, seed=0)[0]
+    pts = T.inner_domain(512, 64)
+    _, ref = T.trispectrum_direct(x, pts=pts, L=512, hop=256, window="hann")
+    wide = T.trispectrum_fixed_to_float(T.trispectrum_fixed(x, pts, T.TrispecConfig(wl=16)), "hann")
+    narrow = T.trispectrum_fixed_to_float(T.trispectrum_fixed(x, pts, T.TrispecConfig(wl=16, intermediate="narrow")), "hann")
+    q, qn = snr_complex_db(ref, wide), snr_complex_db(ref, narrow)
+    assert q >= TRI_MIN_DB, f"trispectrum SNR {q:.1f} dB < {TRI_MIN_DB}"
+    assert q > qn + 10.0, f"wide partial products {q:.1f} dB, narrow {qn:.1f} dB"
+    off = np.abs(pts[:, 1] + pts[:, 2]) > 2  # away from the Gaussian face k3 = -k2
+    pk = tuple(int(v) for v in pts[off][int(np.argmax(np.abs(wide[off])))])
+    assert pk == (56, 40, 20), f"largest |T| off the Gaussian face at {pk}"
+    return f"WL 16: {q:.1f} dB with wide partial products ({qn:.1f} dB narrow); largest |T| at {pk}"
+
+
+@check("synthetic_dataset")
+def synthetic_dataset_check() -> str:
+    """data/synthetic (records, references, golden outputs) equals what python/scripts/gen_synthetic.py makes today."""
+    from . import synthetic as SY
+
+    bad = SY.check_dataset(ROOT / "data" / "synthetic")
+    assert not bad, "stale (run `python python/scripts/gen_synthetic.py`): " + "; ".join(bad[:4])
+    return f"{len(SY.RECORDS)} records, references and goldens current"
+
+
+@check("recordings")
+def recordings_check() -> str:
+    """The recorded excerpts match their headers, and the experiments on them give the stored results again."""
+    from . import recordings as R
+
+    names = [*R.excerpts(), "100"]
+    for n in names:
+        R.read_wfdb(R.DATA / n)  # raises if the first sample or the sum of a signal differs from the header
+    run = _script("run_recordings")
+    rows, bad = 0, []
+    for e in ("eyes", "fatigue", "heart", "engine"):
+        for table in run.EXPERIMENTS[e](False, None):
+            rows += len(table[2])
+            bad += run.differences(*table)
+    assert not bad, "results/rec_*.csv: " + "; ".join(bad[:4])
+    return f"{len(names)} recordings; four experiments give {rows} stored rows again"
+
+
+@check("paper_structures")
+def paper_structures_check() -> str:
+    """Tables 1 and 2 follow one rule, Fig. 17 joins to a netlist, and its trees and the pairs of Table 6 multiply as stated."""
+    from . import crunet, paperdata, regseq
+
+    odd = {seq: regseq.deviations(seq) for seq in (1, 2)}
+    assert not any(d["clock_off"] for seq in odd for d in odd[seq]), "a clock of Table 1 or 2 leaves the rule"
+    assert [len(odd[seq]) for seq in (1, 2)] == [19, 43], f"addresses off the rule: {len(odd[1])} and {len(odd[2])} registers"
+    for seq in (1, 2):  # eight new words per clock (Table 1 lists its second group at once, from clock 8)
+        t = regseq.printed(seq)
+        new = (t >= 0) & np.concatenate([np.ones((8, 8, 1), bool), t[:, :, 1:] != t[:, :, :-1]], axis=2)
+        n = new.sum(axis=(0, 1))
+        assert set(int(v) for v in n) <= ({8, 64, 0} if seq == 1 else {8}), f"Table {seq}: {n.tolist()} new words per clock"
+    nl = crunet.netlist(crunet.load())
+    c = sorted(set(crunet.trees(nl).values()))
+    rows = paperdata.table6_printed()
+    known = {r[k] for r in rows for k in "ab"}
+    assert len(nl.drawing.blocks) == 370 and len(nl.open_pins) == 5, "Fig. 17: blocks or open pins"
+    assert len(c) == 24 and sum(v in known for v in c) == 19, f"Fig. 17 forms {c}"
+    worst = 0.0
+    for r in rows:  # (a + jb) turns a vector by the printed angle, except in the rows that the notes list
+        if not r["flag"]:
+            z = complex(r["a"], r["b"]) * complex(300, 200)
+            worst = max(worst, abs(np.angle(z * np.exp(-1j * r["k_label"] * np.pi / 512) / complex(300, 200))))
+    assert worst < 0.01, f"Table 6: {worst:.4f} rad"
+    return f"registers on the rule: {64 - len(odd[1])} + {64 - len(odd[2])} of 128, all clocks; Fig. 17 forms {len(c)} multiples; Table 6 within {worst:.4f} rad"
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -243,8 +414,8 @@ def mc_files_check() -> str:
     names = ("hdl/bt_psd_mc_bundle.v", "matlab/bt_psd_mc_config.m", "matlab/bt_mc_params.m", "hdl/sig_rom.v")
     with tempfile.TemporaryDirectory() as tmp:
         g.write_all(Path(tmp), **g.DEFAULTS)
-        new = {n: (Path(tmp) / n).read_text() for n in names}
-    stale = [n for n in names if (ROOT / "modelcomposer" / n).read_text() != new[n]]
+        new = {n: (Path(tmp) / n).read_text(encoding="utf-8") for n in names}
+    stale = [n for n in names if (ROOT / "modelcomposer" / n).read_text(encoding="utf-8") != new[n]]
     assert not stale, "stale (run `python3 python/scripts/gen_mc.py`): " + ", ".join("modelcomposer/" + n for n in stale)
     return f"{len(names)} generated files are current ({g.DEFAULTS['wl']}-bit, {g.DEFAULTS['nchunks']} chunks)"
 
@@ -299,22 +470,44 @@ def lint_check() -> str:
     return last
 
 
+def _measured(testbench: str) -> list[str]:
+    """The TRACE, OCC, HIST and MC lines that a testbench has to print again: the cycle-by-cycle traces and the cycle counts
+    that results/rtl_*.csv hold (the figures and the documents quote them)."""
+    def rows(name: str) -> list[list[str]]:
+        return [ln.split(",") for ln in (ROOT / "results" / name).read_text(encoding="utf-8").splitlines()[1:]]
+
+    if testbench == "fft":
+        return ["TRACE,fft," + ",".join(r[:-1]) for r in rows("rtl_trace_fft512.csv")]
+    if testbench == "sq":
+        return ["TRACE,sq," + ",".join(r) for r in rows("rtl_trace_squarer.csv")]
+    if testbench in ("psd", "bsp"):
+        occ = [f"OCC,{r[0]},{r[2]},{r[4]}" for r in rows("rtl_state_occupancy.csv") if r[0].startswith(testbench)]
+        return occ + ([f"HIST,psd_sq_wait_log2,{r[0]},{r[3]}" for r in rows("rtl_squarer_wait_hist.csv")] if testbench == "psd" else [])
+    if testbench in ("mc", "mcb"):
+        return [f"MC,run,{r[1]},{r[2]},{r[3]}" for r in rows("rtl_mc_cycles.csv") if r[0] == "tb_bt_psd_mc"]
+    return [f"MC,selftest,{r[2]},{r[3]}" for r in rows("rtl_mc_cycles.csv") if r[0] == "tb_bt_psd_selftest"] if testbench == "st" else []
+
+
 @check("icarus_testbenches", slow=True)
 def icarus_check() -> str:
-    """Every self-checking testbench passes against the golden vectors (Icarus Verilog, `make -C sim`)."""
+    """Every self-checking testbench passes against the golden vectors, with the traces and cycle counts stored in results/ (Icarus Verilog)."""
     for tool in ("iverilog", "vvp", "make"):
         if shutil.which(tool) is None:
             raise Skip(f"{tool} not found")
-    rows = []
+    rows, lines = [], 0
     for t in TESTBENCHES:
         t0 = time.time()
         r = _run(["make", "-C", "sim", t], timeout=1200)
         log = ROOT / "sim" / "work" / f"{t}.log"
-        text = log.read_text() if log.exists() else r.stdout
+        text = log.read_text(encoding="utf-8") if log.exists() else r.stdout
         line = next((ln for ln in text.splitlines() if "TB_RESULT" in ln), "no TB_RESULT line")
         assert r.returncode == 0 and "TB_RESULT: PASS" in line, f"{t}: {line}\n" + "\n".join(r.stderr.strip().splitlines()[-5:])
+        got, want = [ln for ln in text.splitlines() if ln.startswith(("TRACE,", "OCC,", "HIST,", "MC,"))], _measured(t)
+        lines += len(want)
+        assert got == want, (f"{t}: the trace or the cycle counts differ from results/rtl_*.csv, first at "
+                             + str(next((x for x in zip(got, want) if x[0] != x[1]), f"{len(got)} lines, stored {len(want)}")))
         rows.append(f"{t} {time.time() - t0:.1f}s")
-    return "all pass (" + ", ".join(rows) + ")"
+    return f"all pass, {lines} trace and cycle-count lines as in results/ (" + ", ".join(rows) + ")"
 
 
 @check("xsim_testbenches", slow=True, optional=True)
@@ -362,7 +555,7 @@ def figures_present_check() -> str:
     assert pngs, "no figure sheets found"
     missing = [p.name for p in pngs if not p.with_suffix(".svg").is_file() or p.stat().st_size < 5000]
     assert not missing, "missing SVG or empty PNG: " + ", ".join(missing)
-    catalogue = (figs / "README.md").read_text()
+    catalogue = (figs / "README.md").read_text(encoding="utf-8")
     unlisted = [p.stem for p in pngs if p.stem.split("_")[0] not in catalogue]
     assert not unlisted, "not in docs/figures/README.md: " + ", ".join(unlisted)
     return f"{len(pngs)} sheets, SVG present, all catalogued"

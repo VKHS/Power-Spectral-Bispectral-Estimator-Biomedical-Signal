@@ -6,9 +6,10 @@
 ``synth_xilinx -family xc7 -noiopad -flatten``.  The netlist (LUT1 to LUT6, CARRY4, MUXF7/8, flip-flops, RAM64M, DSP48E1) is
 simulated by Icarus Verilog with Yosys's behavioural models of these cells (``share/yosys/xilinx/cells_sim.v``) under the
 testbench of the RTL, which compares the four transformed chunks with the golden vectors of the bit-exact model and prints
-the clock cycles from ``start`` to ``done``.  The testbench's cycle trace reads internal registers of the RTL, which have no
-name in the flattened netlist, and its instance sets the two parameters, which are fixed in the netlist: the copy compiled
-here drops that one ``$display`` line and the parameter list, and nothing else.
+the clock cycles from ``start`` to ``done``.  The RTL runs on the same testbench for comparison and must need as many
+cycles.  The testbench's cycle trace reads internal registers of the RTL, which have no name in the flattened netlist, and
+its instance sets the two parameters, which are fixed in the netlist: the copy compiled here drops that one ``$display``
+line and the parameter list, and nothing else.
 
 Writes ``results/hw/gatesim/fft512_mem_wl16_xc7.log`` (tool versions, the netlist's cell counts and SHA-256, the
 simulator's output) and ``results/hw_gatesim.csv``.  The netlist itself (several megabytes) is not kept; it is written to
@@ -25,7 +26,7 @@ import sys
 import time
 from pathlib import Path
 
-from _common import RESULTS, ROOT
+from _common import RESULTS, ROOT, rtl_simulation
 
 WORK = ROOT / "sim" / "work" / "gatesim"
 OUT = RESULTS / "hw" / "gatesim"
@@ -48,7 +49,7 @@ def share_dir() -> str:
 
 
 def testbench() -> str:
-    tb = (ROOT / "tb" / "tb_fft512_mem.v").read_text()
+    tb = (ROOT / "tb" / "tb_fft512_mem.v").read_text(encoding="utf-8")
     tb, n1 = re.subn(r'(?m)^\s*\$display\("TRACE,fft.*\n', "", tb)
     tb, n2 = re.subn(r"fft512_mem #\(\.WL\(WL\), \.ROUND\(1\)\) dut \(", "fft512_mem dut (", tb)
     assert n1 == 1 and n2 == 1 and "dut." not in tb, "tb/tb_fft512_mem.v changed: update run_hw_gatesim.py"
@@ -73,12 +74,12 @@ def main() -> int:
         return 1
     t_synth = time.time() - t0
     sha = hashlib.sha256(netlist.read_bytes()).hexdigest()
-    report = stat.read_text()
+    report = stat.read_text(encoding="utf-8")
     cells = {k: int(v) for k, v in re.findall(r"^\s+([A-Z][A-Z0-9_]*)\s+(\d+)\s*$", report.split("Number of cells")[1], re.M)}
     total = int(re.search(r"Number of cells:\s+(\d+)", report).group(1))
 
     tb = WORK / "tb_fft512_mem_gl.v"
-    tb.write_text(testbench())
+    tb.write_text(testbench(), encoding="utf-8")
     vvp = WORK / "gatesim.vvp"
     t0 = time.time()
     rel = [str(x.relative_to(ROOT)) for x in (vvp, tb, netlist)]      # paths in the simulator's messages stay relative
@@ -93,8 +94,7 @@ def main() -> int:
     m = re.search(r"TB_RESULT: (PASS|FAIL)[^\n]*", out)
     result = m.group(1) if m else "NO RESULT"
     cyc = [int(x) for x in re.findall(r"transform took (\d+) cycles from the start edge", out)]
-    rtl_log = ROOT / "sim" / "work" / "fft.log"
-    rtl_cyc = [int(x) for x in re.findall(r"transform took (\d+) cycles from the start edge", rtl_log.read_text())] if rtl_log.exists() else []
+    rtl_cyc = [int(x) for x in re.findall(r"transform took (\d+) cycles from the start edge", rtl_simulation("fft"))]
 
     def count(*names):
         return sum(v for k, v in cells.items() if any(k == n or (n.endswith("*") and k.startswith(n[:-1])) for n in names))
@@ -106,7 +106,7 @@ def main() -> int:
            "netlist_sha256": sha, "chunks": len(cyc) or "", "result": result,
            "cycles_start_to_done": " ".join(map(str, cyc)), "rtl_cycles_start_to_done": " ".join(map(str, rtl_cyc)),
            "synth_seconds": f"{t_synth:.0f}", "sim_seconds": f"{t_sim:.0f}"}
-    with (RESULTS / "hw_gatesim.csv").open("w", newline="") as f:
+    with (RESULTS / "hw_gatesim.csv").open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=COLUMNS, lineterminator="\n")
         w.writeheader()
         w.writerow(row)
@@ -115,10 +115,12 @@ def main() -> int:
            f"# netlist: synth_xilinx -family xc7 -noiopad -flatten, {total} cells, sha256 {sha}",
            f"# models: share/yosys/xilinx/cells_sim.v; testbench: tb/tb_fft512_mem.v without the trace line and the parameter list",
            "", "## netlist statistics (yosys stat -tech xilinx)", report.strip(), "", "## simulator output", out.strip(), ""]
-    (OUT / f"fft512_mem_wl{WL}_xc7.log").write_text("\n".join(log))
+    (OUT / f"fft512_mem_wl{WL}_xc7.log").write_text("\n".join(log), encoding="utf-8")
     print(f"{result}: {total} cells, cycles {row['cycles_start_to_done']} (RTL {row['rtl_cycles_start_to_done']}), "
           f"synthesis {t_synth:.0f} s, simulation {t_sim:.0f} s")
-    return 0 if result == "PASS" else 1
+    if cyc != rtl_cyc:
+        print("the netlist and the RTL need different numbers of clock cycles", file=sys.stderr)
+    return 0 if result == "PASS" and cyc == rtl_cyc else 1
 
 
 if __name__ == "__main__":

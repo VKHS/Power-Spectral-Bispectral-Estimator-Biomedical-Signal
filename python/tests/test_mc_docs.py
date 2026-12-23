@@ -106,7 +106,7 @@ def tree_file_names() -> set[str]:
 
 
 def black_box_ports() -> tuple[list[str], list[str]]:
-    cfg = (MATLAB / "bt_psd_mc_config.m").read_text()
+    cfg = (MATLAB / "bt_psd_mc_config.m").read_text(encoding="utf-8")
     return re.findall(r"addSimulinkInport\('(\w+)'\)", cfg), re.findall(r"addSimulinkOutport\('(\w+)'\)", cfg)
 
 
@@ -121,7 +121,7 @@ def test_sections_are_numbered_in_order_and_the_references_to_them_resolve(text,
     for ref in re.findall(r"[Ss]ections? (\d+)", flat):
         assert 1 <= int(ref) <= 11, ref
     # the MATLAB build script points the reader to section 4 of the guide
-    assert "docs/MODEL_COMPOSER.md section 4 gives the same bench block by block" in (MATLAB / "bt_mc_build.m").read_text()
+    assert "docs/MODEL_COMPOSER.md section 4 gives the same bench block by block" in (MATLAB / "bt_mc_build.m").read_text(encoding="utf-8")
     assert "block-by-block bench" not in text  # section 4 is the bench; nothing else claims to be
 
 
@@ -172,8 +172,8 @@ def test_option_names_quoted_in_the_prose_belong_to_one_of_the_three_tools(text)
 
 
 def test_make_and_xsim_targets_exist(text):
-    phony = set(re.search(r"(?m)^\.PHONY:(.*)$", (ROOT / "sim" / "Makefile").read_text()).group(1).split())
-    xsim = set(re.findall(r"\[(\w+)\]=tb_", (ROOT / "sim" / "xsim_smoke.sh").read_text()))
+    phony = set(re.search(r"(?m)^\.PHONY:(.*)$", (ROOT / "sim" / "Makefile").read_text(encoding="utf-8")).group(1).split())
+    xsim = set(re.findall(r"\[(\w+)\]=tb_", (ROOT / "sim" / "xsim_smoke.sh").read_text(encoding="utf-8")))
     saw_make = saw_xsim = 0
     for ln in code_spans(text):
         if ln.startswith("make -C sim "):
@@ -194,7 +194,7 @@ def test_port_table_equals_the_verilog_header_and_the_configuration_function(tex
     rows = table(text, "| Port | Direction")
     ports = [p for p in rtlparse.ports(MC_V) if p.name not in ("clk", "ce")]
     assert [r[0] for r in rows] == [p.name for p in ports], "the table lists the ports in the order of the module header"
-    cfg = (MATLAB / "bt_psd_mc_config.m").read_text()
+    cfg = (MATLAB / "bt_psd_mc_config.m").read_text(encoding="utf-8")
     for (name, direction, typ, _), p in zip(rows, ports):
         assert direction == ("in" if p.direction == "input" else "out"), name
         if p.direction == "input":
@@ -211,7 +211,7 @@ def test_black_box_port_numbers_in_the_text_follow_the_configuration_order(text,
     assert ins == ["rst", "in_valid", "in_data", "rd_addr"] and outs == ["busy", "done", "rd_data"]
     assert "(`rst`, `in_valid`, `in_data`, `rd_addr`)" in flat and "(`busy`, `done`, `rd_data`)" in flat
     rows = table(text, "| Block | Parameters | Wired to |")
-    build = (MATLAB / "bt_mc_build.m").read_text()
+    build = (MATLAB / "bt_mc_build.m").read_text(encoding="utf-8")
     wires = re.findall(r"wire_up\('(\w+)/1', 'bt_psd_mc/(\d)'\)", build)
     assert sorted(int(k) for _, k in wires) == [1, 2, 3, 4]
     for gateway, k in wires:
@@ -222,12 +222,12 @@ def test_black_box_port_numbers_in_the_text_follow_the_configuration_order(text,
 
 
 def test_default_build_facts_equal_the_params_file_and_the_wrapper_parameters(text, flat):
-    params = dict(re.findall(r"p\.(\w+) = ([^;]+);", (MATLAB / "bt_mc_params.m").read_text()))
+    params = dict(re.findall(r"p\.(\w+) = ([^;]+);", (MATLAB / "bt_mc_params.m").read_text(encoding="utf-8")))
     assert (params["wl"], params["nchunks"], params["round"], params["sq_serial"]) == ("12", "5", "1", "1")
     assert params["in_type"] == "'Fix_12_11'" and params["out_type"] == "'UFix_32_0'"
     assert float(params["scale"]) == 2.0**-12 and "2^-12" in text
     assert "word length 12, five chunks, rounding to nearest, serial squarer" in flat
-    header = re.sub(r"//[^\n]*", "", MC_V.read_text())
+    header = re.sub(r"//[^\n]*", "", MC_V.read_text(encoding="utf-8"))
     for name in ("WL", "ROUND", "SQ_SERIAL", "NCHUNKS", "ACCW", "WM2", "WM1", "W0", "WP1", "WP2"):
         assert re.search(rf"parameter[^,\n]*\b{name}\b", header), name
     assert "`WM2` to `WP2`" in flat and "ACCW      = 2 * WL + 8" in header and "`2 WL + 8`" in text
@@ -237,20 +237,20 @@ def test_default_build_facts_equal_the_params_file_and_the_wrapper_parameters(te
 
 def test_the_state_diagram_and_the_reset_time_of_the_text_match_the_sources(text, flat):
     line = "rst --> CAPTURE --(NSAMP samples seen)--> PRIME --> REPLAY --(last sample accepted)--> DRAIN --(core idle)--> DONE"
-    verilog = MC_V.read_text()
+    verilog = MC_V.read_text(encoding="utf-8")
     assert line in text and line in verilog
     for state in ("S_CAPTURE", "S_PRIME", "S_REPLAY", "S_DRAIN", "S_DONE"):
         assert state in verilog
-    with (ROOT / "results" / "rtl_state_occupancy.csv").open() as f:
+    with (ROOT / "results" / "rtl_state_occupancy.csv").open(encoding="utf-8") as f:
         clear = [int(r["cycles"]) for r in csv.DictReader(f) if r["testbench"] == "psd_top" and r["state"] == "T_CLR"]
     assert clear == [1027] and "(1 027 cycles, hidden behind the capture)" in flat
 
 
 def test_the_bench_table_equals_what_the_build_script_sets(text):
-    build = (MATLAB / "bt_mc_build.m").read_text()
+    build = (MATLAB / "bt_mc_build.m").read_text(encoding="utf-8")
     rows = {r[0]: r for r in table(text, "| Block | Parameters | Wired to |")}
     ins, outs = black_box_ports()
-    p = dict(re.findall(r"p\.(\w+) = ([^;]+);", (MATLAB / "bt_mc_params.m").read_text()))
+    p = dict(re.findall(r"p\.(\w+) = ([^;]+);", (MATLAB / "bt_mc_params.m").read_text(encoding="utf-8")))
     wl = int(p["wl"])
 
     sine = rows["Sine Wave (Simulink Sources)"][1]
@@ -296,7 +296,7 @@ def test_the_bench_table_equals_what_the_build_script_sets(text):
 
 
 def test_the_solver_statement_equals_the_build_script(flat):
-    build = (MATLAB / "bt_mc_build.m").read_text()
+    build = (MATLAB / "bt_mc_build.m").read_text(encoding="utf-8")
     cases = dict(re.findall(r"case '(\w+)'.*?solver = '(\w+)';", build, re.S))
     assert cases == {"sine": "FixedStepDiscrete", "signal": "ode1", "chirp": "ode1", "file": "FixedStepDiscrete"}
     assert "'SolverType', 'Fixed-step', 'Solver', solver, 'FixedStep', '1'" in build
@@ -305,7 +305,7 @@ def test_the_solver_statement_equals_the_build_script(flat):
 
 
 def test_the_source_table_equals_the_build_script(text, flat):
-    build = (MATLAB / "bt_mc_build.m").read_text()
+    build = (MATLAB / "bt_mc_build.m").read_text(encoding="utf-8")
     for opt in ("Name", "File", "ToneBin", "ToneAmp", "NoiseRms", "Waveform"):
         assert f"addParameter(ip, '{opt}'" in build and f"`'{opt}'`" in text, opt
     assert "'WaveForm', o.Waveform" in build and "sprintf('%.10g/1024', o.ToneBin), 'Units', 'Hertz'" in build
@@ -320,7 +320,7 @@ def test_the_source_table_equals_the_build_script(text, flat):
 
 
 def test_the_run_description_equals_the_run_script(text, flat):
-    run = (MATLAB / "bt_mc_run.m").read_text()
+    run = (MATLAB / "bt_mc_run.m").read_text(encoding="utf-8")
     assert "[t mod(t, 1024)]" in run and "nnz(done ~= 0) >= 1100" in run and "for attempt = 1:6" in run and "stop = 2 * stop" in run
     assert "repeats every 1 024 clock cycles" in flat and "up to six attempts" in flat and "at least 1 100 cycles" in flat
     assert "bt_log.mat" in run and "modelcomposer/work/bt_log.mat" in text and "struct `bt_log`" in text
@@ -332,7 +332,7 @@ def test_the_run_description_equals_the_run_script(text, flat):
 
 
 def test_checker_messages_in_the_text_exist_in_the_checker(text):
-    sources = (ROOT / "python" / "btpsd" / "mcmodel.py").read_text() + (ROOT / "python" / "scripts" / "compare_mc_result.py").read_text()
+    sources = (ROOT / "python" / "btpsd" / "mcmodel.py").read_text(encoding="utf-8") + (ROOT / "python" / "scripts" / "compare_mc_result.py").read_text(encoding="utf-8")
     rows = table(text, "| Message | Meaning |")
     assert len(rows) == 5
     for stem in ('head = "PASS" if self.ok else "FAIL"', "of {self.n_bins} bins equal the bit-exact model",
@@ -346,7 +346,7 @@ def test_checker_messages_in_the_text_exist_in_the_checker(text):
     assert "keep the run going at least 1 026 cycles after done" in rows[3][1] and 1024 + 1 + 1 == 1026
     assert re.search(r"cycles after done\"|at least \{bins \+ lag \+ 1\} cycles after done", sources)
     # exit codes
-    main = (ROOT / "python" / "scripts" / "compare_mc_result.py").read_text()
+    main = (ROOT / "python" / "scripts" / "compare_mc_result.py").read_text(encoding="utf-8")
     assert main.count("return 2") == 1 and "return 0 if rc.ok else 1" in main and "return 1" in main
     assert "Exit status 0 means all words equal the model, 1 that they differ or the log is unusable, 2 that the file cannot be read." in re.sub(
         r"\s+", " ", text)
@@ -358,7 +358,7 @@ def test_stimulus_sources_in_the_text_are_those_of_the_exporter(text):
     assert set(ex.SOURCES) == set(generators) | {"tone", "siggen"}
     for s in ex.SOURCES:
         assert f"`{s}`" in text, s
-    assert "expected_P_int" in (ROOT / "python" / "scripts" / "export_mc_stimulus.py").read_text() and "`expected_P_int`" in text
+    assert "expected_P_int" in (ROOT / "python" / "scripts" / "export_mc_stimulus.py").read_text(encoding="utf-8") and "`expected_P_int`" in text
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -374,7 +374,7 @@ def test_phase_increment_table_equals_the_model(text):
 
 
 def test_generator_constants_in_the_text_equal_the_sources(text, flat):
-    verilog = SIG_GEN_V.read_text().upper()
+    verilog = SIG_GEN_V.read_text(encoding="utf-8").upper()
     assert "80200003" in verilog and "A5A51F3D" in verilog
     assert siggen.TAPS == 0x80200003 and siggen.SEED == 0xA5A51F3D and "`0x80200003`" in text and "`0xA5A51F3D`" in text
     assert "x^32 + x^22 + x^2 + x + 1" in text and siggen.TONE_AMP == 0.5 and siggen.PHW == 32 and siggen.ROM_BITS == 10
@@ -455,7 +455,7 @@ def test_gaussian_tone_record_prediction_in_the_text(flat):
 
 def test_measured_cycle_table_equals_the_stored_results_and_the_predictions(text):
     rows = table(text, "| Testbench | Record | Cycles simulated | Cycles predicted |")
-    with (ROOT / "results" / "rtl_mc_cycles.csv").open() as f:
+    with (ROOT / "results" / "rtl_mc_cycles.csv").open(encoding="utf-8") as f:
         measured = {(r["testbench"], int(r["run"])): int(r["cycles"]) for r in csv.DictReader(f)}
     predicted = M.testbench_cycle_predictions()
     keys = [("tb_bt_psd_mc", 0), ("tb_bt_psd_mc", 1), ("tb_bt_psd_selftest", 0)]
@@ -463,7 +463,7 @@ def test_measured_cycle_table_equals_the_stored_results_and_the_predictions(text
     for key, row in zip(keys, rows):
         assert row[0].startswith(key[0]) and (key[0] != "tb_bt_psd_mc" or row[0].endswith(f"run {key[1]}")), row
         assert num(row[2]) == measured[key] and num(row[3]) == predicted[key], row
-    prov = json.loads((ROOT / "results" / "rtl_sim_provenance.json").read_text())
+    prov = json.loads((ROOT / "results" / "rtl_sim_provenance.json").read_text(encoding="utf-8"))
     flat = re.sub(r"\s+", " ", text).replace("`", "")
     assert f"CI run {prov['run_id']}" in flat and f"commit {prov['commit'][:7]}" in flat
     assert {"tb_bt_psd_mc", "tb_bt_psd_selftest", "tb_sig_gen"} <= set(prov["testbenches_passed"])
@@ -493,11 +493,11 @@ def test_the_guide_states_what_was_not_executed(text, flat):
                    "(not executed here; `sim/xsim_smoke.sh`"):
         assert needle in flat, needle
     for path in ("sim/xsim_smoke.sh", "modelcomposer/matlab/bt_mc_build.m", "modelcomposer/matlab/bt_mc_run.m"):
-        assert "NOT EXECUTED" in (ROOT / path).read_text().upper()
+        assert "NOT EXECUTED" in (ROOT / path).read_text(encoding="utf-8").upper()
 
 
 def test_the_unexecuted_parameter_names_are_those_the_build_script_sets(flat):
-    build = (MATLAB / "bt_mc_build.m").read_text()
+    build = (MATLAB / "bt_mc_build.m").read_text(encoding="utf-8")
     for name in ("arith_type", "n_bits", "bin_pt", "quantization", "overflow", "period", "config_file"):
         assert f"'{name}'" in build and f"`{name}`" in flat or name == "config_file" and "config_file" in flat, name
     assert "(`arith_type`, `n_bits`, `bin_pt`, `quantization`, `overflow`, `period`)" in flat
@@ -524,9 +524,9 @@ def test_requirements_statements(text, flat):
     assert "model_composer -configlib" in text and "UG1483 says it needs sudo access" in text
     assert "MATLAB and Simulink at a release that your Vitis version supports" in flat
     assert "licensed as an add-on to them" in flat
-    assert "xbsIndex_r4" in text and "xbsIndex_r4" in (MATLAB / "bt_mc_build.m").read_text()
+    assert "xbsIndex_r4" in text and "xbsIndex_r4" in (MATLAB / "bt_mc_build.m").read_text(encoding="utf-8")
     assert "stops with a message if MATLAB was not started through Model Composer" in flat and "bt_mc_build:library" in (
-        MATLAB / "bt_mc_build.m").read_text()
+        MATLAB / "bt_mc_build.m").read_text(encoding="utf-8")
 
 
 def test_pack_readme_lists_every_file_of_the_pack_and_points_to_the_guide():

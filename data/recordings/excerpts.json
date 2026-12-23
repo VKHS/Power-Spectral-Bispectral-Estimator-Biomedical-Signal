@@ -1,0 +1,191 @@
+{
+ "eeg1": {
+  "source": "bci2a",
+  "file": "A01T.npz",
+  "channel": "Pz",
+  "first_sample": 250,
+  "samples": 4096,
+  "fs_hz": 250,
+  "converter_bits": 12,
+  "unit": "uV",
+  "what": "EEG over the parietal midline, at rest",
+  "events": []
+ },
+ "eeg2": {
+  "source": "bci2a",
+  "file": "A07T.npz",
+  "channel": "POz",
+  "first_sample": 250,
+  "samples": 4096,
+  "fs_hz": 250,
+  "converter_bits": 12,
+  "unit": "uV",
+  "what": "EEG over the back of the head, at rest",
+  "events": []
+ },
+ "eeg3": {
+  "source": "bci2a",
+  "file": "A09T.npz",
+  "channel": "C3",
+  "first_sample": 92418,
+  "samples": 19456,
+  "fs_hz": 250,
+  "converter_bits": 12,
+  "unit": "uV",
+  "what": "EEG over the left motor cortex, first run of the task: mu rhythm",
+  "events": []
+ },
+ "eog1": {
+  "source": "bci2a",
+  "file": "A01T.npz",
+  "channel": "EOG-left",
+  "first_sample": 53955,
+  "samples": 4096,
+  "fs_hz": 250,
+  "converter_bits": 12,
+  "unit": "uV",
+  "what": "EOG, eye movements on request",
+  "events": []
+ },
+ "eog2": {
+  "source": "bci2a",
+  "file": "A05T.npz",
+  "channel": "EOG-central",
+  "first_sample": 72360,
+  "samples": 4096,
+  "fs_hz": 250,
+  "converter_bits": 12,
+  "unit": "uV",
+  "what": "EOG, eye movements on request",
+  "events": []
+ },
+ "eog3": {
+  "source": "bci2a",
+  "file": "A07T.npz",
+  "channel": "EOG-right",
+  "first_sample": 66876,
+  "samples": 4096,
+  "fs_hz": 250,
+  "converter_bits": 12,
+  "unit": "uV",
+  "what": "EOG, eye movements on request",
+  "events": []
+ },
+ "emg_fatigue": {
+  "source": "bsnb",
+  "file": "emg_fatigue.h5",
+  "channel": "CH2",
+  "first_sample": 0,
+  "samples": 126900,
+  "fs_hz": 1000,
+  "converter_bits": 12,
+  "unit": "mV",
+  "what": "surface EMG of a biceps that flexes and extends 30 times until it tires (complete recording)",
+  "events": []
+ },
+ "emg1": {
+  "source": "bsnb",
+  "file": "emg_fatigue.h5",
+  "channel": "CH2",
+  "first_sample": 4900,
+  "samples": 4096,
+  "fs_hz": 1000,
+  "converter_bits": 12,
+  "unit": "mV",
+  "what": "surface EMG, second contraction of 30",
+  "events": []
+ },
+ "emg2": {
+  "source": "bsnb",
+  "file": "emg_fatigue.h5",
+  "channel": "CH2",
+  "first_sample": 117450,
+  "samples": 4096,
+  "fs_hz": 1000,
+  "converter_bits": 12,
+  "unit": "mV",
+  "what": "surface EMG, last contraction of 30, the muscle is tired",
+  "events": []
+ },
+ "emg3": {
+  "source": "bsnb",
+  "file": "emg_bursts.h5",
+  "channel": "CH3",
+  "first_sample": 15900,
+  "samples": 4096,
+  "fs_hz": 1000,
+  "converter_bits": 16,
+  "unit": "mV",
+  "what": "surface EMG, one burst",
+  "events": []
+ },
+ "eeg_eyes": {
+  "source": "bsnb",
+  "file": "eeg_sample_closed_open_eyes.h5",
+  "channel": "CH1",
+  "first_sample": 0,
+  "samples": 242031,
+  "fs_hz": 1000,
+  "converter_bits": 16,
+  "unit": "uV",
+  "what": "EEG while the eyes are closed and open in turn (complete recording)",
+  "events": [
+   [
+    0,
+    "closed"
+   ],
+   [
+    57887,
+    "open"
+   ],
+   [
+    87856,
+    "closed"
+   ],
+   [
+    117951,
+    "open"
+   ],
+   [
+    148150,
+    "closed"
+   ],
+   [
+    178843,
+    "open"
+   ],
+   [
+    208101,
+    "closed"
+   ],
+   [
+    238561,
+    "open"
+   ]
+  ]
+ },
+ "ecg1": {
+  "source": "mitdb",
+  "file": "100.dat",
+  "channel": "MLII",
+  "first_sample": 0,
+  "samples": 4096,
+  "fs_hz": 360,
+  "converter_bits": 11,
+  "unit": "mV",
+  "what": "ECG, lead II, the first 14 heartbeats",
+  "events": []
+ },
+ "sleep1": {
+  "source": "cap",
+  "file": "n16.edf",
+  "channel": "C4-A1",
+  "first_sample": 288000,
+  "samples": 30720,
+  "fs_hz": 100,
+  "converter_bits": 16,
+  "unit": "uV",
+  "what": "EEG in the first deep sleep of the night",
+  "events": []
+ }
+}

@@ -1,6 +1,6 @@
 # Figure sheets
 
-Thirty-seven sheets, each as PNG (for reading) and SVG (for editing). They are drawn by the scripts in `python/scripts/`
+Sixty-three sheets, each as PNG (for reading) and SVG (for editing). They are drawn by the scripts in `python/scripts/`
 (`make figures` runs all of them) and share one style (`python/btpsd/viz.py`). The paper's own figures are in
 `docs/paper_figures/`; the manifest there says which sheet is the counterpart of which paper figure.
 
@@ -13,17 +13,36 @@ Thirty-seven sheets, each as PNG (for reading) and SVG (for editing). They are d
 | *simulation* | cycle traces printed by the testbenches during the Icarus Verilog run of the CI workflow, stored in `results/rtl_*.csv` with the run id and commit in `results/rtl_sim_provenance.json` |
 | *MATLAB source* | block names, ports, types and parameters read as text from `modelcomposer/matlab/*.m`; those scripts have not been run where this repository was written (no MATLAB there), so the sheet shows what they set, not what Simulink did |
 | *hardware runs* | reports and counts of the open-source runs on the RTL (`make hw`): Yosys synthesis for 7-series cells, nextpnr place and route on an ECP5, Icarus Verilog cycle counts, state timelines and switching activity, stored in `results/hw_*` with tools, versions and hashes in `results/hw_provenance.json` (`docs/HARDWARE.md`) |
+| *recordings* | public recordings (`docs/RECORDINGS.md`): the excerpts in `data/recordings` run through the model when the sheet is drawn, the complete files through `results/rec_*.csv` |
+| *paper* | the printed tables and diagrams of the paper, through `data/` (Tables 1, 2, 6 as printed, Fig. 17 as blocks and wires read from the vector drawing) and the text; what is worked out from them (sums, multiples, an example) is named on the sheet |
 
-Values reported in the paper appear only as hollow diamonds or in text marked *paper*.
+On the sheets of the model, values reported in the paper appear only as hollow diamonds or in text marked *paper*.
 
 **Large single plots for the README (`panels/`).** GitHub shows a README at most about 880 pixels wide, where the plots of a
 sheet, several to a row, come out small. `python/scripts/make_readme_panels.py` (run by `make figures` after the sheets) draws
 every plot of signals, spectra and bispectra of `fig01` (b, c), `fig13` (the twelve maps, with the sheet's colour bar), `fig22`,
-`fig29` and `fig31` (d, e), and fourteen plots of the hardware sheets `fig32` to `fig37`, on its own, with readable type: it runs
+`fig29` and `fig31` (d, e), fourteen plots of the hardware sheets `fig32` to `fig37`, fourteen of the higher-order-spectra
+sheets `fig38` to `fig45` (3-D plots included) and 22 of the recordings `fig54` to `fig63`, on its own, with readable type: it runs
 the sheet scripts again with `btpsd.viz.SAVE_HOOK` set, so the data, curves, limits, colours and labels are those of the sheet
 (the treemap, timeline, ladder and activity plots of the hardware sheets are drawn again at README size by their own function). It also cuts the paper's Figs. 18-20 and 24-32 into their
 single plots (`docs/paper_figures/panels/`). `panels/manifest.json` lists every image with its source, caption and display
 width; `python/tests/test_readme_panels.py` checks it against the README.
+
+## The paper's architecture explained (`docs/ESTIMATOR_EXPLAINED.md`)
+
+`fig46` and `fig50` are redrawn after Figs. 3 and 17 of the paper (`docs/paper_figures/`); the other sheets are new drawings of
+the printed tables.
+
+| Sheet | Content | Script | Basis |
+|---|---|---|---|
+| `fig46_estimator_explained` | Fig. 3 block by block: control unit and counter bits, eight channels with banks and registers, the three parts of the rotational unit, `M_9`, the filter chain, a job for each of the 13 numbered blocks | `make_paper_figures.py` | paper |
+| `fig47_estimator_steps` | Fig. 3 at work: the blocks and paths used in each of the six steps from samples to spectrum, the use of the rotational unit | `make_paper_figures.py` | paper |
+| `fig48_register_arrays` | Tables 1 and 2 as two 8 x 8 arrays, every clock of both tables, the overlap of the groups | `make_paper_figures.py` | paper (Tables 1, 2) |
+| `fig49_register_timeline` | Tables 1 and 2 as printed: 128 registers against the clock, with the entries that leave the rule | `make_paper_figures.py` | paper (Tables 1, 2) |
+| `fig50_cru_network` | Fig. 17 redrawn wire by wire, the multiple that each shift-and-add tree forms, blocks per section, open pins | `make_paper_figures.py` | paper (`data/paper_fig17_*.csv`) |
+| `fig51_cru_rotation` | one row of Table 6 worked through: the pair in the integer grid, the shift-and-add products in numbers, the geometry, the row as printed | `make_paper_figures.py` | paper (Table 6) |
+| `fig52_table6_pairs` | Table 6 as geometry: the 128 pairs in the plane, the small ones enlarged, rows per value of `a` | `make_paper_figures.py` | paper (Table 6) |
+| `fig53_table6_cost` | Table 6 as hardware: adders and shifts of every rotation, mean cost by value of `a`, sum of the rows against the blocks of Fig. 17 | `make_paper_figures.py` | paper (Table 6, `data/paper_fig17_*.csv`) |
 
 ## Architecture and datapath
 
@@ -96,6 +115,40 @@ width; `python/tests/test_readme_panels.py` checks it against the README.
 | `fig35_hw_cycles` | state timelines of a PSD and a bispectrum run, the PSD engine's cycles per bin by stage for six configurations, cycles per input sample of ten configurations | `make_hw_figures.py` | hardware runs (simulation); the paper's R as a hollow diamond |
 | `fig36_hw_activity` | toggles per cycle of each block over the PSD and bispectrum runs, per state, when the FFT core's blocks switch, write-port use of the RAMs | `make_hw_figures.py` | hardware runs (simulation) |
 | `fig37_paper_table9` | Table 9 of the paper drawn: LUTs, power, PDP and clock against throughput and R of the thirteen estimators | `make_hw_figures.py` | paper (hollow marks only) |
+
+## Higher-order spectra (`docs/TRISPECTRUM.md`)
+
+| Sheet | Content | Script | Basis |
+|---|---|---|---|
+| `fig38_hos_family` | moment, cumulant and spectrum of order 2, 3 and 4 side by side; a quadratic triad and a cubic quartet on the frequency axis; four i.i.d. laws and their flat bispectrum and trispectrum levels | `make_hos_figures.py` | model (`results/hos_iid_levels.csv`, `results/hos_domain_counts.csv`, `data/synthetic`) |
+| `fig39_hos_domains` | the 12 sectors of the bispectrum (bicoherence of a quadratic coupling over the whole plane), the 48 images of a cubic coupling in the 64^3 cube, the inner tetrahedron, points per segment against N, the Gaussian face | `make_hos_figures.py` | model |
+| `fig40_hos_coupling` | equal power spectra, the bicoherence of a quadratic and of a cubic coupling, tricoherence slices, four slices of the cube in 3-D, coherence against the number of segments, the EEG-like harmonics | `make_hos_figures.py` | model (`results/hos_coupling.csv`, `data/synthetic`) |
+| `fig41_hos_closed_forms` | a skewed and a symmetric linear process against their closed-form bispectrum and trispectrum, error against segment length, estimate against closed form point by point | `make_hos_figures.py` | model (`results/hos_resolution.csv`) |
+| `fig42_trispectrum_atlas` | trispectrum slices of four records with three windows, the bit-accurate model at WL = 14 against floating point | `make_hos_figures.py` | model (`data/synthetic`) |
+| `fig43_hos_wordlength` | Table 10 of the paper (hollow marks), the model's bispectrum and trispectrum (narrow and wide partial products) against word length, register widths, error maps | `make_hos_figures.py` | paper (a, hollow marks only), model (`results/hos_sqnr_vs_wordlength.csv`) |
+| `fig44_trispectrum_engine` | block diagram of a trispectrum engine on the memory-based FFT (not implemented), accumulator memory, cycles per frame and EEG channels against the band | `make_hos_figures.py` | projected from the measured bispectrum engine (`results/hos_engine_projection.csv`) |
+| `fig45_synthetic_dataset` | the records of `data/synthetic` and their ground truth, the references against the closed forms, coherence at the designed points, the files | `make_hos_figures.py` | model (`data/synthetic`) |
+
+## Recorded signals (`docs/RECORDINGS.md`)
+
+| Sheet | Content | Script | Basis |
+|---|---|---|---|
+| `fig54_recordings` | ten recorded signals (EEG, EOG, EMG, ECG) and their power spectra, 12-bit hardware model against double precision | `make_recording_figures.py` | recordings (excerpts) |
+| `fig55_accuracy` | SQNR of the power spectrum on 5907 records: distribution per kind of signal with the paper's Table 8, word length, input shift, windows | `make_recording_figures.py` | recordings (`results/rec_sqnr*.csv`), paper (hollow marks) |
+| `fig56_eyes` | alpha rhythm with the eyes closed and open: spectrogram, power record by record, average spectra | `make_recording_figures.py` | recordings (`results/rec_eyes*.csv`, excerpt `eeg_eyes`) |
+| `fig57_imagery` | imagined movements of the hands, the feet and the tongue: maps over the head, recognition per person and word length, confusion matrix | `make_recording_figures.py` | recordings (`results/rec_imagery*.csv`) |
+| `fig58_mu_coupling` | the mu rhythm and its double: the wave and its mean cycle, bicoherence over the plane, engine against double precision, maps of nine heads, surrogates | `make_recording_figures.py` | recordings (`results/rec_coupling*.csv`, excerpt `eeg3`) |
+| `fig59_sleep` | a night of sleep: spectrogram, slow waves and spindles, difference to double precision per band | `make_recording_figures.py` | recordings (`results/rec_sleep_*.csv`) |
+| `fig60_muscle_fatigue` | a biceps over 30 contractions: recording, spectra of the first and the last, fall of the median frequency | `make_recording_figures.py` | recordings (`results/rec_fatigue*.csv`, excerpt `emg_fatigue`) |
+| `fig61_gestures` | eleven gestures of the hand: power around the forearm, confusion matrix, people, word length | `make_recording_figures.py` | recordings (`results/rec_gestures*.csv`) |
+| `fig62_heartbeat` | the ECG, the comb of lines in its spectrum, the heart rate over 30 minutes, the bispectrum without and with the engine's gain | `make_recording_figures.py` | recordings (`results/rec_heart_rate*.csv`, record 100) |
+| `fig63_rtl_recordings` | signal flow, the bispectrum from the Verilog without and with the gain, accuracy for ten signals, clock needed for real time (derived) | `make_recording_figures.py` | recordings, simulation (`results/rec_rtl.csv`, `results/rec_bispectrum_sqnr.csv`) |
+
+The large tags at the top of the README (`tags/`) are drawn by `make_tags.py`, which counts every number on them from the files of the repository.
+
+The moving picture above them (`hero_light.svg`, `hero_dark.svg`) is drawn by `make_hero.py`: four signals, their power spectra in 12-bit words and in
+double precision, and the squared bicoherence of the 12-bit words above the 1 % level of noise, all computed by the model when the picture is drawn.
+`social_preview.png` is its still version for links to the repository (`make_hero.py --card`).
 
 ## Reading the RTL sheets
 

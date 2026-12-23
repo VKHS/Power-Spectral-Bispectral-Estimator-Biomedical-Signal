@@ -19,7 +19,7 @@ SCRIPTS = ROOT / "python" / "scripts"
 
 def _code(name: str) -> str:
     """Source of ``rtl/<name>`` without comments."""
-    src = (RTL_DIR / name).read_text()
+    src = (RTL_DIR / name).read_text(encoding="utf-8")
     src = re.sub(r"/\*.*?\*/", "", src, flags=re.S)
     return re.sub(r"//[^\n]*", "", src)
 
@@ -112,11 +112,11 @@ def test_loop_bounds_in_the_engines():
 
 def test_state_encodings_used_by_the_testbenches(mods):
     # the testbenches count cycles per state with literal encodings
-    tb = (ROOT / "tb" / "tb_psd_top.v").read_text()
+    tb = (ROOT / "tb" / "tb_psd_top.v").read_text(encoding="utf-8")
     assert f"dut.st == 3'd{mods['bt_psd_top'].states['T_FFT']}" in tb
     assert f"dut.st == 3'd{mods['bt_psd_top'].states['T_SEG']}" in tb
     assert f"dut.u_eng.st == 4'd{mods['psd_engine'].states['W_S']}" in tb
-    tb = (ROOT / "tb" / "tb_bispectrum_top.v").read_text()
+    tb = (ROOT / "tb" / "tb_bispectrum_top.v").read_text(encoding="utf-8")
     assert f"dut.st == 3'd{mods['bt_bispectrum_top'].states['B_FFT']}" in tb
     assert f"dut.st == 3'd{mods['bt_bispectrum_top'].states['B_ENG']}" in tb
 

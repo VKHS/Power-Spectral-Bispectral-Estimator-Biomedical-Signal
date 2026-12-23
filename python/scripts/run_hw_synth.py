@@ -93,7 +93,7 @@ def run(c: Config, yosys: str) -> float:
 
 
 def rows_of(c: Config, seconds: float | None) -> tuple[dict, list[dict]]:
-    e = H.expand(json.loads((OUT / f"{c.tag}.stat.json").read_text()))
+    e = H.expand(json.loads((OUT / f"{c.tag}.stat.json").read_text(encoding="utf-8")))
     s = H.xc7_summary(e)
     row = {"tag": c.tag, "top": c.top, "wl": c.wl, "squarer": c.squarer or "-", "dsp_mapping": "LUTs only" if c.nodsp else "DSP48E1",
            **s, "yosys_seconds": "" if seconds is None else f"{seconds:.0f}"}
@@ -110,7 +110,7 @@ def rows_of(c: Config, seconds: float | None) -> tuple[dict, list[dict]]:
 
 
 def _write(path: Path, cols: list[str], rows: list[dict]) -> None:
-    with path.open("w", newline="") as f:
+    with path.open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=cols, lineterminator="\n")
         w.writeheader()
         w.writerows(rows)
@@ -133,7 +133,7 @@ def main() -> int:
     if args.check:
         return check(cfgs, args.yosys)
     if args.tabulate:
-        secs = {r["tag"]: r["yosys_seconds"] for r in csv.DictReader((RESULTS / "hw_synth_xc7.csv").open())}
+        secs = {r["tag"]: r["yosys_seconds"] for r in csv.DictReader((RESULTS / "hw_synth_xc7.csv").read_text(encoding="utf-8").splitlines())}
         summary, blocks = [], []
         for c in cfgs:
             row, b = rows_of(c, None)
@@ -163,8 +163,8 @@ def main() -> int:
 
 def _merge(summary: list[dict], blocks: list[dict]) -> tuple[list[dict], list[dict]]:
     tags = [c.tag for c in configurations()]
-    old_s = {r["tag"]: r for r in csv.DictReader((RESULTS / "hw_synth_xc7.csv").open())} if (RESULTS / "hw_synth_xc7.csv").exists() else {}
-    old_b = list(csv.DictReader((RESULTS / "hw_synth_xc7_blocks.csv").open())) if (RESULTS / "hw_synth_xc7_blocks.csv").exists() else []
+    old_s = {r["tag"]: r for r in csv.DictReader((RESULTS / "hw_synth_xc7.csv").read_text(encoding="utf-8").splitlines())} if (RESULTS / "hw_synth_xc7.csv").exists() else {}
+    old_b = list(csv.DictReader((RESULTS / "hw_synth_xc7_blocks.csv").read_text(encoding="utf-8").splitlines())) if (RESULTS / "hw_synth_xc7_blocks.csv").exists() else []
     new_tags = {r["tag"] for r in summary}
     s = {**old_s, **{r["tag"]: r for r in summary}}
     b = [r for r in old_b if r["tag"] not in new_tags] + blocks
@@ -174,7 +174,7 @@ def _merge(summary: list[dict], blocks: list[dict]) -> tuple[list[dict], list[di
 def check(cfgs: list[Config], yosys: str) -> int:
     """Resynthesise and compare the cell counts with results/hw_synth_xc7.csv (the Yosys version must match)."""
     global OUT
-    stored = {r["tag"]: r for r in csv.DictReader((RESULTS / "hw_synth_xc7.csv").open())}
+    stored = {r["tag"]: r for r in csv.DictReader((RESULTS / "hw_synth_xc7.csv").read_text(encoding="utf-8").splitlines())}
     import tempfile
     bad = 0
     with tempfile.TemporaryDirectory(dir=ROOT) as tmp:

@@ -96,13 +96,13 @@ def phase_label(values: list[int], paths: list[str], names: dict[str, dict[int, 
 def _state_names(path: str | None) -> dict[int, str]:
     if path is None:
         return {}
-    vals = rtlparse.state_values((ROOT / path).read_text())
+    vals = rtlparse.state_values((ROOT / path).read_text(encoding="utf-8"))
     return {v: k for k, v in vals.items() if re.fullmatch(r"[TBSMWRE]{1,2}T?_[A-Z0-9]+|ST_[A-Z]+", k)}
 
 
 def simulate(tag: str, tool: Path, work: Path) -> Path:
     tb, files, window, _, _ = TESTBENCHES[tag]
-    (work / "hw_dump.v").write_text(DUMP)
+    (work / "hw_dump.v").write_text(DUMP, encoding="utf-8")
     fifo = work / f"{tag}.vcd"
     os.mkfifo(fifo)
     vvp = work / f"{tag}.vvp"
@@ -136,7 +136,7 @@ def simulate(tag: str, tool: Path, work: Path) -> Path:
 
 
 def _read(path: Path) -> list[dict]:
-    return list(csv.DictReader(path.open()))
+    return list(csv.DictReader(path.read_text(encoding="utf-8").splitlines()))
 
 
 def aggregate(tag: str, prefix: Path) -> dict[str, list[dict]]:
@@ -266,14 +266,14 @@ def main() -> int:
         for tag in tags:
             prefix = simulate(tag, tool, work)
             for part in ("scopes", "toggles", "we", "state_paths", "phases", "phase_toggles", "summary"):
-                (RAW / f"{tag}_{part}.csv").write_text(Path(f"{prefix}_{part}.csv").read_text())
+                (RAW / f"{tag}_{part}.csv").write_text(Path(f"{prefix}_{part}.csv").read_text(encoding="utf-8"), encoding="utf-8")
             for k, rows in aggregate(tag, RAW / tag).items():
                 tables[k] += rows
             tables["timeline"] += timeline(tag, prefix)  # from the full list of state changes, which is not kept
     order = list(TESTBENCHES)
     for k, f in FILES.items():
         rows = sorted(tables[k], key=lambda r: order.index(r["tb"]))
-        with (RESULTS / f).open("w", newline="") as fh:
+        with (RESULTS / f).open("w", newline="", encoding="utf-8") as fh:
             w = csv.DictWriter(fh, fieldnames=COLUMNS[k], lineterminator="\n")
             w.writeheader()
             w.writerows(rows)

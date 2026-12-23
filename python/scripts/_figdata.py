@@ -11,7 +11,7 @@ from btpsd.signals import ar2_lowpass, eeg_like, qpc, white
 
 def read_csv(name):
     import csv
-    with open(RESULTS / name) as f:
+    with open(RESULTS / name, encoding="utf-8") as f:
         return list(csv.DictReader(f))
 
 

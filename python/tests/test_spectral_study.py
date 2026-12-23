@@ -172,7 +172,7 @@ def test_averaging_follows_the_analytic_curve():
 # ---------------------------------------------------------------------------------------------------------------
 @pytest.fixture(scope="module")
 def table():
-    with open(CSV, newline="") as f:
+    with open(CSV, newline="", encoding="utf-8") as f:
         rows = list(csv.reader(f))
     return rows[0], rows[1:]
 

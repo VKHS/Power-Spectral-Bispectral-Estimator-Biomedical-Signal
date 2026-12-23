@@ -7,7 +7,8 @@ These 32 images are the figures of
 > [doi:10.1016/j.vlsi.2024.102241](https://doi.org/10.1016/j.vlsi.2024.102241).
 
 They are **paper-reported**: they were produced by the authors for the article and were **not produced by this
-repository**. Nothing in `docs/figures/` (the sheets drawn by `python/scripts/make_*.py`) is copied from them.
+repository**. The images are used only in this folder and at the end of the main `README.md`. Two sheets of `docs/figures/` are
+new drawings after them: `fig46_estimator_explained` after Fig. 3 and `fig50_cru_network` after Fig. 17.
 The paper's plots of recorded EEG, EOG and EMG signals (Figs. 18-32) cannot be regenerated here because the
 recordings are not part of the repository; the model's counterparts use synthetic signals and say so in
 their titles.
@@ -30,7 +31,7 @@ published PDF that carries the caption.
 |---:|---|---:|---|---|
 | 1 | `paperfig01_spectral_estimation_taxonomy.png` | 2 | Spectral estimation of stochastic and deterministic signals | `README.md`, `docs/PAPER_NOTES.md` |
 | 2 | `paperfig02_r8mdc_fft_pipeline.png` | 3 | 512-point R8MDC FFT pipelined processor (the baseline the memory-based design replaces) | `docs/figures/fig03_r8_butterfly_network` |
-| 3 | `paperfig03_proposed_estimator_block_diagram.jpg` | 6 | Block diagram of the proposed estimator | `docs/figures/fig01_system_overview`, `fig02_memory_fft_architecture`, `fig15_rtl_hierarchy` (the Verilog hierarchy) |
+| 3 | `paperfig03_proposed_estimator_block_diagram.jpg` | 6 | Block diagram of the proposed estimator | `docs/figures/fig46_estimator_explained` (the same diagram, redrawn and explained), `fig47_estimator_steps`, `fig01_system_overview`, `fig02_memory_fft_architecture`, `fig15_rtl_hierarchy` (the Verilog hierarchy) |
 | 4 | `paperfig04_chunk_segments_and_combination.png` | 7 | (a) Blackman-Tuckey segments from previous and next chunks, (b) the combination operation | `docs/figures/fig04_segment_merge` |
 | 5 | `paperfig05_bidirectional_estimator.png` | 7 | Sub-sample bidirectional estimator | `docs/figures/fig05_fd6_filter` |
 | 6 | `paperfig06_fd3_impulse_group_delay.png` | 7 | Impulse and group-delay response, 3-tap fractional delay | `docs/figures/fig11_fd_kernel_gallery` |
@@ -43,8 +44,8 @@ published PDF that carries the caption.
 | 13 | `paperfig13_window_hann.png` | 9 | Hann window | `fig21_window_responses` |
 | 14 | `paperfig14_window_hamming.png` | 9 | Hamming window | `fig21_window_responses` |
 | 15 | `paperfig15_window_blackman.png` | 10 | Blackman window | `fig21_window_responses` |
-| 16 | `paperfig16_rotation_angle_choices_mcr_scr.jpg` | 10 | Two possible choices of rotation angles (MCR, SCR) | `fig06_cru_rotator` |
-| 17 | `paperfig17_cru_block_diagram.png` | 10 | Block diagram of the central rotational unit | `fig06_cru_rotator`, `fig18_pipeline_timing` (a), `rtl/cru_rotate.v` |
+| 16 | `paperfig16_rotation_angle_choices_mcr_scr.jpg` | 10 | Two possible choices of rotation angles (MCR, SCR) | `fig51_cru_rotation` (a), `fig52_table6_pairs`, `fig06_cru_rotator` |
+| 17 | `paperfig17_cru_block_diagram.png` | 10 | Block diagram of the central rotational unit | `fig50_cru_network` (the same network, redrawn wire by wire), `fig53_table6_cost`, `fig06_cru_rotator`, `fig18_pipeline_timing` (a), `rtl/cru_rotate.v` |
 | 18 | `paperfig18_psd_eeg1.jpg` | 16 | EEG-1 signal and its estimated Blackman-Tuckey PSD | `fig22_psd_examples` (synthetic signals), `fig12_wordlength_study` |
 | 19 | `paperfig19_psd_eog1.jpg` | 16 | EOG-1 signal and its PSD | `fig22_psd_examples`, `fig12_wordlength_study` |
 | 20 | `paperfig20_psd_emg1.jpg` | 16 | EMG-1 signal and its PSD | `fig22_psd_examples`, `fig12_wordlength_study` |

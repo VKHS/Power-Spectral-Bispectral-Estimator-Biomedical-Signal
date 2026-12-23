@@ -49,6 +49,13 @@ def test_approx_kernel_energy():
 
 
 @pytest.mark.parametrize("name", ["rect", "hann", "hamming", "blackman"])
+def test_the_3_db_width_is_where_the_response_of_the_window_falls_to_it(name):
+    w, f = window(name, 1024, periodic=True), window_metrics(name)["bw3"] / 2
+    response = abs(np.sum(w * np.exp(-2j * np.pi * f * np.arange(1024) / 1024))) / np.sum(w)
+    assert response == pytest.approx(10 ** (-3 / 20), abs=2e-4)
+
+
+@pytest.mark.parametrize("name", ["rect", "hann", "hamming", "blackman"])
 def test_window_metrics_closed_forms(name):
     """Coherent gain, noise bandwidth and main-lobe width follow from the three cosine coefficients."""
     a0, a1, a2 = RAISED_COSINE[name]

@@ -16,7 +16,7 @@ from btpsd import vectors  # noqa: E402
 
 import gen_mc  # noqa: E402
 
-SRC = (ROOT / "modelcomposer" / "hdl" / "sig_gen.v").read_text()
+SRC = (ROOT / "modelcomposer" / "hdl" / "sig_gen.v").read_text(encoding="utf-8")
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -34,7 +34,7 @@ def test_rom_table_is_a_sine_of_the_documented_amplitude():
 
 
 def test_committed_rom_file_matches_the_table():
-    text = (ROOT / "modelcomposer" / "hdl" / "sig_rom.v").read_text()
+    text = (ROOT / "modelcomposer" / "hdl" / "sig_rom.v").read_text(encoding="utf-8")
     assert text == gen_mc.sig_rom_text(12)
     ent = {int(k): int(v, 16) for k, v in re.findall(r"mem\[(\d+)\] = 12'h([0-9a-f]{3});", text)}
     assert sorted(ent) == list(range(1024))
@@ -249,4 +249,4 @@ def test_committed_vector_files_are_current(tmp_path):
 
     gen_vectors.write_all(tmp_path)
     for name in ("siggen_wl12_x.mem", "siggen_wl12.vh", "selftest_wl12_P.mem", "selftest_wl12.vh"):
-        assert (tmp_path / name).read_text() == (ROOT / "sim" / "vectors" / name).read_text(), name
+        assert (tmp_path / name).read_text(encoding="utf-8") == (ROOT / "sim" / "vectors" / name).read_text(encoding="utf-8"), name

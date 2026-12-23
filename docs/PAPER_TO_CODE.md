@@ -14,13 +14,13 @@ lives in this repository. Columns: **Model** = `python/btpsd`, **RTL** = `rtl/` 
 | Section | Topic | Model | RTL | Figures and data |
 |---|---|---|---|---|
 | 1 | Introduction, taxonomy of spectral estimation | `reference.py` (references) | | `paperfig01` |
-| 2 | Blackman-Tukey / Welch estimator, 512-point memory-based radix-8 FFT, R8MDC baseline | `r8fft.py`, `schedule.py`, `estimator.py` | `fft512_mem.v`, `r8_butterfly.v` | `fig02`, `fig03`, `fig09`, `fig10`, `paperfig02`, `paperfig03`, Tables 1, 2 |
+| 2 | Blackman-Tukey / Welch estimator, 512-point memory-based radix-8 FFT, R8MDC baseline | `r8fft.py`, `schedule.py`, `estimator.py`; `regseq.py` (Tables 1, 2) | `fft512_mem.v`, `r8_butterfly.v` | `fig46` to `fig49` (Fig. 3 and Tables 1, 2 explained), `fig02`, `fig03`, `fig09`, `fig10`, `paperfig02`, `paperfig03`, Tables 1, 2 |
 | 2 | chunk merge with the fractional-delay filter | `fdfilter.py`, `estimator.py` | `psd_engine.v` | `fig04`, `fig05`, `fig11`, `paperfig04` to `paperfig11`, Table 3 |
 | 2 | frequency-domain windowing | `windows.py`, `estimator.py` | `psd_engine.v` | `fig07`, `fig21`, `paperfig12` to `paperfig15`, Table 4, `PAPER_NOTES.md` item 15 |
-| 2 | central rotational unit (CRU) | `cordic.py`, `radix2_cordic_fft.py` | `cru_rotate.v`, `cru_rom.v` | `fig06`, `paperfig16`, `paperfig17`, Tables 5, 6 |
+| 2 | central rotational unit (CRU) | `cordic.py`, `radix2_cordic_fft.py`; `crunet.py` (Fig. 17 as a netlist) | `cru_rotate.v`, `cru_rom.v` | `fig50` to `fig53` (Fig. 17 and Table 6 explained), `fig06`, `paperfig16`, `paperfig17`, Tables 5, 6 |
 | 2 | squarer and averaging | `squarer.py`, `estimator.py` | `mag_sq_odd.v`, `psd_engine.v` | `fig07` |
 | 2 | bispectrum | `bispectrum.py` | `bispectrum_engine.v`, `bt_bispectrum_top.v` | `fig08`, `fig13`, `fig14` |
-| 3 | experiments: PSD, SQNR, resources, bispectrum | `python/scripts/run_experiments.py` (synthetic signals) | | `fig12`, `fig13`, `fig14`, `fig22`, `results/`, Tables 7 to 10, `paperfig18` to `paperfig32` |
+| 3 | experiments: PSD, SQNR, resources, bispectrum | `python/scripts/run_experiments.py` (synthetic signals), `run_recordings.py` (public recordings, `docs/RECORDINGS.md`) | | `fig12`, `fig13`, `fig14`, `fig22`, `results/`, Tables 7 to 10, `paperfig18` to `paperfig32` |
 | 4 | conclusion | | | |
 
 ## Equations
@@ -38,7 +38,7 @@ lives in this repository. Columns: **Model** = `python/btpsd`, **RTL** = `rtl/` 
 | 17 to 21 | micro-rotation recursion with `tg(w)` | `cordic.cordic_rotate_int` | | errata 4 to 7 (text before Eq. 18, Eqs. 17, 19, 20, 21) |
 | 22, 23 | dyadic steps `d_i 2^-i` | `cordic.cordic_rotate_int`, `radix2_cordic_fft.py` | | erratum 7 |
 | 24, 25 | scale factor `k = prod cos(w_i)` | `cordic.cordic_gain` | `cru_rotate.v` (`inv` in the ROM) | |
-| 26 | `sum (2 i - 1) = n^2`, squarer by adding odd numbers | `squarer.square_odds`, `square_serial`, `mag_sq` | `mag_sq_odd.v` | cycle count = `|code|`, `PAPER_NOTES.md` section 4 |
+| 26 | `sum (2 i - 1) = n^2`, squarer by adding odd numbers | `squarer.square_odds`, `square_serial`, `mag_sq` | `mag_sq_odd.v` | cycle count = `\|code\|`, `PAPER_NOTES.md` section 4 |
 | 27 | averaging by a shift of `K - i` bits | `estimator.psd_fixed` (`avg_shift`) | `psd_engine.v`, `bt_psd_top.v` (`avg_shift`) | |
 | 28 | `B(f1, f2) = F(f1) F(f2) F*(f1 + f2)` | `bispectrum.bispectrum_direct`, `bispectrum_fixed` | `bispectrum_engine.v` | |
 | 29 | phase relation `psi = phi(f1) + phi(f2) - phi(f1 + f2)` | `bispectrum.bicoherence`, `signals.qpc` | | |
@@ -49,11 +49,11 @@ lives in this repository. Columns: **Model** = `python/btpsd`, **RTL** = `rtl/` 
 
 | Table | Content | Where |
 |---:|---|---|
-| 1, 2 | register-file address sequences | `data/paper_table1_*`, `data/paper_table2_*`; erratum 11 (Table 2, R113), errata 13, 14 (text of Section 2) |
+| 1, 2 | register-file address sequences | `data/paper_table1_*`, `data/paper_table2_*`; the rule behind them in `regseq.py`, drawn in `fig48` and `fig49`, explained in `docs/ESTIMATOR_EXPLAINED.md` section 2; errata 11 and 16 (addresses), errata 13, 14 (text of Section 2) |
 | 3 | SNR versus FD taps | `data/paper_table3_*`; compared with the model in `results/fd_merge_snr_vs_taps.csv` (not reproduced, `PAPER_NOTES.md` section 2.3) |
 | 4 | window significant taps | `data/paper_table4_*`; `windows.py` (kernels with 1, 3 and 5 taps) |
 | 5 | dyadic micro-rotations | `data/paper_table5_*`; errata 2, 3 |
-| 6 | CRU coefficients | `data/table6_printed.csv`; erratum 10; the ROM of the repository is generated (`data/cru_rom_generated.csv`) |
+| 6 | CRU coefficients and resources | `data/table6_printed.csv`; drawn in `fig51` to `fig53`, explained in `docs/ESTIMATOR_EXPLAINED.md` section 4; errata 10 and 18; the ROM of the repository is generated (`data/cru_rom_generated.csv`) |
 | 7 | test-bench data codes | `data/paper_table7_*` |
 | 8 | SQNR at WL = 10 | `data/paper_table8_*`; model counterpart `results/model_sqnr_wl10_synthetic.csv`; erratum 12 (empty columns) |
 | 9 | FPGA comparison | `data/paper_table9_*`, drawn in `fig37` (paper-reported only); the open-source synthesis and place-and-route runs of this repository's RTL are in `docs/HARDWARE.md` and are not comparable with it |
@@ -62,8 +62,10 @@ lives in this repository. Columns: **Model** = `python/btpsd`, **RTL** = `rtl/` 
 ## Figures
 
 The paper's 32 figures are in `docs/paper_figures/`; the manifest there names, for each figure, the page and the
-counterpart drawn in this repository. The 37 sheets of `docs/figures/` are drawn from the model, from the Verilog sources
-and from the simulation traces; `docs/figures/README.md` lists them with their scripts and their data basis.
+counterpart drawn in this repository. The 63 sheets of `docs/figures/` are drawn from the model, from the Verilog sources, from
+the simulation traces, from the hardware runs and from the paper's tables and diagrams; `docs/figures/README.md` lists them with
+their scripts and their data basis. Figs. 3 and 17 have a guide of their own, `docs/ESTIMATOR_EXPLAINED.md` (`fig46` to `fig53`),
+together with Tables 1, 2 and 6.
 
 ## Beyond the paper: the RTL
 

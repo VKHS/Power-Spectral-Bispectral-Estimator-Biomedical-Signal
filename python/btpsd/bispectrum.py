@@ -12,7 +12,7 @@ Definitions (two-sided frequency indices ``f1, f2`` in DFT bins)::
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 
@@ -30,6 +30,8 @@ __all__ = [
     "BispecConfig",
     "bispectrum_fixed",
     "bispectrum_hw_to_float",
+    "spectral_gain",
+    "bispectrum_linear",
 ]
 
 
@@ -103,7 +105,7 @@ def bispectrum_indirect(x, maxlag: int = 24, L: int = 256, hop: int | None = Non
     max_bin = nfft // 4 if max_bin is None else max_bin
     M = maxlag
     lags, c3 = third_order_cumulant(x, maxlag, L, hop)
-    pw = sg.get_window("parzen", 2 * M + 1)  # symmetric lag window, w(0) = 1
+    pw = sg.get_window("parzen", 2 * M + 1, fftbins=False)  # symmetric lag window, w(0) = 1
     t1g, t2g = np.meshgrid(np.arange(2 * M + 1), np.arange(2 * M + 1), indexing="ij")
     idx_d = np.clip(t1g - t2g + M, 0, 2 * M)
     W = pw[t1g] * pw[t2g] * np.where(np.abs(t1g - t2g) <= M, pw[idx_d], 0.0)
@@ -128,32 +130,53 @@ class BispecConfig:
     max_bin: int = 128
     rom_tol: float = PAPER_TOL
     avg_shift: int | None = None
+    gain: int = 0  # the windowed spectrum is multiplied by 2**gain before it is rounded to wl bits (0 .. win_frac - 1)
+
+
+def _windowed_spectra(x, cfg: BispecConfig):
+    """``(re, im)`` of the windowed frame spectra, ``wl``-bit words, scale ``2**gain / 512``; shape ``(frames, 512)``."""
+    re, _ = to_fixed(np.asarray(x, dtype=float), cfg.wl, cfg.rounding)
+    frames = frame_signal(re, 512, cfg.hop)
+    Fr, Fi = r8fft_fixed(frames, np.zeros_like(frames), default_rom(cfg.rom_tol), cfg.wl, cfg.rounding)
+    if cfg.window.lower() in ("rect", "rectangular", "boxcar"):
+        return saturate(Fr << cfg.gain, cfg.wl), saturate(Fi << cfg.gain, cfg.wl)
+    accr = np.zeros_like(Fr)
+    acci = np.zeros_like(Fi)
+    for d, c in spectral_kernel(cfg.window).items():
+        ci = int(np.floor(c * (1 << cfg.win_frac) + 0.5))
+        accr = accr + ci * np.roll(Fr, d, axis=-1)
+        acci = acci + ci * np.roll(Fi, d, axis=-1)
+    return (saturate(rshift(accr, cfg.win_frac - cfg.gain, cfg.rounding), cfg.wl),
+            saturate(rshift(acci, cfg.win_frac - cfg.gain, cfg.rounding), cfg.wl))
+
+
+def spectral_gain(x, cfg: BispecConfig | None = None) -> int:
+    """Largest ``gain`` with which no word of the windowed spectra of ``x`` leaves the ``wl``-bit range."""
+    cfg = replace(cfg or BispecConfig(), gain=0)
+    Fr, Fi = _windowed_spectra(x, cfg)
+    peak = max(int(np.abs(Fr).max()), int(np.abs(Fi).max())) + 1  # the bits below the last one may round it up
+    return max(0, min(cfg.win_frac - 1, int(np.floor(np.log2((1 << (cfg.wl - 1)) / peak)))))
 
 
 def bispectrum_fixed(x, cfg: BispecConfig | None = None):
     """Bit-accurate ``B[f1, f2]`` on 512-sample segments.
 
     Per segment: R8 memory FFT (scale 1/512), frequency-domain window (integer
-    taps), ``P12 = F1 F2`` rounded back to ``wl`` bits (fractional multiply),
-    ``F1 F2 F3*`` exact, accumulated over segments in a wide register and
-    shifted by ``avg_shift``.  Returns ``(B_re, B_im, S, avg_shift)``.
+    taps) and ``gain``, ``P12 = F1 F2`` rounded back to ``wl`` bits (fractional
+    multiply), ``F1 F2 F3*`` exact, accumulated over segments in a wide register
+    and shifted by ``avg_shift``.  Returns ``(B_re, B_im, S, avg_shift)``.
+
+    The words of a recorded signal are small after the scaling by 1/512, their
+    products smaller still, and rounding ``P12`` to ``wl`` bits then removes most
+    of them.  ``gain`` moves the words up again before they are multiplied
+    (``docs/RECORDINGS.md``); :func:`spectral_gain` finds it from a record.
     """
     cfg = cfg or BispecConfig()
+    if not 0 <= cfg.gain < cfg.win_frac:
+        raise ValueError("gain must lie in 0 .. win_frac - 1")
     wl = cfg.wl
-    re, _ = to_fixed(np.asarray(x, dtype=float), wl, cfg.rounding)
-    frames = frame_signal(re, 512, cfg.hop)
-    S = frames.shape[0]
-    rom = default_rom(cfg.rom_tol)
-    Fr, Fi = r8fft_fixed(frames, np.zeros_like(frames), rom, wl, cfg.rounding)
-    if cfg.window.lower() not in ("rect", "rectangular", "boxcar"):
-        accr = np.zeros_like(Fr)
-        acci = np.zeros_like(Fi)
-        for d, c in spectral_kernel(cfg.window).items():
-            ci = int(np.floor(c * (1 << cfg.win_frac) + 0.5))
-            accr = accr + ci * np.roll(Fr, d, axis=-1)
-            acci = acci + ci * np.roll(Fi, d, axis=-1)
-        Fr = saturate(rshift(accr, cfg.win_frac, cfg.rounding), wl)
-        Fi = saturate(rshift(acci, cfg.win_frac, cfg.rounding), wl)
+    Fr, Fi = _windowed_spectra(x, cfg)
+    S = Fr.shape[0]
     f = np.arange(cfg.max_bin)
     s = (f[:, None] + f[None, :]) % 512
     ar, ai = Fr[:, f][:, :, None], Fi[:, f][:, :, None]
@@ -168,10 +191,21 @@ def bispectrum_fixed(x, cfg: BispecConfig | None = None):
     return rshift(accr, shift, cfg.rounding), rshift(acci, shift, cfg.rounding), S, shift
 
 
-def bispectrum_hw_to_float(B_re, B_im, wl: int, S: int, avg_shift: int) -> np.ndarray:
+def bispectrum_hw_to_float(B_re, B_im, wl: int, S: int, avg_shift: int, gain: int = 0) -> np.ndarray:
     """Analytic scale of :func:`bispectrum_fixed` to ``bispectrum_direct(L=512, nfft=512)``.
 
-    ``B_ref = 512**2 * mean_s(F1u F2u F3u*)`` with ``F_u = F_int / 2**(wl-1)`` and
-    ``mean = B_int * 2**avg_shift / (S * 2**(2 wl - 2))``.
+    ``B_ref = 512**2 * mean_s(F1u F2u F3u*)`` with ``F_u = F_int / 2**(wl-1+gain)`` and
+    ``mean = B_int * 2**avg_shift / (S * 2**(2 wl - 2 + 3 gain))``.
     """
-    return (B_re + 1j * B_im) * (512.0**2) * (2.0**avg_shift) / (S * 2.0 ** (2 * wl - 2))
+    return (B_re + 1j * B_im) * (512.0**2) * (2.0**avg_shift) / (S * 2.0 ** (2 * wl - 2 + 3 * gain))
+
+
+def bispectrum_linear(b, a, c3w: float, f1, f2, nfft: int) -> np.ndarray:
+    """True bispectrum ``c3w H(f1) H(f2) H*(f1 + f2)`` of ``x = (b/a) * w`` with i.i.d. ``w`` (third cumulant ``c3w``),
+    on the scale of :func:`bispectrum_direct` with the rectangular window (``E[F1 F2 F3*] / L``)."""
+    from scipy import signal
+
+    _, H = signal.freqz(b, a, worN=nfft, whole=True)
+    f1 = np.asarray(f1, dtype=np.int64) % nfft
+    f2 = np.asarray(f2, dtype=np.int64) % nfft
+    return c3w * H[f1] * H[f2] * np.conj(H[(f1 + f2) % nfft])

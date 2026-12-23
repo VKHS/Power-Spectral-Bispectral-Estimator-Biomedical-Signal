@@ -4,7 +4,6 @@ Everything is computed from the Python model (btpsd.schedule, btpsd.fdfilter); v
 drawn as hollow black diamonds or marked "(paper)"; nothing here is measured hardware."""
 import csv
 
-import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.colors import ListedColormap
 from matplotlib.patches import Patch, Rectangle
@@ -15,6 +14,8 @@ from _sheet import PAPER, card, cmap_blue, labels, legend
 from btpsd.fdfilter import PAPER_FD6, fd_frequency_response, fd_group_delay, fd_kernel
 from btpsd.schedule import bank_of, check_conflict_free, pass_addresses, row_of, schedule_cycles
 from btpsd.viz import INK, INK2, MUTED, PAL, SERIES, Diagram, tint
+
+import matplotlib.pyplot as plt  # after btpsd.viz, which chooses the backend and the 3-D axes
 
 BLUE, ORANGE, AQUA, VIOLET, YELLOW = PAL["blue"], PAL["orange"], PAL["aqua"], PAL["violet"], PAL["yellow"]
 DASH = (0, (3.0, 1.6))
@@ -187,7 +188,7 @@ def fig11_fd_kernel_gallery():
     D = Diagram(W, H, "Half-sample fractional-delay kernels with 3 to 8 taps",
                 subtitle="Model of this repository (sinc design; 6 taps = Eq. 6 constants).  Even lengths are symmetric, hence linear phase; "
                          "counterpart of paper Figs. 6-11.")
-    with open(DATA / "paper_table3_fd_taps_snr.csv") as f:
+    with open(DATA / "paper_table3_fd_taps_snr.csv", encoding="utf-8") as f:
         pr = {int(r["fd_taps"]): float(r["snr_db"]) for r in csv.DictReader(f)}
     rows = read_csv("fd_merge_snr_vs_taps.csv")
     mod = {int(r["taps"]): float(r["snr_complex_spectrum_db"]) for r in rows if r["signal"] == "eeg_like" and r["kernel"] == "sinc"}

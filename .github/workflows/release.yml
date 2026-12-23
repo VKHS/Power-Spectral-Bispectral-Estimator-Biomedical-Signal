@@ -1,0 +1,28 @@
+name: release
+
+# When a release is published on GitHub (Releases, Draft a new release, tag v1.0.0, Publish), the files of
+# python/scripts/make_release.py are built from that tag and attached to it.
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  files:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Build the files
+        run: |
+          pip install numpy scipy
+          python python/scripts/make_release.py dist
+      - name: Attach them to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$TAG" dist/* --clobber

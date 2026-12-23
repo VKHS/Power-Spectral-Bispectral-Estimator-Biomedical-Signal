@@ -1,0 +1,7 @@
+ecg1 1 360 4096
+ecg1.dat 16 200(0)/mV 11 0 -29 1028 0 MLII
+# ECG, lead II, the first 14 heartbeats
+# samples 0 to 4095 of 100.dat
+# source: MIT-BIH Arrhythmia Database, record 100
+# licence: ODC-BY 1.0
+# reference: G. B. Moody, R. G. Mark, The impact of the MIT-BIH Arrhythmia Database, IEEE Engineering in Medicine and Biology Magazine 20 (2001) 45-50, doi:10.13026/C2F305

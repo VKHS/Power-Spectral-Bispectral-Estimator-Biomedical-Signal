@@ -46,11 +46,10 @@ cd "$WORK"
 status=0
 for t in "${TARGETS[@]}"; do
     top="${TOP[$t]:?unknown target $t (cru bfly sq fft psd bsp mc mcb sg st)}"
-    files=""
-    for f in ${SRC[$t]}; do files="$files $ROOT/$f"; done
+    files=()
+    for f in ${SRC[$t]}; do files+=("$ROOT/$f"); done
     echo "=== $t ($top)"
-    # shellcheck disable=SC2086
-    xvlog -i "$ROOT/rtl" -i "$ROOT/sim/vectors" $files > "$t.xvlog.log" 2>&1 || { echo "xvlog failed, see $WORK/$t.xvlog.log"; tail -n 15 "$t.xvlog.log"; status=1; continue; }
+    xvlog -i "$ROOT/rtl" -i "$ROOT/sim/vectors" "${files[@]}" > "$t.xvlog.log" 2>&1 || { echo "xvlog failed, see $WORK/$t.xvlog.log"; tail -n 15 "$t.xvlog.log"; status=1; continue; }
     xelab -debug off -timescale 1ns/1ps -s "${top}_sim" "work.$top" > "$t.xelab.log" 2>&1 || { echo "xelab failed, see $WORK/$t.xelab.log"; tail -n 15 "$t.xelab.log"; status=1; continue; }
     xsim "${top}_sim" -runall > "$t.log" 2>&1 || true
     grep -h "TB_RESULT" "$t.log" || { echo "TB_RESULT: FAIL $top (no result line, see $WORK/$t.log)"; status=1; continue; }

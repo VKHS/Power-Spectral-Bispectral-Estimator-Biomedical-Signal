@@ -19,12 +19,12 @@ VECTORS = ROOT / "sim" / "vectors"
 
 
 def _rows(name):
-    with (RESULTS / name).open() as f:
+    with (RESULTS / name).open(encoding="utf-8") as f:
         return list(csv.DictReader(f))
 
 
 def test_provenance():
-    p = json.loads((RESULTS / "rtl_sim_provenance.json").read_text())
+    p = json.loads((RESULTS / "rtl_sim_provenance.json").read_text(encoding="utf-8"))
     assert p["testbenches_passed"] == ["tb_bispectrum_top", "tb_bt_psd_mc", "tb_bt_psd_selftest", "tb_cru_rotate",
                                        "tb_fft512_mem", "tb_mag_sq_odd", "tb_psd_top", "tb_r8_butterfly", "tb_sig_gen"]
     assert len(p["commit"]) == 40 and p["run_url"].endswith(str(p["run_id"]))

@@ -14,10 +14,11 @@ followed by a gain correction::
     y = (x * (a -/+ j b)) * inv / 2**inv_frac,         inv/2**inv_frac ~ 1/|a + j b|
 
 ``a``, ``b`` and ``inv`` are constants with few canonical-signed-digit (CSD)
-terms, so the datapath is shift-and-add only.  :func:`generate_rom` searches,
-for every ``r``, the cheapest ``(a, b, inv)`` whose angle error stays within a
-tolerance ``tol`` (the paper uses ``0.01 rad``) and whose gain error stays
-below ``gain_tol``.  The printed Table 6 of the paper is kept untouched as
+terms, so the datapath is shift-and-add only.  For every ``r``,
+:func:`generate_rom` takes the cheapest ``(a, b, inv)`` whose angle error stays
+within a tolerance ``tol`` (the paper uses ``0.01 rad``) and whose gain error
+stays below ``gain_tol``; as ``b`` it tries the two integers next to
+``a * tan(r * pi/512)``.  The printed Table 6 of the paper is kept untouched as
 reference data (``data/table6_printed.csv``); this ROM is *generated and
 verified* rather than transcribed (see ``docs/PAPER_NOTES.md``).
 
@@ -28,6 +29,7 @@ missing (plain CORDIC only converges for ``|angle| <= ~99.9 degrees``).
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from functools import lru_cache
 
@@ -107,28 +109,33 @@ def generate_rom(
     Cost is the total CSD digit count ``w(a) + w(b) + w(inv)``; ties are broken
     by the smaller angle error, then the smaller ``a``.  For ``r >= 1`` the
     pair must be a genuine rotation (``b >= 1``).  ``r = 0`` is the identity.
+
+    For every ``a`` the candidates for ``b`` are ``a * tan(theta)`` rounded down
+    and up.  At 45 degrees the product is ``a`` itself; there ``a - 1`` and ``a``
+    are tried, because ``tan(pi/4)`` comes out as 1 or as 1 - 1.1e-16, depending
+    on the version of numpy, and the table must not.
     """
     A = [1]
     B = [0]
     INV = [1 << inv_frac]
     for k in range(1, k_max + 1):
         theta = k * STEP
-        tn = np.tan(theta)
+        tn = math.tan(theta)
         best_key = None
         best_val = None
         for a in range(1, a_max + 1):
             wa = naf_weight(a)
-            b0 = a * tn
-            for b in {int(np.floor(b0)), int(np.ceil(b0))}:
+            below = a - 1 if 4 * k == 512 else math.floor(a * tn)  # never an integer except at 45 degrees
+            for b in (below, below + 1):
                 if b < 1 or b > a:
                     continue
-                err = np.arctan2(b, a) - theta
+                err = math.atan2(b, a) - theta
                 if abs(err) > tol:
                     continue
                 cab = wa + naf_weight(b)
                 if best_key is not None and cab + 1 > best_key[0]:
                     continue
-                rad = np.hypot(a, b)
+                rad = math.hypot(a, b)
                 inv = None
                 for t in range(1, 7):
                     m = best_csd_int((1 << inv_frac) / rad, t)

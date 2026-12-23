@@ -23,7 +23,7 @@ import make_readme_panels as mp  # noqa: E402
 from btpsd import viz  # noqa: E402
 
 README = (ROOT / "README.md").read_text(encoding="utf-8")
-MANIFEST = json.loads((ROOT / "docs" / "figures" / "panels" / "manifest.json").read_text())
+MANIFEST = json.loads((ROOT / "docs" / "figures" / "panels" / "manifest.json").read_text(encoding="utf-8"))
 
 
 def _stem(entry: dict) -> str:
@@ -34,7 +34,8 @@ def test_manifest_lists_exactly_the_panels_the_script_makes():
     sheet_stems = [name for _, panels in mp.SHEETS.values() for _, name, _, _ in panels]
     paper_stems = [stem for plots in mp.paper_specs().values() for stem, _ in plots]
     assert sorted(_stem(m) for m in MANIFEST) == sorted(sheet_stems + paper_stems)
-    assert len(sheet_stems) == 28 + 14 and len(paper_stems) == 3 * 2 + 9 * 3  # 14 plots of the hardware sheets fig32 to fig37
+    # 14 plots of the hardware sheets fig32 to fig37, 14 of the higher-order-spectra sheets fig38 to fig45, 22 of the recordings fig54 to fig63
+    assert len(sheet_stems) == 28 + 14 + 14 + 22 and len(paper_stems) == 3 * 2 + 9 * 3
     on_disk = sorted(p.relative_to(ROOT).as_posix() for d in (mp.PANELS, mp.PAPER_PANELS) for p in d.iterdir() if p.name != "manifest.json")
     assert on_disk == sorted(m["file"] for m in MANIFEST)
 
@@ -63,10 +64,12 @@ def test_readme_shows_every_panel_with_its_caption_one_per_row(entry):
 def test_every_image_in_the_readme_exists_and_none_shares_a_row():
     paths = [p for p in re.findall(r"!\[[^\]]*\]\(([^)]+\.(?:png|jpg|svg))\)", README) if not p.startswith("http")]
     paths += re.findall(r'<img src="([^"]+)"', README)
-    assert len(paths) == len(set(paths)) == 29 + 75  # 29 sheets, 75 large single plots
+    assert len(paths) == len(set(paths)) == 45 + 111 + 10 + 1  # 45 sheets, 111 large single plots, 10 tags, the picture at the top
     for p in paths:
         assert (ROOT / p).is_file(), p
-    for line in README.splitlines():  # the badges (remote images) share the first row; figures never share one
+    for line in README.splitlines():  # badges (remote images) and tags share a row; figures never share one
+        if "docs/figures/tags/" in line:
+            continue
         figures = [m for m in re.findall(r"!\[[^\]]*\]\(([^)]+)\)", line) if not m.startswith("http")]
         assert len(figures) + line.count("<img ") <= 1, line
     assert not re.search(r"(?m)^\|.*(!\[|<img)", README), "no image in a table row"
@@ -104,6 +107,18 @@ def test_paper_signal_figures_are_cut_along_the_signal_plot_frame():
         assert rows.size == 0 or rows.min() > 0.75 * lf.shape[0], n
 
 
+def test_the_legend_grows_with_its_axes():
+    """Older versions of matplotlib name the handles of a legend differently; the README plots must come out there, too."""
+    fig, ax = viz.plt.subplots()
+    ax.plot([0, 1], [0, 1], "o-", lw=1.0, ms=2.0, label="one")
+    ax.legend(fontsize=5.0)
+    mp._scale(ax, 4.0)
+    (handle,) = getattr(ax.get_legend(), "legend_handles", None) or ax.get_legend().legendHandles
+    assert ax.get_legend().get_texts()[0].get_fontsize() == pytest.approx(20.0)
+    assert handle.get_linewidth() == pytest.approx(2.0) == ax.lines[0].get_linewidth()
+    viz.plt.close(fig)
+
+
 def test_hardware_plots_redrawn_at_readme_size_keep_their_type_scale():
     # the treemaps, timelines, ladder and activity plots are drawn again at README size by their own function
     redrawn = {"fig32_a_psd_logic_map", "fig34_b_critical_path", "fig35_a_psd_timeline", "fig36_a_psd_activity"}
@@ -130,7 +145,7 @@ def test_the_save_hook_takes_the_sheet_and_writes_nothing(tmp_path):
 
 
 def test_the_repository_names_one_author():
-    cff = (ROOT / "CITATION.cff").read_text()
+    cff = (ROOT / "CITATION.cff").read_text(encoding="utf-8")
     top, refs = cff.split("\nreferences:\n")
     authors = re.search(r"(?ms)^authors:\n(.*?)^\S", top).group(1)
     assert re.findall(r'family-names: "([^"]+)"', authors) == ["Khalili Sadaghiani"]
@@ -157,14 +172,14 @@ def _flat(text: str) -> str:
 
 
 def test_the_repository_carries_the_mit_licence():
-    paragraphs = [p for p in (ROOT / "LICENSE").read_text().split("\n\n") if p.strip()]
+    paragraphs = [p for p in (ROOT / "LICENSE").read_text(encoding="utf-8").split("\n\n") if p.strip()]
     assert len(paragraphs) == 5, "the MIT text alone, so that GitHub recognises the licence"
     assert paragraphs[0] == "MIT License"
     assert paragraphs[1] == "Copyright (c) 2025-2026 Abdolvahab Khalili Sadaghiani"
     assert paragraphs[2].startswith("Permission is hereby granted, free of charge, to any person obtaining a copy\n")
     assert paragraphs[3].startswith("The above copyright notice and this permission notice shall be included in all\n")
     assert paragraphs[4].startswith('THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\n')
-    top = (ROOT / "CITATION.cff").read_text().split("\nreferences:\n")[0]
+    top = (ROOT / "CITATION.cff").read_text(encoding="utf-8").split("\nreferences:\n")[0]
     assert re.search(r"(?m)^license: MIT$", top)
     assert _bibtex("software")["license"] == "MIT"
     assert "[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)" in README.split("\n## ")[0]
@@ -172,15 +187,15 @@ def test_the_repository_carries_the_mit_licence():
     assert "released under the [MIT License](LICENSE), copyright 2025-2026 Abdolvahab Khalili Sadaghiani" in licence
     # the article's figures stay outside the licence, in the README and next to the figures
     assert "The figures of the article in `docs/paper_figures/`" in licence and "copyright 2024 Elsevier B.V." in licence
-    rights = _flat((ROOT / "docs" / "paper_figures" / "README.md").read_text())
+    rights = _flat((ROOT / "docs" / "paper_figures" / "README.md").read_text(encoding="utf-8"))
     assert "are not covered by the repository's MIT License (`LICENSE`)" in rights
     if tomllib:
-        project = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]
+        project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
         assert project["license"] == "MIT" and project["license-files"] == ["LICENSE"]
 
 
 def test_the_readme_cites_the_article_with_its_doi():
-    cff = (ROOT / "CITATION.cff").read_text()
+    cff = (ROOT / "CITATION.cff").read_text(encoding="utf-8")
     top, refs = cff.split("\nreferences:\n")
     article = _bibtex("article")
     assert article["author"] == "Khalili Sadaghiani, AbdolVahab and Forouzandeh, Behjat"
@@ -199,6 +214,6 @@ def test_the_readme_cites_the_article_with_its_doi():
     assert link in head and f"[![DOI](https://img.shields.io/badge/DOI-10.1016%2Fj.vlsi.2024.102241-blue)]({DOI_URL})" in head
     assert link in README.split("\n## Citation\n", 1)[1].split("\n## ")[0]
     for doc in ("docs/PAPER_TO_CODE.md", "docs/PAPER_NOTES.md", "docs/paper_figures/README.md"):
-        assert link in (ROOT / doc).read_text(), doc
+        assert link in (ROOT / doc).read_text(encoding="utf-8"), doc
     if tomllib:
-        assert tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]["urls"]["Article"] == DOI_URL
+        assert tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["urls"]["Article"] == DOI_URL

@@ -9,7 +9,9 @@ has a line-by-line Python transliteration (`python/btpsd/rtlmodel.py`, `python/t
 testbenches run `WL = 16` for the blocks and `WL = 12`, Hann window, `ROUND = 1` for the top levels. `make matrix`
 (CI job `rtl-matrix`) regenerates the vectors and runs both top levels for 25 further configurations: `WL` 10, 12, 14 and
 16, the four windows, `ROUND` 0 and 1, serial squarer and multiplier. All 25 match the model bit for bit
-(`results/rtl_config_matrix.csv`, `docs/figures/fig23_rtl_config_matrix.png`). Yosys synthesises both top levels and the
+(`results/rtl_config_matrix.csv`, `docs/figures/fig23_rtl_config_matrix.png`), and so do 16 runs with 1, 2, 4 and 9 segments
+(`make segments`, `results/rtl_segment_counts.csv`). Verilator runs the same testbenches as a second simulator (`make verilator`): the
+logs of both agree line by line. slang, a strict language front end, accepts all sources (`make strict`). Yosys synthesises both top levels and the
 FFT core for Xilinx 7-series cells, nextpnr routes the FFT core and the engines on a Lattice ECP5, and the synthesised FFT
 core passes its testbench at gate level (`docs/HARDWARE.md`, `results/hw_*`, `make hw`). There is no Vivado run and no
 power result.
@@ -31,7 +33,8 @@ in `tb/` (`tb_bt_psd_mc.v`, `tb_sig_gen.v`, `tb_bt_psd_selftest.v`); see `docs/M
 
 Parameters worth knowing: `WL` (data word length; the top levels are verified for 10, 12, 14 and 16, the blocks at 16),
 `ROUND` (1: round half up, 0: truncate), `ACCW` / `BACCW` (accumulator widths; worst-case bounds in
-`docs/ARCHITECTURE.md`), `LOGB` (bispectrum bins per axis `2**LOGB`, at most 8), `SQ_SERIAL` (serial squarer).
+`docs/ARCHITECTURE.md`), `LOGB` (bispectrum bins per axis `2**LOGB`, at most 8), `GAIN` (bispectrum: the windowed
+spectrum times `2**GAIN`, 0 to 9; recorded signals need 2 to 6, see `docs/RECORDINGS.md`), `SQ_SERIAL` (serial squarer).
 The window defaults to Hann; the taps of the other windows are available as `WIN_RECT_*`, `WIN_HAMMING_*`,
 `WIN_BLACKMAN_*` and are passed as parameters (all four are covered by the matrix).
 

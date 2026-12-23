@@ -6,14 +6,56 @@ tokens, never the series colour.  Diagrams are drawn in 'drawing units' of 0.086
 
 from __future__ import annotations
 
+import hashlib
+import re
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 
 import matplotlib
+import mpl_toolkits
+import numpy as np
 
+
+def _toolkits_of_this_matplotlib() -> None:
+    """Take ``mpl_toolkits`` (the 3-D axes) from the matplotlib that is in use.
+
+    With one matplotlib from apt and another from pip, as is common on Ubuntu, the ``mpl_toolkits`` folder of the apt
+    package comes first on the path.  Its 3-D axes belong to an older matplotlib and fail to import.
+    """
+    own = Path(matplotlib.__file__).resolve().parents[1] / "mpl_toolkits"
+    path = [str(p) for p in mpl_toolkits.__path__]
+    if own.is_dir() and Path(path[0]).resolve() != own:
+        mpl_toolkits.__path__ = [str(own)] + [p for p in path if Path(p).resolve() != own]
+        for name in [m for m in sys.modules if m.startswith("mpl_toolkits.")]:
+            del sys.modules[name]
+
+
+_toolkits_of_this_matplotlib()
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib import font_manager, projections  # noqa: E402
 from matplotlib.patches import Circle, FancyBboxPatch, Rectangle  # noqa: E402
+
+if "3d" not in projections.get_projection_names():  # pyplot was imported before the line above could help it
+    from mpl_toolkits.mplot3d import Axes3D
+
+    projections.projection_registry.register(Axes3D)
+
+
+def _fonts() -> list[str]:
+    """Inter, in which the stored figures are set (on Ubuntu: ``apt install fonts-inter``), and matplotlib's own DejaVu Sans
+    for signs that Inter lacks, or for everything where Inter is not installed."""
+    known = {f.name for f in font_manager.fontManager.ttflist}
+    if "Inter" not in known:  # matplotlib does not notice a font that was installed after it wrote its list of fonts
+        for f in font_manager.findSystemFonts():
+            if Path(f).name.startswith("Inter-"):
+                font_manager.fontManager.addfont(f)
+                known.add("Inter")
+    return ["Inter", "DejaVu Sans"] if "Inter" in known else ["DejaVu Sans"]
+
+
+plt.rcParams["font.family"] = _fonts()
 
 PAL = {
     "blue": "#2a78d6", "orange": "#eb6834", "aqua": "#1baf7a", "yellow": "#eda100",
@@ -53,10 +95,39 @@ def style_axes(ax, grid=True):
         ax.set_axisbelow(True)
 
 
+def fill_between(ax, x, y1, y2=0.0, **kw):
+    """``ax.fill_between``; matplotlib 3.6.0 fails if ``where`` is left out."""
+    return ax.fill_between(x, y1, y2, where=np.ones(len(x), dtype=bool), **kw)
+
+
+#: matplotlib names clip paths after their content since 3.10, before that after their address in memory
+STABLE_CLIP_IDS = tuple(int(v) for v in re.findall(r"\d+", matplotlib.__version__)[:2]) >= (3, 10)
+CLIP_PATH = re.compile(r'[ \t]*<clipPath id="([^"]+)">(.*?)</clipPath>\n?', re.S)
+
+
+def stable_clip_ids(svg: str) -> str:
+    """The same drawing with every clip path named after its content, each one defined once."""
+    new, seen = {}, set()
+
+    def define(m):
+        oid = "p" + hashlib.sha256((plt.rcParams["svg.hashsalt"] + m.group(2)).encode()).hexdigest()[:10]
+        new[m.group(1)] = oid
+        if oid in seen:
+            return ""
+        seen.add(oid)
+        return m.group(0).replace(m.group(1), oid, 1)
+
+    svg = CLIP_PATH.sub(define, svg)
+    return re.sub(r"url\(#([^)]+)\)", lambda m: f"url(#{new.get(m.group(1), m.group(1))})", svg)
+
+
 def savefig(fig, path_stem: Path, dpi: int = 200):
     path_stem = Path(path_stem)
     path_stem.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(path_stem.with_suffix(".svg"), facecolor=SURF, metadata={"Date": None})
+    svg = path_stem.with_suffix(".svg")
+    fig.savefig(svg, facecolor=SURF, metadata={"Date": None})
+    if not STABLE_CLIP_IDS:
+        svg.write_text(stable_clip_ids(svg.read_text(encoding="utf-8")), encoding="utf-8")
     fig.savefig(path_stem.with_suffix(".png"), dpi=dpi, facecolor=SURF)
     plt.close(fig)
 

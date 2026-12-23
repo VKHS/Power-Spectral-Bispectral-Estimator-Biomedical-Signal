@@ -6,24 +6,103 @@ on:
 
 jobs:
   python:
+    # the oldest versions that requirements.txt allows, and the newest
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { python: "3.10", versions: oldest }
+          - { python: "3.12", versions: newest }
+          - { python: "3.14", versions: newest }
+    name: python (${{ matrix.python }}, ${{ matrix.versions }} versions)
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install the packages
+        run: |
+          sed "s/>=/${{ matrix.versions == 'oldest' && '==' || '>=' }}/" requirements.txt | tee "$RUNNER_TEMP/requirements.txt"
+          pip install -r "$RUNNER_TEMP/requirements.txt"
+          pip list
+      - name: Unit tests (model, RTL transliteration, JavaScript, data and documents)
+        run: python -m pytest -q
+      - name: The package on its own, outside of the repository
+        run: |
+          pip install --no-deps .
+          cd "$RUNNER_TEMP" && btpsd --demo && test -s waves_in_step.png
+      - name: Smoke test without the testbenches
+        run: python python/scripts/smoke_test.py --quick
+      - name: Structural lint of the Verilog sources
+        run: python scripts/lint_rtl.py
+      - name: The Verilog sources through a strict language front end
+        if: matrix.versions == 'newest'
+        run: pip install pyslang && python scripts/strict_verilog.py
+
+  ubuntu-packages:
+    # the quick start of the README on Ubuntu 24.04 without pip: the system's own Python, numpy, scipy and matplotlib
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install the packages of Ubuntu
+        run: sudo apt-get update && sudo apt-get install -y make python3-numpy python3-scipy python3-matplotlib python3-pil python3-pytest fonts-inter
+      - name: Unit tests, lint and smoke test with /usr/bin/python3
+        run: |
+          /usr/bin/python3 -c "import sys, numpy, scipy, matplotlib; print(sys.version, numpy.__version__, scipy.__version__, matplotlib.__version__, numpy.__file__)"
+          make check smoke PY=/usr/bin/python3
+
+  regenerate:
+    # Everything that Python writes, from scratch with the packages of Ubuntu 24.04. The generated Verilog, the vectors, the synthetic
+    # data set, the results and the tables in the documents must come out as they are stored: the text exactly, a floating-point
+    # number up to one unit in its last printed digit, because its last bits depend on the processor that the job gets.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install the packages of Ubuntu
+        run: sudo apt-get update && sudo apt-get install -y make python3-numpy python3-scipy python3-matplotlib python3-pil python3-pytest fonts-inter
+      - name: Write all generated files again
+        run: make vectors synthetic experiments hos figures PY=/usr/bin/python3
+      - name: Compare with the stored files
+        run: python3 python/scripts/compare_generated.py
+
+  recordings:
+    # The experiments on public recordings (docs/RECORDINGS.md), a subset: the files come from their authors' repositories (80 MB, each
+    # checked by its SHA-256), the results must agree with results/rec_*.csv, and both Verilog top levels must give the model's words on
+    # the recorded signals of data/recordings. If a source is offline, only the part that needs it is left out, with a warning.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements.txt
-      - name: Unit tests (model and RTL transliteration)
-        run: python -m pytest -q
-      - name: Structural lint of the Verilog sources
-        run: python scripts/lint_rtl.py
+      - name: Keep the recordings between runs
+        uses: actions/cache@v6
+        with:
+          path: data/recordings/download
+          key: recordings-small-${{ hashFiles('data/recordings/sources.json', 'python/scripts/fetch_recordings.py') }}
+      - name: Get the recordings
+        id: fetch
+        continue-on-error: true
+        run: python python/scripts/fetch_recordings.py --small
+      - name: Compute the experiments again and compare with the stored results
+        if: steps.fetch.outcome == 'success'
+        run: python python/scripts/run_recordings.py --small --check
+      - name: A source is offline
+        if: steps.fetch.outcome != 'success'
+        run: echo "::warning::a public recording could not be fetched; its experiments were not repeated in this run"
+      - name: Both top levels on the recorded signals, in Verilator
+        run: |
+          sudo apt-get update && sudo apt-get install -y verilator g++ make
+          PYTHONPATH=python python python/scripts/run_recordings_rtl.py --sim verilator --check
 
   smoke:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
@@ -33,10 +112,32 @@ jobs:
       - name: Smoke test (files, generated sources, vectors, models, Model Composer pack, lint, testbenches, figures)
         run: python python/scripts/smoke_test.py
 
+  package:
+    # the files that a release gets (release.yml): built on every push, the package installed from its wheel and used
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Build the files
+        run: |
+          pip install numpy scipy matplotlib
+          python python/scripts/make_release.py dist
+      - name: Use the package outside of the repository
+        run: |
+          pip install dist/*.whl
+          cd "$RUNNER_TEMP" && btpsd --demo && test -s waves_out_of_step.png
+      - uses: actions/upload-artifact@v7
+        with:
+          name: btpsd-files
+          path: dist
+          retention-days: 30
+
   rtl-sim:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install Icarus Verilog
         run: sudo apt-get update && sudo apt-get install -y iverilog
       - name: Run the self-checking testbenches
@@ -44,32 +145,41 @@ jobs:
       - name: Summary
         if: always()
         run: grep -h "TB_RESULT\|^MC," sim/work/*.log || true
+      - name: The same testbenches in Verilator, and both logs line by line
+        run: |
+          sudo apt-get install -y verilator g++
+          verilator --version
+          make -C sim -k all SIM=verilator
+          make -C sim agree
 
   rtl-matrix:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        run: [--shard 1/4, --shard 2/4, --shard 3/4, --shard 4/4, --segments]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements.txt
       - name: Install Icarus Verilog
         run: sudo apt-get update && sudo apt-get install -y iverilog
-      - name: RTL against the model for word lengths, windows, rounding and squarer variants (shard ${{ matrix.shard }} of 4)
-        run: PYTHONPATH=python python python/scripts/run_rtl_matrix.py --shard ${{ matrix.shard }}/4
+      - name: RTL against the model for word lengths, windows, rounding, squarer variants and segment counts (${{ matrix.run }})
+        run: PYTHONPATH=python python python/scripts/run_rtl_matrix.py ${{ matrix.run }}
+      - name: The stored table of the segment counts comes out again
+        if: matrix.run == '--segments'
+        run: git diff --exit-code -- results/rtl_segment_counts.csv
 
   hw-synth:
     # Yosys and Icarus Verilog from the Ubuntu 24.04 archive (Yosys 0.33, Icarus Verilog 12.0): the versions that wrote
     # results/hw_*; the stored cell counts must come out again, and the synthesised FFT core must pass its testbench.
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip

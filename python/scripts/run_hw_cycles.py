@@ -31,17 +31,17 @@ COLUMNS = ["tag", "kind", "wl", "squarer", "frames", "segments", "samples", "uni
 
 
 def names(path: str) -> dict[int, str]:
-    vals = rtlparse.state_values((ROOT / path).read_text())
+    vals = rtlparse.state_values((ROOT / path).read_text(encoding="utf-8"))
     return {v: k for k, v in vals.items() if re.fullmatch(r"[TBSMWR]_[A-Z0-9]+", k)}
 
 
 def defines(tag: str) -> dict[str, int]:
-    text = (M.WORK / f"{tag}.vh").read_text()
+    text = (M.WORK / f"{tag}.vh").read_text(encoding="utf-8")
     return {k: int(v) for k, v in re.findall(r"(?m)^`define (\w+) (-?\d+)$", text)}
 
 
 def rows_for(c, top_names, eng_names) -> list[dict]:
-    log = (M.WORK / f"{c.tag}.log").read_text()
+    log = (M.WORK / f"{c.tag}.log").read_text(encoding="utf-8")
     assert re.search(r"TB_RESULT: PASS", log), c.tag
     d = defines(c.tag)
     if c.kind == "psd":
@@ -78,7 +78,7 @@ def main() -> int:
         rows += r
         total = sum(int(x["cycles"]) for x in r if x["unit"] == "top")
         print(f"{tag:22s} PASS  {total:7d} cycles for {r[0]['samples']} samples", flush=True)
-    with (RESULTS / "hw_cycles.csv").open("w", newline="") as f:
+    with (RESULTS / "hw_cycles.csv").open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=COLUMNS, lineterminator="\n")
         w.writeheader()
         w.writerows(rows)

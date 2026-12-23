@@ -84,6 +84,16 @@ def tables() -> dict[str, str]:
     ]
     out["summary"] = table(["WL = 12", "PSD top level", "bispectrum top level"], rows, "lrr")
 
+    # ---- README: what one top level needs, in four rows ---------------------------------------------------------------
+    def parts(tag):
+        return f"{n(S[tag]['lut_total'])}, {n(S[tag]['ff'])}, {S[tag]['dsp']}, {S[tag]['bram36']:g}"
+
+    rows = [["Top level", "`bt_psd_top`", "`bt_bispectrum_top`"],
+            ["LUTs, flip-flops, DSP slices, 36-kb RAMs (Yosys, Xilinx 7 series, 12 bits)", parts(psd), parts(bsp)],
+            ["Clock cycles per sample (simulation)", f"{sp['per_sample']:.1f}", f"{sb['per_sample']:.1f}"],
+            ["Clock for 22 EEG channels at 250 samples per second", *(f"{22 * 250 * v['per_sample'] / 1e6:.2f} MHz" for v in (sp, sb))]]
+    out["brief"] = table(["", "Power spectrum, 1024 points", "Bispectrum, 32 x 32 points"], rows, "lrr")
+
     # ---- synthesis, every configuration -------------------------------------------------------------------------------
     rows = []
     for tag, r in S.items():
@@ -175,7 +185,7 @@ PANELS = re.compile(r"(<!-- hw-panels -->\n)((?:(?!<!-- /?hw-panels).)*?)(<!-- /
 
 def panels_block() -> str:
     """The README lines of the large plots of the hardware sheets, in the manifest's order, one per row."""
-    man = json.loads((ROOT / "docs" / "figures" / "panels" / "manifest.json").read_text())
+    man = json.loads((ROOT / "docs" / "figures" / "panels" / "manifest.json").read_text(encoding="utf-8"))
     out = []
     for m in man:
         if re.match(r"docs/figures/fig3[2-7]_", m["source"]):
@@ -201,14 +211,14 @@ def main() -> int:
     for path in FILES:
         if not path.exists():
             continue
-        text = path.read_text()
+        text = path.read_text(encoding="utf-8")
         new = apply(text, tabs, panels)
         if args.check:
             if new != text:
                 print(f"{path.relative_to(ROOT)}: a marked table differs from results/", file=sys.stderr)
                 bad += 1
         elif new != text:
-            path.write_text(new)
+            path.write_text(new, encoding="utf-8")
             print(f"rewrote the tables of {path.relative_to(ROOT)}")
     return 1 if bad else 0
 

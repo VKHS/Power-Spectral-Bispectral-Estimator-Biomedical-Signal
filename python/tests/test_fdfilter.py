@@ -65,3 +65,17 @@ def test_fd_error_decreases_with_taps_on_smooth_spectra():
         out = interp_half_bin(A - B, h, st)
         errs.append(np.linalg.norm(out - ref) / np.linalg.norm(ref))
     assert errs == sorted(errs, reverse=True)
+
+
+def test_lagrange_kernel_has_the_textbook_taps_and_is_exact_for_polynomials():
+    for L, start, taps in ((1, 0, [1]), (2, 0, [1 / 2, 1 / 2]), (4, -1, np.array([-1, 9, 9, -1]) / 16),
+                           (6, -2, np.array([3, -25, 150, 150, -25, 3]) / 256)):
+        h, s = fd_kernel(L, "lagrange")
+        assert s == start and np.allclose(h, taps, atol=1e-14)
+    for L in range(2, 10):  # sum h(d) d^k = (1/2)^k for every degree k below the number of taps
+        h, s = fd_kernel(L, "lagrange")
+        d = s + np.arange(L, dtype=float)
+        assert np.allclose([h @ d**k for k in range(L)], [0.5**k for k in range(L)], atol=1e-10)
+    assert [fd_kernel(L, "sinc")[1] for L in (1, 3, 5, 7)] == [0, -1, -2, -3]
+    with pytest.raises(ValueError):
+        fd_kernel(0, "sinc")

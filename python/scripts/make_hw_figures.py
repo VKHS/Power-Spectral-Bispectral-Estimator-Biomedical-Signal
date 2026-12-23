@@ -53,7 +53,7 @@ def _on(col: str) -> str:
 
 
 def _read(name: str) -> list[dict]:
-    with (RESULTS / name).open() as f:
+    with (RESULTS / name).open(encoding="utf-8") as f:
         return list(csv.DictReader(f))
 
 
@@ -160,7 +160,7 @@ def throughput() -> list[dict]:
 
 
 def provenance() -> dict:
-    return json.loads((RESULTS / "hw_provenance.json").read_text())
+    return json.loads((RESULTS / "hw_provenance.json").read_text(encoding="utf-8"))
 
 
 # ---------------------------------------------------------------------------------------------------------------

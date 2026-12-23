@@ -75,7 +75,7 @@ def write_stimulus(codes: np.ndarray, cfg: M.McConfig, out_dir: Path, name: str,
     savemat(mat, {"bt_stim": np.column_stack([t, values]), "bt_codes": codes.astype(np.int32).reshape(-1, 1),
                   "bt_wl": float(cfg.wl), "bt_nchunks": float(cfg.nchunks), "bt_nsamp": float(n), "bt_stop_cycles": float(stop)})
     csv = out_dir / f"{name}.csv"
-    with open(csv, "w") as f:
+    with open(csv, "w", encoding="utf-8") as f:
         f.write("index,code,value\n")
         for i, (c, v) in enumerate(zip(codes, values)):
             f.write(f"{i},{int(c)},{float(v)!r}\n")
@@ -91,7 +91,7 @@ def write_stimulus(codes: np.ndarray, cfg: M.McConfig, out_dir: Path, name: str,
     }
     if extra:
         meta["source"] = extra
-    js.write_text(json.dumps(meta, indent=1) + "\n")
+    js.write_text(json.dumps(meta, indent=1) + "\n", encoding="utf-8")
     return [mat, csv, js]
 
 

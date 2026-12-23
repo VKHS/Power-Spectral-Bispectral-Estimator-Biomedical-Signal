@@ -75,7 +75,7 @@ def write_mem(path: Path, values, width: int) -> None:
     digits = (width + 3) // 4
     mask = (1 << width) - 1
     path.parent.mkdir(parents=True, exist_ok=True)
-    with open(path, "w") as f:
+    with open(path, "w", encoding="utf-8") as f:
         for v in values:
             f.write(f"{int(v) & mask:0{digits}x}\n")
 

@@ -31,9 +31,9 @@ def pack(tmp_path, monkeypatch):
 
 
 def _edit(path: Path, old: str, new: str):
-    t = path.read_text()
+    t = path.read_text(encoding="utf-8")
     assert t.count(old) == 1, (path.name, old)
-    path.write_text(t.replace(old, new))
+    path.write_text(t.replace(old, new), encoding="utf-8")
 
 
 def _texts(D):
@@ -64,10 +64,10 @@ def test_facts_describe_the_committed_pack():
 
 def test_swapping_two_black_box_ports_in_the_configuration_is_detected(pack):
     cfg = pack / "matlab" / "bt_psd_mc_config.m"
-    t = cfg.read_text()
+    t = cfg.read_text(encoding="utf-8")
     a, b = "  this_block.addSimulinkInport('in_valid');\n", "  this_block.addSimulinkInport('in_data');\n"
     assert a in t and b in t
-    cfg.write_text(t.replace(a + b, b + a))
+    cfg.write_text(t.replace(a + b, b + a), encoding="utf-8")
     with pytest.raises(AssertionError):
         mf.facts()
 
@@ -110,10 +110,10 @@ def test_a_changed_lfsr_polynomial_is_detected(pack):
 
 def test_a_truncated_sine_rom_is_detected(pack):
     rom = pack / "hdl" / "sig_rom.v"
-    lines = rom.read_text().splitlines(keepends=True)
+    lines = rom.read_text(encoding="utf-8").splitlines(keepends=True)
     keep = [ln for ln in lines if "mem[1023] =" not in ln]
     assert len(keep) == len(lines) - 1
-    rom.write_text("".join(keep))
+    rom.write_text("".join(keep), encoding="utf-8")
     with pytest.raises(AssertionError):
         mf.wrapper_facts()
 

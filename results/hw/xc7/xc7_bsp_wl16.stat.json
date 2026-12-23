@@ -2,31 +2,6 @@
    "creator": "Yosys 0.33 (git sha1 2584903a060)",
    "invocation": "stat -json -tech xilinx ",
    "modules": {
-      "$paramod$10a9801b650e8a8dd4878ebda7c8c3cc9a1b0403\\bispectrum_engine": {
-         "num_wires":         893,
-         "num_wire_bits":     4926,
-         "num_pub_wires":     50,
-         "num_pub_wire_bits": 844,
-         "num_memories":      0,
-         "num_memory_bits":   0,
-         "num_processes":     0,
-         "num_cells":         1739,
-         "num_cells_by_type": {
-            "$paramod$6b466259be7f5e3e0744a067f244514134ca06f5\\ram_1r1w": 2,
-            "$paramod$ed628bf2ffa57c20e0208062afef51310ad13e3c\\ram_1r1w": 2,
-            "CARRY4": 98,
-            "DSP48E1": 10,
-            "FDCE": 377,
-            "INV": 395,
-            "LUT2": 208,
-            "LUT3": 190,
-            "LUT4": 132,
-            "LUT5": 72,
-            "LUT6": 250,
-            "MUXF7": 3
-         },
-         "estimated_num_lc": 644
-      },
       "$paramod$20faf4220476f55f1384ee0ff31a8a2abece211d\\ram_1r1w": {
          "num_wires":         12,
          "num_wire_bits":     230,
@@ -97,9 +72,34 @@
          },
          "estimated_num_lc": 0
       },
+      "$paramod$a20cb468016caad9e90393855948cddce0de93be\\bispectrum_engine": {
+         "num_wires":         878,
+         "num_wire_bits":     4947,
+         "num_pub_wires":     50,
+         "num_pub_wire_bits": 844,
+         "num_memories":      0,
+         "num_memory_bits":   0,
+         "num_processes":     0,
+         "num_cells":         1789,
+         "num_cells_by_type": {
+            "$paramod$6b466259be7f5e3e0744a067f244514134ca06f5\\ram_1r1w": 2,
+            "$paramod$ed628bf2ffa57c20e0208062afef51310ad13e3c\\ram_1r1w": 2,
+            "CARRY4": 98,
+            "DSP48E1": 10,
+            "FDCE": 377,
+            "INV": 395,
+            "LUT2": 240,
+            "LUT3": 287,
+            "LUT4": 149,
+            "LUT5": 73,
+            "LUT6": 153,
+            "MUXF7": 3
+         },
+         "estimated_num_lc": 662
+      },
       "$paramod$ac6a54950ac84fee1c9bca943108e38595125f60\\cru_rotate": {
-         "num_wires":         144,
-         "num_wire_bits":     2199,
+         "num_wires":         127,
+         "num_wire_bits":     2180,
          "num_pub_wires":     31,
          "num_pub_wire_bits": 562,
          "num_memories":      0,
@@ -125,8 +125,8 @@
          "estimated_num_lc": 148
       },
       "$paramod$ac6a54950ac84fee1c9bca943108e38595125f60\\fft512_mem": {
-         "num_wires":         757,
-         "num_wire_bits":     4340,
+         "num_wires":         759,
+         "num_wire_bits":     4345,
          "num_pub_wires":     192,
          "num_pub_wire_bits": 2053,
          "num_memories":      0,
@@ -244,8 +244,8 @@
          "num_processes":     0,
          "num_cells":         149,
          "num_cells_by_type": {
-            "$paramod$10a9801b650e8a8dd4878ebda7c8c3cc9a1b0403\\bispectrum_engine": 1,
             "$paramod$20faf4220476f55f1384ee0ff31a8a2abece211d\\ram_1r1w": 1,
+            "$paramod$a20cb468016caad9e90393855948cddce0de93be\\bispectrum_engine": 1,
             "$paramod$ac6a54950ac84fee1c9bca943108e38595125f60\\fft512_mem": 1,
             "BUFG": 1,
             "CARRY4": 6,
@@ -278,14 +278,14 @@
       }
    },
       "design": {
-         "num_wires":         5325,
-         "num_wire_bits":     44685,
+         "num_wires":         5142,
+         "num_wire_bits":     44521,
          "num_pub_wires":     743,
          "num_pub_wire_bits": 12574,
          "num_memories":      0,
          "num_memory_bits":   0,
          "num_processes":     0,
-         "num_cells":         13278,
+         "num_cells":         13328,
          "num_cells_by_type": {
             "BUFG": 1,
             "CARRY4": 1082,
@@ -295,18 +295,18 @@
             "FDRE": 1370,
             "FDSE": 300,
             "INV": 1939,
-            "LUT2": 932,
-            "LUT3": 1496,
-            "LUT4": 683,
-            "LUT5": 517,
-            "LUT6": 2989,
+            "LUT2": 964,
+            "LUT3": 1593,
+            "LUT4": 700,
+            "LUT5": 518,
+            "LUT6": 2892,
             "MUXF7": 703,
             "MUXF8": 350,
             "RAM64M": 88,
             "RAMB18E1": 9,
             "SRL16E": 291
          },
-         "estimated_num_lc": 5685
+         "estimated_num_lc": 5703
       }
 }
 

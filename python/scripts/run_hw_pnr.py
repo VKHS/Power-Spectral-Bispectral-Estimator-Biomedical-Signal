@@ -95,13 +95,13 @@ def pnr(r: Run, yosys: str, nextpnr: str) -> float:
     if p.returncode:
         raise RuntimeError(f"nextpnr failed on {r.tag}:\n" + "\n".join(log[-40:]))
     keep = [ln for ln in log if not re.match(r"Info:\s+(at iteration|\d+ \|)", ln)]
-    Path(f"{stem}.log.txt").write_text("\n".join(keep[-160:]) + "\n")
+    Path(f"{stem}.log.txt").write_text("\n".join(keep[-160:]) + "\n", encoding="utf-8")
     return time.time() - t0
 
 
 def row_of(r: Run, seconds: float | str) -> dict:
     rep = H.nextpnr_report(OUT / f"{r.tag}.report.json")
-    stat = (OUT / f"{r.tag}.stat.txt").read_text()
+    stat = (OUT / f"{r.tag}.stat.txt").read_text(encoding="utf-8")
     cells = {m.group(1): int(m.group(2)) for m in re.finditer(r"^\s+(\w+)\s+(\d+)$", stat, re.M)}
     (fmax, target), = rep["fmax"].values()
     crit = rep["critical_paths"][0]
@@ -131,13 +131,13 @@ def main() -> int:
         print("\n".join(r.tag for r in todo))
         return 0
     path = RESULTS / "hw_pnr_ecp5.csv"
-    stored = {row["tag"]: row for row in csv.DictReader(path.open())} if path.exists() else {}
+    stored = {row["tag"]: row for row in csv.DictReader(path.read_text(encoding="utf-8").splitlines())} if path.exists() else {}
     for r in todo:
         secs = pnr(r, args.yosys, args.nextpnr)
         stored[r.tag] = row_of(r, secs)
         print(f"{r.tag:34s} {stored[r.tag]['fmax_mhz']:>7} MHz  LUT4 sites {stored[r.tag]['comb_used']}  ({secs:.0f} s)", flush=True)
         order = [x.tag for x in runs()]
-        with path.open("w", newline="") as f:
+        with path.open("w", newline="", encoding="utf-8") as f:
             w = csv.DictWriter(f, fieldnames=COLUMNS, lineterminator="\n")
             w.writeheader()
             w.writerows(stored[t] for t in order if t in stored)

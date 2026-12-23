@@ -1,0 +1,17 @@
+kind,wl,window,round,segments,average_shift,input_pauses,words_checked,model_clamped_diffs,result
+psd,12,hann,1,1,0,no,1024,2,PASS
+psd,12,hann,1,2,1,no,1024,1,PASS
+psd,12,hann,1,4,2,no,1024,7,PASS
+psd,12,hann,1,9,4,no,1024,20,PASS
+psd,12,hann,0,1,0,yes,1024,0,PASS
+psd,12,hann,0,2,1,yes,1024,0,PASS
+psd,12,hann,0,4,2,yes,1024,0,PASS
+psd,12,hann,0,9,4,yes,1024,0,PASS
+bsp,12,hann,1,1,0,no,1024,0,PASS
+bsp,12,hann,1,2,1,no,1024,1,PASS
+bsp,12,hann,1,4,2,no,1024,13,PASS
+bsp,12,hann,1,9,4,no,1024,17,PASS
+bsp,12,hann,0,1,0,yes,1024,0,PASS
+bsp,12,hann,0,2,1,yes,1024,0,PASS
+bsp,12,hann,0,4,2,yes,1024,0,PASS
+bsp,12,hann,0,9,4,yes,1024,0,PASS

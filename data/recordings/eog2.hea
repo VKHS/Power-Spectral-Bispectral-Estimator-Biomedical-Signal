@@ -1,0 +1,7 @@
+eog2 1 250 4096
+eog2.dat 16 2.048(0)/uV 12 0 201 15464 0 EOG-central
+# EOG, eye movements on request
+# samples 72360 to 76455 of A05T.npz
+# source: BCI Competition IV, data set 2a (BNCI Horizon 2020, set 001-2014)
+# licence: CC BY-ND 4.0
+# reference: C. Brunner, R. Leeb, G. R. Mueller-Putz, A. Schloegl, G. Pfurtscheller, BCI Competition 2008, Graz data set A; M. Tangermann et al., Review of the BCI Competition IV, Frontiers in Neuroscience 6 (2012) 55, doi:10.3389/fnins.2012.00055

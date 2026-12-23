@@ -1,0 +1,23 @@
+name: Something is wrong
+description: A wrong number, an error message, a test that fails
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: how
+    attributes:
+      label: How can it be seen again?
+      description: The command, its output, and a small file if one is needed.
+      render: shell
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where does it run?
+      placeholder: Ubuntu 24.04, Python 3.12, numpy 2.4, Icarus Verilog 12

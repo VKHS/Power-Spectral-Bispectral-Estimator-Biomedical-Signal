@@ -35,10 +35,10 @@ def main() -> int:
     ap.add_argument("--run", required=True, help="GitHub Actions run id")
     ap.add_argument("--commit", required=True, help="commit the run simulated")
     ap.add_argument("--created", required=True, help="time the run was created (UTC, ISO 8601)")
-    ap.add_argument("--repo", default="VKHS/High-performance-power-spectral-bispectral-estimator-for-biomedical-signal-processing-applications")
+    ap.add_argument("--repo", default="VKHS/Power-Spectral-Bispectral-Estimator-Biomedical-Signal")
     args = ap.parse_args()
 
-    found = [m.group(1).split(",") for log in args.logs for m in map(LINE.search, log.read_text(errors="replace").splitlines()) if m]
+    found = [m.group(1).split(",") for log in args.logs for m in map(LINE.search, log.read_text(errors="replace", encoding="utf-8").splitlines()) if m]
     expected = [c.tag for c in configurations()]
     tags = sorted(r[1] for r in found)
     if tags != sorted(expected):
@@ -54,7 +54,7 @@ def main() -> int:
         return 1
 
     out = RESULTS / "rtl_config_matrix.csv"
-    with out.open("w", newline="") as f:
+    with out.open("w", newline="", encoding="utf-8") as f:
         w = csv.writer(f, lineterminator="\n")
         w.writerow(CSV_HEADER)
         w.writerows(rows)
@@ -80,7 +80,7 @@ def main() -> int:
                                    "vectors (reachable only with rounding)",
         },
     }
-    (RESULTS / "rtl_config_matrix_provenance.json").write_text(json.dumps(prov, indent=2) + "\n")
+    (RESULTS / "rtl_config_matrix_provenance.json").write_text(json.dumps(prov, indent=2) + "\n", encoding="utf-8")
     print(f"wrote {out.relative_to(RESULTS.parent)} ({len(rows)} rows) and its provenance")
     return 0
 

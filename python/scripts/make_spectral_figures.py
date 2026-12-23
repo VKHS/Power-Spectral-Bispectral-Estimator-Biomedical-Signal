@@ -200,7 +200,7 @@ def fig29_spectral_study(res=None):
     _valley_panel(D, res)
     _averaging_panel(D, res)
     D.save(FIGS / "fig29_spectral_study")
-    with open(RESULTS / "model_spectral_study.csv", "w", newline="") as f:
+    with open(RESULTS / "model_spectral_study.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(ss.CSV_HEADER)
         w.writerows(ss.study_rows(res))

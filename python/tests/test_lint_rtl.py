@@ -1,13 +1,16 @@
-"""Tests of scripts/lint_rtl.py: the default file set and the consistency check of modules defined in more than one file."""
+"""Tests of scripts/lint_rtl.py (the default file set, modules defined in more than one file) and of scripts/strict_verilog.py."""
 from __future__ import annotations
 
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import lint_rtl  # noqa: E402
+import strict_verilog  # noqa: E402
 
 LEAF = "module leaf #(parameter W = 4) (input clk, input [W-1:0] d, output reg [W-1:0] q);\n always @(posedge clk) q <= d;\nendmodule\n"
 TOP = "module top (input clk, input [3:0] a, output [3:0] y);\n leaf #(.W(4)) u (.clk(clk), .d(a), .q(y));\nendmodule\n"
@@ -17,7 +20,7 @@ def _write(tmp_path, **files):
     out = []
     for name, text in files.items():
         p = tmp_path / f"{name}.v"
-        p.write_text(text)
+        p.write_text(text, encoding="utf-8")
         out.append(str(p))
     return out
 
@@ -53,3 +56,23 @@ def test_the_older_checks_still_work(tmp_path, capsys):
     assert "unknown port .dd" in capsys.readouterr().out
     unclosed = LEAF.replace("endmodule", "")
     assert lint_rtl.main(_write(tmp_path, a=unclosed)) == 1
+
+
+def test_the_strict_check_covers_every_testbench_with_the_files_of_the_makefile():
+    from btpsd import smoke
+
+    lists = strict_verilog.source_lists()
+    assert tuple(lists) == smoke.TESTBENCHES
+    used = {f for files in lists.values() for f in files}
+    assert all((ROOT / f).is_file() for f in used)
+    every = {p.relative_to(ROOT).as_posix() for d in ("rtl", "tb", "modelcomposer/hdl") for p in (ROOT / d).glob("*.v")}
+    assert used == every
+
+
+def test_the_strict_check_accepts_the_sources_and_rejects_a_net_used_above_its_declaration(tmp_path, monkeypatch):
+    pytest.importorskip("pyslang")
+    monkeypatch.chdir(ROOT)
+    assert all(strict_verilog.check(files) for files in strict_verilog.source_lists().values())
+    good, bad = _write(tmp_path, good="module t (output o, input a);\n wire b;\n assign o = b;\n assign b = a;\nendmodule\n",
+                       bad="module t (output o, input a);\n assign o = b;\n wire b;\n assign b = a;\nendmodule\n")
+    assert strict_verilog.check([good]) and not strict_verilog.check([bad])

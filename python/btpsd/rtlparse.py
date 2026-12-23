@@ -74,7 +74,7 @@ def state_values(src: str) -> dict[str, int]:
 
 
 def parse_module(path: Path, known: set[str]) -> Module:
-    raw = Path(path).read_text()
+    raw = Path(path).read_text(encoding="utf-8")
     src = _strip_comments(raw)
     name = re.search(r"\bmodule\s+(\w+)", src).group(1)
     blocks = list(_blocks(src))
@@ -92,7 +92,7 @@ def parse_module(path: Path, known: set[str]) -> Module:
 
 def parse_all(rtl_dir: Path = RTL_DIR) -> dict[str, Module]:
     paths = sorted(Path(rtl_dir).glob("*.v"))
-    known = {re.search(r"\bmodule\s+(\w+)", _strip_comments(p.read_text())).group(1) for p in paths}
+    known = {re.search(r"\bmodule\s+(\w+)", _strip_comments(p.read_text(encoding="utf-8"))).group(1) for p in paths}
     return {m.name: m for m in (parse_module(p, known) for p in paths)}
 
 
@@ -102,7 +102,7 @@ def fsm_edges(path: Path, var: str = "st") -> dict[tuple[str, str], int]:
     The value is the number of ``st <= to`` assignments found in the arm of ``from``.  A ``default`` arm belongs to the
     one state that has no arm of its own.
     """
-    src = _strip_comments(Path(path).read_text())
+    src = _strip_comments(Path(path).read_text(encoding="utf-8"))
     states = state_values(src)
     start = re.search(r"case\s*\(\s*" + var + r"\s*\)", src)
     if not start:
@@ -136,7 +136,7 @@ def fsm_edges(path: Path, var: str = "st") -> dict[tuple[str, str], int]:
 
 def reg_widths(path: Path, env: dict[str, int]) -> dict[str, int]:
     """Width in bits of every ``reg`` declared in ``path`` (a range ``[hi:0]`` is evaluated with the parameters ``env``)."""
-    src = _strip_comments(Path(path).read_text())
+    src = _strip_comments(Path(path).read_text(encoding="utf-8"))
     widths: dict[str, int] = {}
     for m in re.finditer(r"\breg\b\s*(?:signed\s*)?(?:\[([^\]:]+):0\]\s*)?([^;\[]+);", src):
         width = 1 if m.group(1) is None else int(eval(m.group(1), {"__builtins__": {}}, dict(env))) + 1  # noqa: S307
@@ -150,7 +150,7 @@ def reg_widths(path: Path, env: dict[str, int]) -> dict[str, int]:
 def define_values(path: Path) -> dict[str, int]:
     """Integer ```define NAME value`` lines of a Verilog header."""
     out: dict[str, int] = {}
-    for m in re.finditer(r"(?m)^`define\s+(\w+)\s+(-?\d+)\s*$", Path(path).read_text()):
+    for m in re.finditer(r"(?m)^`define\s+(\w+)\s+(-?\d+)\s*$", Path(path).read_text(encoding="utf-8")):
         out[m.group(1)] = int(m.group(2))
     return out
 
@@ -195,7 +195,7 @@ def default_parameters(path: Path, env: dict[str, int] | None = None) -> dict[st
 
     A default that uses a macro (a backtick name) is left out unless ``env`` supplies the parameter.
     """
-    params_text, _ = _header(_strip_comments(Path(path).read_text()))
+    params_text, _ = _header(_strip_comments(Path(path).read_text(encoding="utf-8")))
     env = dict(env or {})
     values: dict[str, int] = {}
     for chunk in re.split(r"\bparameter\b", params_text)[1:]:
@@ -231,7 +231,7 @@ def ports(path: Path, env: dict[str, int] | None = None) -> list[Port]:
     """Ports of the first module of ``path`` in declaration order, widths evaluated with the module parameters (``env`` overrides)."""
     values = default_parameters(path, env)
     values.update(env or {})
-    _, text = _header(_strip_comments(Path(path).read_text()))
+    _, text = _header(_strip_comments(Path(path).read_text(encoding="utf-8")))
     out: list[Port] = []
     last = None
     for piece in _split_top(text):

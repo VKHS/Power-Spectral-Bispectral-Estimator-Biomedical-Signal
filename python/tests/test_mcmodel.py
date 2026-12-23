@@ -106,7 +106,7 @@ def test_truncating_block_uses_truncation_in_the_model():
 def test_cycle_constants_agree_with_the_ci_measurement_of_the_psd_testbench():
     """results/rtl_state_occupancy.csv holds the measured occupancy of tb_psd_top (4 chunks, 3 segments, WL 12)."""
     occ = {}
-    with open(ROOT / "results" / "rtl_state_occupancy.csv") as f:
+    with open(ROOT / "results" / "rtl_state_occupancy.csv", encoding="utf-8") as f:
         for r in csv.DictReader(f):
             if r["testbench"] == "psd_top":
                 occ[r["state"]] = int(r["cycles"])
@@ -268,12 +268,12 @@ def test_export_every_source(tmp_path, source):
     assert np.array_equal(st[:, 1] * 2048, np.rint(st[:, 1] * 2048))
     assert d["bt_codes"].ravel().tolist() == codes.tolist()
     assert d["bt_wl"].item() == 12 and d["bt_nchunks"].item() == 3 and d["bt_nsamp"].item() == 1536
-    meta = json.loads(paths[2].read_text())
+    meta = json.loads(paths[2].read_text(encoding="utf-8"))
     res = M.expected(codes, cfg)
     assert meta["expected_P_int"] == [int(v) for v in res.P_int]
     assert meta["predicted_cycles_to_done"] == M.expected_cycles(res, cfg)
     assert d["bt_stop_cycles"].item() == meta["recommended_stop_cycles"] == M.recommended_stop(res, cfg)
-    rows = list(csv.DictReader(open(paths[1])))
+    rows = list(csv.DictReader(Path(paths[1]).read_text(encoding="utf-8").splitlines()))
     assert len(rows) == 1536 and int(rows[5]["code"]) == int(codes[5]) and float(rows[5]["value"]) == st[5, 1]
 
 
@@ -324,7 +324,7 @@ def test_compare_tool_reads_separate_variables_and_simulink_structures(tmp_path,
 def test_compare_tool_csv_and_options(tmp_path, cfg4, codes4, capsys):
     log, _ = synth_log(cfg4, codes4, lag=2)
     p = tmp_path / "log.csv"
-    with open(p, "w") as f:
+    with open(p, "w", encoding="utf-8") as f:
         f.write("in_code,in_valid,rd_addr,rd_data,done\n")
         for row in zip(*(log[k] for k in CMP.SIGNALS)):
             f.write(",".join(str(int(v)) for v in row) + "\n")

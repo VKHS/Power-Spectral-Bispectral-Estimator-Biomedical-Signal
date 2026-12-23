@@ -41,17 +41,17 @@ def facts() -> dict:
     mc_ports = rtlparse.ports(hdl / "bt_psd_mc.v")
     gen_ports = rtlparse.ports(hdl / "sig_gen.v")
     st_ports = rtlparse.ports(hdl / "bt_psd_selftest.v")
-    params_m = (MC / "matlab" / "bt_mc_params.m").read_text()
+    params_m = (MC / "matlab" / "bt_mc_params.m").read_text(encoding="utf-8")
     p = {k: v.strip().strip("'") for k, v in re.findall(r"(?m)^p\.(\w+)\s*=\s*([^;]+);", params_m)}
-    cfg = _strip_m((MC / "matlab" / "bt_psd_mc_config.m").read_text())
+    cfg = _strip_m((MC / "matlab" / "bt_psd_mc_config.m").read_text(encoding="utf-8"))
     in_order = re.findall(r"addSimulinkInport\('(\w+)'\)", cfg)
     out_order = re.findall(r"addSimulinkOutport\('(\w+)'\)", cfg)
     out_type = {n: t for n, t in re.findall(r"(\w+)_port\.setType\('(\w+)'\)", cfg)}
     in_width = {n: int(w) for n, w in re.findall(r"port\('(\w+)'\)\.width ~= (\d+)", cfg)}
-    build = _strip_m((MC / "matlab" / "bt_mc_build.m").read_text())
+    build = _strip_m((MC / "matlab" / "bt_mc_build.m").read_text(encoding="utf-8"))
     blocks = re.findall(r"add_blk\('([^']+)',\s*'(\w+)'", build)
     gates = re.findall(r"gw_in\('(\w+)',\s*rect\(\d, \d, \d+, \d+\),\s*'((?:[^']|'')+)',\s*([^,]+),\s*([^)]+)\)", build)
-    wrapper = (hdl / "bt_psd_mc.v").read_text()
+    wrapper = (hdl / "bt_psd_mc.v").read_text(encoding="utf-8")
     edges = rtlparse.fsm_edges(hdl / "bt_psd_mc.v", "state")
 
     # consistency between the pieces ---------------------------------------------------------------------------------
@@ -249,9 +249,9 @@ def fig30_test_bench():
 # ---------------------------------------------------------------------------------------------------------------
 def wrapper_facts() -> dict:
     """The conditions of the wrapper's state machine and the constants of the generator, read from the Verilog and cross-checked."""
-    w = rtlparse._strip_comments((MC / "hdl" / "bt_psd_mc.v").read_text())
-    g = rtlparse._strip_comments((MC / "hdl" / "sig_gen.v").read_text())
-    sel = rtlparse._strip_comments((MC / "hdl" / "bt_psd_selftest.v").read_text())
+    w = rtlparse._strip_comments((MC / "hdl" / "bt_psd_mc.v").read_text(encoding="utf-8"))
+    g = rtlparse._strip_comments((MC / "hdl" / "sig_gen.v").read_text(encoding="utf-8"))
+    sel = rtlparse._strip_comments((MC / "hdl" / "bt_psd_selftest.v").read_text(encoding="utf-8"))
     assert re.search(r"if \(wr_cnt == NSAMP - 1\) state <= S_PRIME", w)
     assert re.search(r"S_PRIME:\s+state <= S_REPLAY", w)
     assert re.search(r"S_REPLAY:\s+if \(accept && rp == NSAMP - 1\) state <= S_DRAIN", w)
@@ -267,7 +267,7 @@ def wrapper_facts() -> dict:
     assert (taps, seed) == (siggen.TAPS, siggen.SEED)
     assert re.search(r"phase <= phase \+ pinc", g) and re.search(r"nz_raw >>> noise_shift", g) and re.search(r"u_gen \(", sel)
     assert re.search(r"\.rst_n\(~rst\), \.en\(1'b1\)", sel) and re.search(r"\.in_valid\(valid\), \.in_data\(x\)", sel)
-    rom = (MC / "hdl" / "sig_rom.v").read_text()
+    rom = (MC / "hdl" / "sig_rom.v").read_text(encoding="utf-8")
     assert len(re.findall(r"mem\[\d+\] = ", rom)) == 1 << siggen.ROM_BITS
     return dict(taps=taps, seed=seed)
 
@@ -292,9 +292,9 @@ def timeline(wl: int = 12, nchunks: int = 5, tone_bin: float = siggen.SELFTEST["
 
 def simulated_cycles():
     """The clock cycles that the CI simulation printed (``results/rtl_mc_cycles.csv``) and the id of the run that printed them."""
-    with (RESULTS / "rtl_mc_cycles.csv").open() as f:
+    with (RESULTS / "rtl_mc_cycles.csv").open(encoding="utf-8") as f:
         rows = {(r["testbench"], int(r["run"])): int(r["cycles"]) for r in csv.DictReader(f)}
-    run_id = json.loads((RESULTS / "rtl_sim_provenance.json").read_text())["run_id"]
+    run_id = json.loads((RESULTS / "rtl_sim_provenance.json").read_text(encoding="utf-8"))["run_id"]
     return rows, run_id
 
 

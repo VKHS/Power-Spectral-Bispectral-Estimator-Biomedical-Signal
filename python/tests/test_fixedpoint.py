@@ -30,6 +30,7 @@ def test_rshift_modes():
 def test_saturate_wrap():
     x = np.array([-40000, -32768, 0, 32767, 40000])
     np.testing.assert_array_equal(saturate(x, 16), [-32768, -32768, 0, 32767, 32767])
+    np.testing.assert_array_equal(saturate([-3, 0, 1, 255, 300], 8, signed=False), [0, 0, 1, 255, 255])
     np.testing.assert_array_equal(wrap(np.array([32768, 65535, -32769]), 16), [-32768, -1, 32767])
 
 

@@ -1,0 +1,5 @@
+arithmetic,records_closed,records_open,closed_minus_open_db,auc,largest_difference_db
+double,130,75,6.788,0.99241,0.0
+wl10,130,75,6.691,0.99262,1.79
+wl12,130,75,6.741,0.99262,1.65
+wl16,130,75,6.755,0.99282,1.68

@@ -55,29 +55,29 @@ xc7_psd_wl16_s0,rotator ROMs,1480,0,0,0,0,1860,0.0,0,0
 xc7_psd_wl16_s0,PSD engine,785,0,0,328,124,2,2.5,4,490
 xc7_psd_wl16_s0,squarer,0,0,0,33,0,0,0.0,2,33
 xc7_psd_wl16_s0,top level,110,0,0,20,3,0,0.0,0,22
-xc7_bsp_wl10,"FFT memory, crossbar and control",4368,224,9,194,64,196,0.0,2,45
+xc7_bsp_wl10,"FFT memory, crossbar and control",4366,224,9,194,64,196,0.0,2,45
 xc7_bsp_wl10,butterfly,908,0,190,320,150,18,0.0,0,194
-xc7_bsp_wl10,rotators,1650,0,20,650,380,30,0.0,60,880
-xc7_bsp_wl10,rotator ROMs,770,0,0,0,0,930,0.0,0,0
-xc7_bsp_wl10,bispectrum engine,658,0,0,293,76,3,3.0,10,311
+xc7_bsp_wl10,rotators,1450,0,20,650,380,30,0.0,60,880
+xc7_bsp_wl10,rotator ROMs,790,0,0,0,0,930,0.0,0,0
+xc7_bsp_wl10,bispectrum engine,706,0,0,293,76,3,3.0,10,311
 xc7_bsp_wl10,top level,71,64,0,47,6,0,0.0,0,39
 xc7_bsp_wl12,"FFT memory, crossbar and control",3819,256,9,226,64,0,0.0,2,45
 xc7_bsp_wl12,butterfly,1096,0,214,384,198,22,0.0,0,238
 xc7_bsp_wl12,rotators,1570,0,20,730,480,30,0.0,60,980
 xc7_bsp_wl12,rotator ROMs,760,0,0,0,0,930,0.0,0,0
-xc7_bsp_wl12,bispectrum engine,724,0,0,321,81,3,3.0,10,339
+xc7_bsp_wl12,bispectrum engine,772,0,0,321,81,3,3.0,10,339
 xc7_bsp_wl12,top level,59,0,0,37,6,0,0.5,0,39
 xc7_bsp_wl14,"FFT memory, crossbar and control",7127,320,9,258,64,900,0.0,2,53
 xc7_bsp_wl14,butterfly,1283,0,238,448,200,28,0.0,0,282
 xc7_bsp_wl14,rotators,1970,0,20,810,480,30,0.0,60,1040
 xc7_bsp_wl14,rotator ROMs,780,0,0,0,0,930,0.0,0,0
-xc7_bsp_wl14,bispectrum engine,784,0,0,349,89,3,4.0,10,367
+xc7_bsp_wl14,bispectrum engine,834,0,0,349,89,3,4.0,10,367
 xc7_bsp_wl14,top level,61,0,0,37,6,0,0.5,0,39
 xc7_bsp_wl16,"FFT memory, crossbar and control",1568,352,9,290,30,0,0.0,2,39
 xc7_bsp_wl16,butterfly,1534,0,262,512,248,90,0.0,0,326
 xc7_bsp_wl16,rotators,1850,0,20,890,700,30,0.0,80,1140
 xc7_bsp_wl16,rotator ROMs,750,0,0,0,0,930,0.0,0,0
-xc7_bsp_wl16,bispectrum engine,852,0,0,377,98,3,4.0,10,395
+xc7_bsp_wl16,bispectrum engine,902,0,0,377,98,3,4.0,10,395
 xc7_bsp_wl16,top level,63,0,0,37,6,0,0.5,0,39
 xc7_psd_wl12_s1_nodsp,"FFT memory, crossbar and control",7654,512,18,452,140,0,0.0,0,90
 xc7_psd_wl12_s1_nodsp,butterfly,2192,0,428,768,396,44,0.0,0,476
@@ -90,7 +90,7 @@ xc7_bsp_wl12_nodsp,"FFT memory, crossbar and control",3827,256,9,226,70,0,0.0,0,
 xc7_bsp_wl12_nodsp,butterfly,1096,0,214,384,198,22,0.0,0,238
 xc7_bsp_wl12_nodsp,rotators,26950,0,20,1870,920,8000,0.0,0,1020
 xc7_bsp_wl12_nodsp,rotator ROMs,760,0,0,0,0,930,0.0,0,0
-xc7_bsp_wl12_nodsp,bispectrum engine,5524,0,0,321,100,1473,3.0,0,340
+xc7_bsp_wl12_nodsp,bispectrum engine,5525,0,0,321,100,1470,3.0,0,340
 xc7_bsp_wl12_nodsp,top level,59,0,0,37,6,0,0.5,0,39
 xc7_fft_wl8,"FFT memory, crossbar and control",879,192,9,162,30,0,0.0,2,39
 xc7_fft_wl8,butterfly,647,0,166,256,196,0,0.0,0,174
