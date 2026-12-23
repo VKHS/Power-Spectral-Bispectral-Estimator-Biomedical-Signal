@@ -139,7 +139,7 @@ What the recordings show:
 * **Twelve bits are enough, ten are not always.** With 12-bit words the hardware model is as accurate as its six-tap merge allows, on every kind of
   signal, and its spectra answer every question like those in double precision. With 10 bits the heart rate is lost.
 * **The bispectrum finds what the spectrum cannot.** In all nine people the mu rhythm of the motor cortex near 11 Hz is locked in phase to its double
-  near 22 Hz; 200 surrogates per electrode never come close.
+  near 22 Hz; of 200 surrogates per electrode, none reaches half of the value of the strongest one.
 * **Real signals needed one change in the Verilog.** Their spectral words are small, and the 12-bit bispectrum engine rounded nearly all products to zero.
   The new parameter `GAIN` moves the words up before they are multiplied, at no cost in multipliers or cycles, and brings 4 to 34 dB. The default, 0, is the
   engine as it was.
@@ -923,7 +923,7 @@ Paper Fig. 32: EMG-1, Hamming window: bispectrum phase
   with known answers (`data/synthetic`).
 * **Browser**: every word of the JavaScript estimator (`web/estimator.js`) is compared with the Python model.
 * **The paper**: `docs/ESTIMATOR_EXPLAINED.md` explains Figs. 3 and 17 and Tables 1, 2 and 6, `docs/FFT.md` the 512-point FFT; the printed tables were
-  read a second time by an independent method. Sixty-three figure sheets are drawn from the models, the Verilog sources, the simulation traces, the
+  read a second time by an independent method (once, it needs the PDF). Sixty-three figure sheets are drawn from the models, the Verilog sources, the simulation traces, the
   hardware runs, the recordings and the paper's tables; the 32 figures of the paper are included with a manifest.
 
 Not done: running the MATLAB, Simulink and Vivado simulator parts of the Model Composer pack (`docs/MODEL_COMPOSER.md`; there is no MATLAB or Vivado
@@ -1146,4 +1146,5 @@ not covered: they are reproduced from the published article, copyright 2024 Else
 publisher's terms.
 
 The recorded signals in `data/recordings/` belong to their authors and keep their licences (CC BY-ND 4.0, ODC-BY 1.0, MIT);
-`data/recordings/README.md` names them file by file.
+`data/recordings/README.md` names them file by file. Four of them are part of the interactive page, which names them, too. The two typefaces in
+`web/fonts/` are licensed under the SIL Open Font License 1.1.
