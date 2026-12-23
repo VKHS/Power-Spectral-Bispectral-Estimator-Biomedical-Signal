@@ -126,3 +126,27 @@ def test_versions_agree():
     cff = (ROOT / "CITATION.cff").read_text(encoding="utf-8")
     assert f"version: {btpsd.__version__}\n" in cff
     assert 'version = { attr = "btpsd.__version__" }' in (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+
+
+def test_the_files_of_a_release(tmp_path):
+    import zipfile
+
+    import btpsd
+    import make_release as M
+
+    for run in ("a", "b"):
+        assert M.main([str(tmp_path / run), "--no-package"]) == 0
+    a, b = ((tmp_path / run / "SHA256SUMS.txt").read_text(encoding="utf-8") for run in ("a", "b"))
+    assert a == b and a.count("\n") == 1 + len(M.PARTS)  # the same files give the same archives
+    names = {}
+    for part in M.PARTS:
+        with zipfile.ZipFile(tmp_path / "a" / f"btpsd-{btpsd.__version__}-{part}.zip") as z:
+            names[part] = {n.split("/", 1)[1] for n in z.namelist()}
+        assert "LICENSE" in names[part]
+    here = {p.relative_to(ROOT).as_posix() for d in ("rtl", "tb") for p in (ROOT / d).iterdir()}
+    assert here <= names["verilog"] and len([n for n in names["verilog"] if n.startswith("sim/vectors/")]) > 17
+    assert {p.relative_to(ROOT).as_posix() for p in (ROOT / "results").glob("*.csv")} <= names["results"]
+    everything = set().union(*names.values())
+    assert not any(n.startswith(("data/recordings", "docs/paper_figures", "legacy")) for n in everything)  # other authors' licences
+    flow = (ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
+    assert "types: [published]" in flow and "make_release.py dist" in flow and flow.count("\n  release:") == 1 and "push:" not in flow
