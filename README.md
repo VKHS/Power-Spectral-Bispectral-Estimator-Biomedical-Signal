@@ -906,7 +906,7 @@ Paper Fig. 32: EMG-1, Hamming window: bispectrum phase
 
 **Status.** Everything below is repeated by GitHub Actions on every push, except where it says so.
 
-* **Python model**: 956 tests, with the oldest and the newest versions of numpy, scipy and matplotlib and with the packages of Ubuntu 24.04.
+* **Python model**: 957 tests, with the oldest and the newest versions of numpy, scipy and matplotlib and with the packages of Ubuntu 24.04.
 * **Verilog in simulation**: `make -C sim all` compiles it with Icarus Verilog (`iverilog -g2005 -Wall`) and runs nine self-checking testbenches,
   which match the golden vectors of the model bit for bit: six for the estimator (rotator 9216 vectors, butterfly 2048, squarer 1024, FFT 4 chunks,
   PSD 1024 bins, bispectrum 32 x 32 bins) and three for the Model Composer pack. The inputs of the top levels end in full-scale, hard-clipped
@@ -1024,7 +1024,7 @@ python/btpsd/        models: fixedpoint, windows, fdfilter, reference (Welch), c
                      Tables 1 and 2), crunet (the network of Fig. 17 as a netlist); recordings (readers for the public
                      recordings), recstudy (what is read from their spectra); analysis, files, picture, cli (the call `analyse`
                      and the command `btpsd` for signals of your own)
-python/tests/        956 tests: model, RTL transliteration, structure of the Verilog, simulation results, figure data,
+python/tests/        957 tests: model, RTL transliteration, structure of the Verilog, simulation results, figure data,
                      configuration matrix, Model Composer pack and its guide, smoke test, the README's large plots,
                      the hardware runs, the higher-order spectra and the synthetic data set, the licence and the citation,
                      Figs. 3 and 17 and Tables 1, 2 and 6 of the paper with their guide, the recorded signals, the JavaScript

@@ -116,9 +116,10 @@ def draw(t: Tag, folder: Path) -> Path:
     ax.text(3.22, 1.27, t.title, fontsize=24, fontweight="bold", color=ink, ha="left", va="center")
     for i, line in enumerate(t.text):
         ax.text(3.22, 0.78 - 0.34 * i, line, fontsize=15.5, color=viz.INK2, ha="left", va="center")
-    limit = (W - 0.15) * 72
-    widest = max(x.get_window_extent().x1 * 72 / fig.dpi for x in ax.texts)
-    assert widest <= limit, f"tag {t.name}: the text is {widest - limit:.0f} pt too wide"
+    for x in ax.texts:  # where Inter is not installed, another typeface takes its place, often a wider one
+        centred = x.get_ha() == "center"
+        room = (2 * (2.95 - 1.60) if centred else W - 0.15 - 3.22) * fig.dpi
+        x.set_fontsize(x.get_fontsize() * min(1.0, room / x.get_window_extent().width))
     out = folder / f"tag_{t.name}.svg"
     fig.savefig(out, transparent=True, metadata={"Date": None})
     if not viz.STABLE_CLIP_IDS:
