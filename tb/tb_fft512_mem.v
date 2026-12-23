@@ -27,6 +27,19 @@ module tb_fft512_mem;
 
     integer c, n, errs, cycles;
 
+    // Handshake: busy from the cycle after start until the cycle before done, done high for one cycle, both low after reset.
+    reg was_start, was_busy;
+    always @(posedge clk)
+        if (!rst_n) begin
+            was_start <= 0;  was_busy <= 0;
+        end else begin
+            if (busy !== ((was_start | was_busy) & ~done) || done !== (was_busy & ~busy)) begin
+                errs = errs + 1;
+                if (errs <= 10) $display("HANDSHAKE at %0d ns: started %b, busy %b, done %b", $time, was_start, busy, done);
+            end
+            was_start <= start;  was_busy <= busy;
+        end
+
     // Cycle-by-cycle trace of the first transform, sampled at the rising edge like the DUT does.  Cycle 0 is the cycle in
     // which start is high; the lines (TRACE,fft,...) are analysed by python/scripts/make_sim_figures.py.
     reg     tracing = 1'b0;

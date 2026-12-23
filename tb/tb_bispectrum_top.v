@@ -3,7 +3,7 @@
 // Run from the repository root:  make -C sim bsp
 //
 // Other configurations are run by python/scripts/run_rtl_matrix.py (see tb_psd_top.v): TB_VH names the generated include
-// file with the BSP_* counts, which may define TB_WL, TB_PARAMS, TB_XFILE, TB_REFILE and TB_IMFILE.
+// file with the BSP_* counts, which may define TB_WL, TB_PARAMS, TB_XFILE, TB_REFILE, TB_IMFILE and TB_PAUSES.
 `timescale 1ns / 1ps
 `ifndef TB_VH
 `define TB_VH "bsp_wl12.vh"
@@ -23,6 +23,9 @@
 `endif
 `ifndef TB_IMFILE
 `define TB_IMFILE "sim/vectors/bsp_wl12_B_im.mem"
+`endif
+`ifndef TB_PAUSES
+`define TB_PAUSES 1'b0
 `endif
 
 module tb_bispectrum_top;
@@ -68,6 +71,25 @@ module tb_bispectrum_top;
     end
 
     integer i, errs;
+    reg [15:0] lfsr = 16'hACE1;    // TB_PAUSES = 1: about every second cycle without a sample, and with a wrong value on in_data
+
+    // Handshake of the engine and of the FFT core: busy from the cycle after start until the cycle before done, done high for
+    // one cycle, both low after reset.
+    wire [1:0] u_start = {dut.eng_clr | dut.eng_go, dut.core_start};
+    wire [1:0] u_busy  = {dut.eng_busy, dut.core_busy};
+    wire [1:0] u_done  = {dut.eng_done, dut.core_done};
+    reg [1:0] was_start, was_busy;
+    always @(posedge clk)
+        if (!rst_n) begin
+            was_start <= 0;  was_busy <= 0;
+        end else begin
+            if (u_busy !== ((was_start | was_busy) & ~u_done) || u_done !== (was_busy & ~u_busy)) begin
+                errs = errs + 1;
+                if (errs <= 10) $display("HANDSHAKE (engine, core) at %0d ns: started %b, busy %b, done %b", $time, was_start, u_busy, u_done);
+            end
+            was_start <= u_start;  was_busy <= u_busy;
+        end
+
     initial begin
         if (`BSP_MAX_BIN != MAXB) begin
             $display("TB_RESULT: FAIL tb_bispectrum_top (vectors are for MAX_BIN = %0d, testbench for %0d)", `BSP_MAX_BIN, MAXB);
@@ -82,10 +104,12 @@ module tb_bispectrum_top;
         i = 0;
         while (i < NS) begin
             @(negedge clk);
-            if (in_ready) begin
+            lfsr = {lfsr[14:0], lfsr[15] ^ lfsr[13] ^ lfsr[12] ^ lfsr[10]};
+            if (in_ready && !(`TB_PAUSES && lfsr[0])) begin
                 in_valid = 1'b1;  in_data = xmem[i];  i = i + 1;
             end else begin
                 in_valid = 1'b0;
+                if (`TB_PAUSES) in_data = ~xmem[i];
             end
         end
         @(negedge clk);  in_valid = 1'b0;

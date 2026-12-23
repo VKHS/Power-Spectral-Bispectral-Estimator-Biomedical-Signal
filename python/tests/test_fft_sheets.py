@@ -148,7 +148,7 @@ def test_copied_rotation_expressions_compute_the_butterfly_rotation():
 
 
 def test_every_copied_pattern_finds_its_line_in_the_source():
-    text = " ".join((RTL_DIR / "fft512_mem.v").read_text().split())
+    text = " ".join((RTL_DIR / "fft512_mem.v").read_text(encoding="utf-8").split())
     for pat in mf.INDEX_EXPRESSIONS + mf.CORE_EXPRESSIONS:
         line = mf.rtl_expr(pat)
         assert line and " ".join(line.split()) in text, pat
@@ -210,7 +210,7 @@ def test_pass_0_never_reaches_the_last_sector_of_the_circle():
 # fig28: accuracy
 # ---------------------------------------------------------------------------------------------------------------
 def _csv_rows():
-    with open(ROOT / "results" / "model_fft_accuracy.csv") as f:
+    with open(ROOT / "results" / "model_fft_accuracy.csv", encoding="utf-8") as f:
         rd = csv.reader(f)
         header = next(rd)
         assert header == fs.ACCURACY_HEADER
@@ -289,7 +289,7 @@ def test_cycle_budget_matches_simulation_and_model():
     from btpsd.schedule import schedule_cycles
 
     assert schedule_cycles(b["lat"])["total_cycles"] == b["total_cycles"]
-    with open(ROOT / "results" / "rtl_trace_fft512.csv") as f:
+    with open(ROOT / "results" / "rtl_trace_fft512.csv", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
     first = next(int(r["cycle"]) for r in rows if r["iss_v"] == "1")
     assert first == b["trace_first_issue"]  # the first issue is sampled one cycle after start

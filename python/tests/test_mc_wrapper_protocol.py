@@ -22,8 +22,8 @@ from btpsd.rtlmodel import psd_engine_state_cycles
 from btpsd.squarer import mag_sq
 
 ROOT = Path(__file__).resolve().parents[2]
-WRAPPER = (ROOT / "modelcomposer" / "hdl" / "bt_psd_mc.v").read_text()
-TOP = (ROOT / "rtl" / "bt_psd_top.v").read_text()
+WRAPPER = (ROOT / "modelcomposer" / "hdl" / "bt_psd_mc.v").read_text(encoding="utf-8")
+TOP = (ROOT / "rtl" / "bt_psd_top.v").read_text(encoding="utf-8")
 
 CAPTURE, PRIME, REPLAY, DRAIN, DONE = range(5)
 INIT, CLR, LOAD, FFT, SEG = range(5)

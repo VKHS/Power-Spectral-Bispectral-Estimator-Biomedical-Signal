@@ -5,7 +5,7 @@
   "bispectrum_reference.csv": "ffa3b51e5a5521cd1e1ad4bf81c0b90cea2155d6679b190df852f3aa7d51d472",
   "records.csv": "d413630fc3f7dc3684d89f397e30c2b1fc872e905a9ac2f599b9febf0f6a4a64",
   "trispectrum_golden_wl12.csv": "c4bdac929a075ff3045d2cb12c19afde3a6daa3b756f179e7ee1cb9b4d735efd",
-  "trispectrum_reference.csv": "45153f8f69bed280956803e05f5768f178493db5e96ab88a185db93440d306ce"
+  "trispectrum_reference.csv": "a7dac5052fc4d8ee3d4ffa4a0051c90334ad5672721e82c3b7ae5a9a3f72f627"
  },
  "generator": "python/scripts/gen_synthetic.py",
  "golden_wl": 12,
@@ -24,11 +24,11 @@
    },
    "linear_filter": null,
    "stored_statistics": {
-    "excess_kurtosis": 0.3770255810243306,
-    "mean": 8.965710449218738e-05,
+    "excess_kurtosis": 0.377025581024,
+    "mean": 8.96571044922e-05,
     "peak": 0.9,
-    "skewness": -0.03534003444481785,
-    "std": 0.3141837442331922
+    "skewness": -0.0353400344448,
+    "std": 0.314183744233
    },
    "truth": {
     "bispectrum_coupling": null,
@@ -60,11 +60,11 @@
    },
    "linear_filter": null,
    "stored_statistics": {
-    "excess_kurtosis": -0.22537589049165963,
-    "mean": 9.05174560546877e-05,
+    "excess_kurtosis": -0.225375890492,
+    "mean": 9.05174560547e-05,
     "peak": 0.9,
-    "skewness": -0.035391484849631935,
-    "std": 0.3172381687887057
+    "skewness": -0.0353914848496,
+    "std": 0.317238168789
    },
    "truth": {
     "bispectrum_coupling": null,
@@ -92,11 +92,11 @@
    },
    "linear_filter": null,
    "stored_statistics": {
-    "excess_kurtosis": 21.624856840060094,
-    "mean": 0.0007768874511718752,
+    "excess_kurtosis": 21.6248568401,
+    "mean": 0.000776887451172,
     "peak": 1.696945,
-    "skewness": 1.0097241069929308,
-    "std": 0.10000000168249767
+    "skewness": 1.00972410699,
+    "std": 0.100000001682
    },
    "truth": {
     "process": "Gaussian band-pass process z through y = z + 0.6 z^3 (memoryless, non-linear)"
@@ -116,11 +116,11 @@
    },
    "linear_filter": null,
    "stored_statistics": {
-    "excess_kurtosis": -0.5127423197781327,
-    "mean": 0.018490693115234373,
+    "excess_kurtosis": -0.512742319778,
+    "mean": 0.0184906931152,
     "peak": 0.9,
-    "skewness": 0.5566468244856535,
-    "std": 0.2749450272454956
+    "skewness": 0.556646824486,
+    "std": 0.274945027245
    },
    "truth": {
     "alpha_hz": 10.0,
@@ -145,11 +145,11 @@
    },
    "linear_filter": null,
    "stored_statistics": {
-    "excess_kurtosis": -0.20377988831448945,
-    "mean": 0.01920272595214844,
+    "excess_kurtosis": -0.203779888314,
+    "mean": 0.0192027259521,
     "peak": 0.9,
-    "skewness": -0.015153168691286465,
-    "std": 0.26610395957113775
+    "skewness": -0.0151531686913,
+    "std": 0.266103959571
    },
    "truth": {
     "alpha_hz": 10.0,
@@ -177,31 +177,31 @@
    "linear_filter": {
     "a": [
      1.0,
-     -2.5027912361712197,
-     2.383544349117655,
-     -1.1298217368425656,
-     0.25949517574077186
+     -2.50279123617,
+     2.38354434912,
+     -1.12982173684,
+     0.259495175741
     ],
     "b": [
-     0.13993928686685161,
+     0.139939286867,
      0.0,
-     -0.27987857373370323,
+     -0.279878573734,
      0.0,
-     0.13993928686685161
+     0.139939286867
     ],
     "c3_w": 0.0,
-    "c4_w": 0.00030000000000000003
+    "c4_w": 0.0003
    },
    "stored_statistics": {
-    "excess_kurtosis": 0.6776039315638807,
-    "mean": 1.5050109863281175e-05,
+    "excess_kurtosis": 0.677603931564,
+    "mean": 1.50501098633e-05,
     "peak": 0.33007,
-    "skewness": -0.008684128117095426,
-    "std": 0.056465872209689565
+    "skewness": -0.0086841281171,
+    "std": 0.0564658722097
    },
    "truth": {
     "c3_w": 0.0,
-    "c4_w": 0.00030000000000000003,
+    "c4_w": 0.0003,
     "process": "linear: Laplacian i.i.d. noise through a 2nd-order Butterworth band-pass 20-180 Hz",
     "sigma": 0.1
    }
@@ -221,27 +221,27 @@
    "linear_filter": {
     "a": [
      1.0,
-     -1.587937106312366,
-     0.6593898773190974
+     -1.58793710631,
+     0.659389877319
     ],
     "b": [
-     0.017863192751682862,
-     0.035726385503365723,
-     0.017863192751682862
+     0.0178631927517,
+     0.0357263855034,
+     0.0178631927517
     ],
-    "c3_w": 0.0020000000000000005,
-    "c4_w": 0.0006000000000000001
+    "c3_w": 0.002,
+    "c4_w": 0.0006
    },
    "stored_statistics": {
-    "excess_kurtosis": 0.7788673564361273,
-    "mean": -0.0008208765258789063,
+    "excess_kurtosis": 0.778867356436,
+    "mean": -0.000820876525879,
     "peak": 0.156459,
-    "skewness": 0.7067917347100084,
-    "std": 0.03206800838957425
+    "skewness": 0.70679173471,
+    "std": 0.0320680083896
    },
    "truth": {
-    "c3_w": 0.0020000000000000005,
-    "c4_w": 0.0006000000000000001,
+    "c3_w": 0.002,
+    "c4_w": 0.0006,
     "process": "linear: centred exponential i.i.d. noise through a 2nd-order Butterworth low-pass at 12 Hz",
     "sigma": 0.1
    }
@@ -265,19 +265,19 @@
     "b": [
      1.0
     ],
-    "c3_w": 0.0034559999999999994,
-    "c4_w": 0.0012441599999999998
+    "c3_w": 0.003456,
+    "c4_w": 0.00124416
    },
    "stored_statistics": {
-    "excess_kurtosis": 5.890562032226047,
-    "mean": -0.0010220227661132814,
+    "excess_kurtosis": 5.89056203223,
+    "mean": -0.00102202276611,
     "peak": 0.987764,
-    "skewness": 2.009958086233817,
-    "std": 0.11937020049278026
+    "skewness": 2.00995808623,
+    "std": 0.119370200493
    },
    "truth": {
-    "c3": 0.0034559999999999994,
-    "c4": 0.0012441599999999998,
+    "c3": 0.003456,
+    "c4": 0.00124416,
     "excess_kurtosis": 6.0,
     "sigma": 0.12,
     "skewness": 2.0
@@ -306,11 +306,11 @@
     "c4_w": 0.0
    },
    "stored_statistics": {
-    "excess_kurtosis": 0.007028867454442089,
-    "mean": 0.0006955953979492183,
+    "excess_kurtosis": 0.00702886745444,
+    "mean": 0.000695595397949,
     "peak": 0.482779,
-    "skewness": -0.03274376374298968,
-    "std": 0.11953457223240271
+    "skewness": -0.032743763743,
+    "std": 0.119534572232
    },
    "truth": {
     "c3": 0.0,
@@ -340,18 +340,18 @@
      1.0
     ],
     "c3_w": 0.0,
-    "c4_w": 0.0006220799999999999
+    "c4_w": 0.00062208
    },
    "stored_statistics": {
-    "excess_kurtosis": 3.2537569907203103,
-    "mean": 0.0005997980346679687,
+    "excess_kurtosis": 3.25375699072,
+    "mean": 0.000599798034668,
     "peak": 1.013895,
-    "skewness": 0.04445083350446399,
-    "std": 0.1209943102245737
+    "skewness": 0.0444508335045,
+    "std": 0.120994310225
    },
    "truth": {
     "c3": 0.0,
-    "c4": 0.0006220799999999999,
+    "c4": 0.00062208,
     "excess_kurtosis": 3.0,
     "sigma": 0.12,
     "skewness": 0.0
@@ -377,18 +377,18 @@
      1.0
     ],
     "c3_w": 0.0,
-    "c4_w": -0.00024883199999999994
+    "c4_w": -0.000248832
    },
    "stored_statistics": {
-    "excess_kurtosis": -1.188346196915999,
-    "mean": 0.0007143046874999997,
+    "excess_kurtosis": -1.18834619692,
+    "mean": 0.0007143046875,
     "peak": 0.207845,
-    "skewness": -0.014723944352541086,
-    "std": 0.11981239868802288
+    "skewness": -0.0147239443525,
+    "std": 0.119812398688
    },
    "truth": {
     "c3": 0.0,
-    "c4": -0.00024883199999999994,
+    "c4": -0.000248832,
     "excess_kurtosis": -1.2,
     "sigma": 0.12,
     "skewness": 0.0
@@ -408,11 +408,11 @@
    },
    "linear_filter": null,
    "stored_statistics": {
-    "excess_kurtosis": -0.19409042447813496,
-    "mean": 0.041849041076660154,
+    "excess_kurtosis": -0.194090424478,
+    "mean": 0.0418490410767,
     "peak": 0.9,
-    "skewness": -0.008121479364534511,
-    "std": 0.2492245097984203
+    "skewness": -0.00812147936453,
+    "std": 0.249224509798
    },
    "truth": {
     "c3": 0.0,
@@ -434,11 +434,11 @@
    },
    "linear_filter": null,
    "stored_statistics": {
-    "excess_kurtosis": -0.5034652818667413,
-    "mean": 9.56607666015625e-05,
+    "excess_kurtosis": -0.503465281867,
+    "mean": 9.56607666016e-05,
     "peak": 0.9,
-    "skewness": 0.8139558805426165,
-    "std": 0.35288502368377744
+    "skewness": 0.813955880543,
+    "std": 0.352885023684
    },
    "truth": {
     "bispectrum_coupling": [
@@ -467,11 +467,11 @@
    },
    "linear_filter": null,
    "stored_statistics": {
-    "excess_kurtosis": -0.5622572543861986,
-    "mean": 9.72227172851564e-05,
+    "excess_kurtosis": -0.562257254386,
+    "mean": 9.72227172852e-05,
     "peak": 0.9,
-    "skewness": 0.16388835438299532,
-    "std": 0.35870347366871014
+    "skewness": 0.163888354383,
+    "std": 0.358703473669
    },
    "truth": {
     "bispectrum_coupling": null,

@@ -1,6 +1,11 @@
+import csv
+import math
+from pathlib import Path
+
 import numpy as np
 import pytest
 
+from btpsd import cordic
 from btpsd.cordic import (STEP, cordic_gain, cordic_rotate_float, cordic_rotate_int, default_rom,
                           generate_rom, octant_reduce, rotate_fixed, rotate_float, twiddle_q)
 
@@ -27,6 +32,28 @@ def test_rom_meets_tolerances(tol):
     assert np.max(np.abs(rom.gain_error())) <= rom.gain_tol + 1e-12
     assert rom.a[128] == rom.b[128] == 1  # pi/4
     assert np.all(rom.b[1:] >= 1) and np.all(rom.a >= rom.b)
+
+
+@pytest.mark.parametrize("at45", [1.0, 1.0 - 2.0**-53])
+def test_the_rom_does_not_depend_on_how_tan_45_degrees_is_rounded(monkeypatch, at45):
+    """tan(pi/4) is 1 in some versions of numpy and 1 - 1.1e-16 in others; with the latter only, (32, 31) was found at 0.02 rad."""
+    tan = math.tan
+    monkeypatch.setattr(cordic.math, "tan", lambda t: at45 if abs(t - math.pi / 4) < 1e-9 else tan(t))
+    rom = generate_rom(tol=0.02)
+    assert (rom.a[128], rom.b[128], rom.inv[128]) == (32, 31, 368)
+    assert np.max(np.abs(rom.angle_error()[1:])) <= 0.02
+
+
+def test_the_stored_trade_off_table_describes_these_roms():
+    f = Path(__file__).resolve().parents[2] / "results" / "cru_rom_tradeoff.csv"
+    rows = list(csv.DictReader(f.read_text(encoding="utf-8").splitlines()))
+    assert [r["angle_tol_rad"] for r in rows] == ["0.02", "0.01", "0.005", "0.0025", "0.001"]
+    for r in rows:
+        rom = default_rom(tol=float(r["angle_tol_rad"]))
+        err = np.abs(rom.angle_error()[1:])
+        assert float(r["mean_adders_per_rotation"]) == round(float(rom.adders()[1:].mean()), 3)
+        assert float(r["max_angle_err_rad"]) == pytest.approx(err.max(), abs=6e-7)
+        assert float(r["rms_angle_err_rad"]) == pytest.approx(np.sqrt((err**2).mean()), abs=6e-7)
 
 
 def test_finer_tolerance_costs_more():

@@ -18,7 +18,7 @@ from btpsd import mcmodel as M  # noqa: E402
 from btpsd import rtlparse  # noqa: E402
 
 MC = ROOT / "modelcomposer"
-BUNDLE = (MC / "hdl" / "bt_psd_mc_bundle.v").read_text()
+BUNDLE = (MC / "hdl" / "bt_psd_mc_bundle.v").read_text(encoding="utf-8")
 
 
 def _defined(text):
@@ -28,7 +28,7 @@ def _defined(text):
 def test_committed_files_are_current(tmp_path):
     gen_mc.write_all(tmp_path, **{"wl": 12, "nchunks": 5, "rounding": 1, "sq_serial": 1})
     for rel in ("hdl/bt_psd_mc_bundle.v", "matlab/bt_psd_mc_config.m", "matlab/bt_mc_params.m", "hdl/sig_rom.v"):
-        assert (tmp_path / rel).read_text() == (MC / rel).read_text(), f"{rel} is stale: run python/scripts/gen_mc.py"
+        assert (tmp_path / rel).read_text(encoding="utf-8") == (MC / rel).read_text(encoding="utf-8"), f"{rel} is stale: run python/scripts/gen_mc.py"
 
 
 def test_defaults_of_the_generator_are_the_defaults_of_the_files():
@@ -75,7 +75,7 @@ def test_sources_are_lint_clean_together(capsys):
 def test_every_rtl_source_appears_in_the_bundle_with_macros_expanded():
     macros = gen_mc.header_macros()
     for f in gen_mc.BUNDLE_ORDER:
-        flat = gen_mc.flatten((ROOT / "rtl" / f).read_text(), macros, f)
+        flat = gen_mc.flatten((ROOT / "rtl" / f).read_text(encoding="utf-8"), macros, f)
         flat = re.sub(r"(?m)^`timescale[^\n]*\n", "", flat)
         assert flat in BUNDLE, f"{f} is not contained verbatim in the bundle"
     assert "(-256)" in BUNDLE and "parameter signed [15:0] WM2 = 0," in BUNDLE
@@ -104,7 +104,7 @@ def test_configurations_change_exactly_the_wrapper_defaults(wl, nch, rnd, sq):
 
 
 def test_set_defaults_requires_every_parameter():
-    src = gen_mc.WRAPPER.read_text()
+    src = gen_mc.WRAPPER.read_text(encoding="utf-8")
     with pytest.raises(ValueError, match="NCHUNKS"):
         gen_mc.set_defaults(src.replace("NCHUNKS   = 5", "NCHUNKX   = 5"), 12, 5, 1, 1)
 
@@ -131,7 +131,7 @@ def test_config_function_matches_the_ports_of_the_verilog(wl, nch):
 
 def test_black_box_ports_are_all_single_rate_registered():
     """The wrapper must not have a combinational path from an input to an output (the config does not tag it as combinational)."""
-    src = re.sub(r"//[^\n]*", "", (MC / "hdl" / "bt_psd_mc.v").read_text())
+    src = re.sub(r"//[^\n]*", "", (MC / "hdl" / "bt_psd_mc.v").read_text(encoding="utf-8"))
     assigns = re.findall(r"assign\s+(\w+)\s*=([^;]+);", src)
     outputs = {"busy", "done"}
     for name, rhs in assigns:
@@ -162,5 +162,5 @@ def test_cli_writes_into_the_given_directory(tmp_path, capsys, monkeypatch):
     gen_mc.main()
     out = capsys.readouterr().out
     assert out.count("wrote") == 4
-    assert "WL = 14" in (tmp_path / "matlab" / "bt_psd_mc_config.m").read_text()
-    assert "Fix_14_13" in (tmp_path / "matlab" / "bt_mc_params.m").read_text()
+    assert "WL = 14" in (tmp_path / "matlab" / "bt_psd_mc_config.m").read_text(encoding="utf-8")
+    assert "Fix_14_13" in (tmp_path / "matlab" / "bt_mc_params.m").read_text(encoding="utf-8")

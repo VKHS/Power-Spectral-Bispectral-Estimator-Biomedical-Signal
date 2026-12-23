@@ -23,7 +23,7 @@ PANELS = re.compile(r"(<!-- hos-panels -->\n)((?:(?!<!-- /?hos-panels).)*?)(<!--
 
 
 def _read(name):
-    with (RESULTS / name).open() as f:
+    with (RESULTS / name).open(encoding="utf-8") as f:
         return list(csv.DictReader(f))
 
 
@@ -109,7 +109,7 @@ def t_engine() -> str:
 
 
 def t_dataset() -> str:
-    man = json.loads((DATA / "synthetic" / "manifest.json").read_text())
+    man = json.loads((DATA / "synthetic" / "manifest.json").read_text(encoding="utf-8"))
     rows = []
     for name, r in man["records"].items():
         st = r["stored_statistics"]
@@ -125,7 +125,7 @@ def tables() -> dict[str, str]:
 
 def panels_block() -> str:
     """The README lines of the large plots of the higher-order-spectra sheets, in the manifest's order, one per row."""
-    man = json.loads((ROOT / "docs" / "figures" / "panels" / "manifest.json").read_text())
+    man = json.loads((ROOT / "docs" / "figures" / "panels" / "manifest.json").read_text(encoding="utf-8"))
     out = []
     for m in man:
         if re.match(r"docs/figures/fig(3[89]|4[0-5])_", m["source"]):
@@ -151,14 +151,14 @@ def main() -> int:
     for path in FILES:
         if not path.exists():
             continue
-        text = path.read_text()
+        text = path.read_text(encoding="utf-8")
         new = apply(text, tabs, panels)
         if args.check:
             if new != text:
                 print(f"{path.relative_to(ROOT)}: marked blocks are stale")
                 bad += 1
         elif new != text:
-            path.write_text(new)
+            path.write_text(new, encoding="utf-8")
             print(f"rewrote {path.relative_to(ROOT)}")
     return 1 if bad else 0
 

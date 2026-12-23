@@ -1,4 +1,5 @@
 """Shared helpers for the scripts in this folder."""
+import subprocess
 import sys
 from pathlib import Path
 
@@ -8,3 +9,11 @@ RESULTS = ROOT / "results"
 DATA = ROOT / "data"
 FIGS = ROOT / "docs" / "figures"
 VECTORS = ROOT / "sim" / "vectors"
+
+
+def rtl_simulation(tag: str) -> str:
+    """Output of one testbench on the RTL as it stands now (``make -C sim <tag>``); an error unless it passes."""
+    r = subprocess.run(["make", "-C", "sim", tag], cwd=ROOT, capture_output=True, text=True)
+    if r.returncode or "TB_RESULT: PASS" not in r.stdout:
+        raise RuntimeError(f"make -C sim {tag} failed:\n{(r.stdout + r.stderr)[-3000:]}")
+    return r.stdout

@@ -21,9 +21,7 @@ import json
 from collections import defaultdict
 
 import numpy as np
-from matplotlib.colors import LogNorm, Normalize
 from matplotlib.patches import Polygon
-from mpl_toolkits.mplot3d.art3d import Poly3DCollection
 
 from _common import DATA, FIGS, RESULTS
 from _sheet import PAPER, card, cmap_blue, labels, legend
@@ -34,6 +32,8 @@ from btpsd import trispectrum as T
 from btpsd.metrics import snr_complex_db
 from btpsd.reference import get_window
 from btpsd.viz import GRID, INK, INK2, KIND, MUTED, PAL, Diagram, tint
+
+from mpl_toolkits.mplot3d.art3d import Poly3DCollection  # after btpsd.viz, which finds the mpl_toolkits that belongs to this matplotlib
 
 BLUE, ORANGE, AQUA, YELLOW, MAGENTA, GREEN, VIOLET, RED = (PAL[k] for k in ("blue", "orange", "aqua", "yellow", "magenta", "green", "violet", "red"))
 #: colour follows the order of the spectrum on every sheet (and the block colour of its header in fig38)
@@ -49,7 +49,7 @@ def _n(v) -> str:
 
 
 def _read(name: str) -> list[dict]:
-    with (RESULTS / name).open() as f:
+    with (RESULTS / name).open(encoding="utf-8") as f:
         return list(csv.DictReader(f))
 
 
@@ -58,7 +58,7 @@ def _records() -> dict[str, np.ndarray]:
 
 
 def _manifest() -> dict:
-    return json.loads((SYN / "manifest.json").read_text())
+    return json.loads((SYN / "manifest.json").read_text(encoding="utf-8"))
 
 
 def _cbar(D, im, x, y, h, label=None, ticks=None, fmt=None, w=1.4, fs=5.2):
@@ -252,7 +252,7 @@ def cube_images(n=64, bins=(48, 40, 16), thr=0.5):
     L = n
     F, _, _ = T.segment_dfts(x, L, L, "rect")
     g = np.stack(np.meshgrid(*[np.arange(n)] * 3, indexing="ij"), -1).reshape(-1, 3)
-    t = T.cumulant_terms(F, g, chunk=131072)
+    t = T.cumulant_terms(F, g)
     t2 = np.abs(t["m4"]) ** 2 / (np.real(t["n123"]) * np.real(t["n4"]))
     s = np.where(g > n // 2, g - n, g)
 
@@ -714,7 +714,7 @@ def fig43_wordlength():
                 subtitle="SNR of the bit-accurate model against floating point, complex, over f1, f2 < 128 (bispectrum) and the inner domain with "
                          "k1 < 64 (trispectrum); 32 chunks per record, Hann window.  (a) is the paper, as printed.")
     # (a) paper Table 10
-    t10 = list(csv.DictReader(open(DATA / "paper_table10_bispectrum_sqnr.csv")))
+    t10 = list(csv.DictReader((DATA / "paper_table10_bispectrum_sqnr.csv").read_text(encoding="utf-8").splitlines()))
     card(D, 1.5, 56.0, 46.0, 48.0, "(a)", "Paper, Table 10: bispectrum", "recordings, three cases each; as printed", plot=False)
     ax = D.inset(9.0, 62.0, 36.0, 30.0)
     for r_ in t10:
@@ -788,7 +788,7 @@ def fig43_wordlength():
 # fig44: a trispectrum engine (proposed, not implemented)
 # ---------------------------------------------------------------------------------------------------------------
 def fig44_engine():
-    prov = json.loads((RESULTS / "hos_provenance.json").read_text())
+    prov = json.loads((RESULTS / "hos_provenance.json").read_text(encoding="utf-8"))
     m = prov["bispectrum_engine_measured"]
     proj = defaultdict(dict)
     for r_ in _read("hos_engine_projection.csv"):
@@ -923,8 +923,8 @@ def fig45_dataset():
     # (b) reference against the closed form
     card(D, 75.5, 47.0, 73.0, 75.0, "(b)", "References against the closed forms", "linear and i.i.d. records, Hann window; |estimate| against |closed form|",
          plot=False)
-    rows = list(csv.DictReader(open(SYN / "trispectrum_reference.csv")))
-    brows = list(csv.DictReader(open(SYN / "bispectrum_reference.csv")))
+    rows = list(csv.DictReader((SYN / "trispectrum_reference.csv").read_text(encoding="utf-8").splitlines()))
+    brows = list(csv.DictReader((SYN / "bispectrum_reference.csv").read_text(encoding="utf-8").splitlines()))
     ax = D.inset(84.0, 55.0, 58.0, 52.0)
     allv = []
     for seg, mk, al in (("512", "o", 0.3), ("64", "o", 0.85)):

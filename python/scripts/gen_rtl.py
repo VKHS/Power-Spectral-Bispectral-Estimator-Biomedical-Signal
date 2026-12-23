@@ -78,8 +78,8 @@ def main() -> None:
     ap.add_argument("--tol", type=float, default=0.01)
     a = ap.parse_args()
     (ROOT / "rtl").mkdir(exist_ok=True)
-    (ROOT / "rtl" / "cru_rom.v").write_text(cru_rom_v(a.tol))
-    (ROOT / "rtl" / "btpsd_consts.vh").write_text(consts_vh())
+    (ROOT / "rtl" / "cru_rom.v").write_text(cru_rom_v(a.tol), encoding="utf-8")
+    (ROOT / "rtl" / "btpsd_consts.vh").write_text(consts_vh(), encoding="utf-8")
     print("wrote rtl/cru_rom.v and rtl/btpsd_consts.vh")
 
 

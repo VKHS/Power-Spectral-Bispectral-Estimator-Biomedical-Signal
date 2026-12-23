@@ -3,8 +3,10 @@ import pytest
 
 from btpsd import estimator as E
 from btpsd import signals as sg
-from btpsd.metrics import sqnr_db
+from btpsd.bispectrum import BispecConfig
 from btpsd.fdfilter import fd_kernel
+from btpsd.metrics import log_spectral_error_db, rel_rms, sqnr_db
+from btpsd.squarer import mag_sq
 
 N = 512 * 32
 
@@ -75,3 +77,23 @@ def test_squarer_cycle_accounting():
 def test_requires_two_chunks():
     with pytest.raises(ValueError):
         E.psd_fixed(np.zeros(512))
+
+
+def test_an_unfinished_chunk_at_the_end_of_the_record_is_left_out():
+    x = sg.pink(512 * 4 + 300, seed=3)
+    np.testing.assert_array_equal(E.psd_exact_welch(x), E.psd_exact_welch(x[:2048]))
+    a, b = E.psd_fixed(x, E.HwConfig(wl=12)), E.psd_fixed(x[:2048], E.HwConfig(wl=12))
+    np.testing.assert_array_equal(a.P_int, b.P_int)
+
+
+def test_the_documented_defaults():
+    assert E.HwConfig() == E.HwConfig(wl=16, window="hann", rounding="round")
+    assert BispecConfig().win_frac == 10 == E.HwConfig().win_frac and BispecConfig().wl == 16
+    assert mag_sq(3, -4) == (25, 4) and mag_sq(3, -4, units=1) == (25, 7)  # two squarers in parallel unless told otherwise
+
+
+def test_the_metrics_on_numbers_that_can_be_checked_by_hand():
+    assert rel_rms([3, 4], [3, 9]) == pytest.approx(1.0) and rel_rms([3, 4], [0, 0]) == pytest.approx(1.0)
+    assert rel_rms([6, 8], [6, 7]) == pytest.approx(0.1)
+    assert sqnr_db([3, 4], [3, 4.5]) == pytest.approx(20.0)
+    np.testing.assert_allclose(log_spectral_error_db([1, 2], [10, 0.02]), [10.0, -20.0])

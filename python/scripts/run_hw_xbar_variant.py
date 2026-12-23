@@ -28,7 +28,7 @@ import sys
 import time
 from pathlib import Path
 
-from _common import RESULTS, ROOT
+from _common import RESULTS, ROOT, rtl_simulation
 
 from btpsd import hwreport as H
 
@@ -89,7 +89,7 @@ COLUMNS = ["measurement", "wl", "rtl", "result", "cycles", "lut_total", "lut_cro
 
 
 def variant_source() -> str:
-    text = SRC.read_text()
+    text = SRC.read_text(encoding="utf-8")
     for old, new in EDITS:
         assert text.count(old) == 1, f"rtl/fft512_mem.v changed: {old!r} not found once"
         text = text.replace(old, new)
@@ -106,16 +106,15 @@ def simulate(variant: str) -> list[dict]:
         if comp.returncode:
             raise RuntimeError(comp.stderr[-2000:])
         run = subprocess.run(["vvp", "-n", str(out)], cwd=ROOT, capture_output=True, text=True)
-        ref = (ROOT / "sim" / "work" / f"{tag}.log")
         m = re.search(r"TB_RESULT: (PASS|FAIL)[^\n]*", run.stdout)
         cyc = cycles_of(tag, run.stdout)
-        ref_cyc = cycles_of(tag, ref.read_text()) if ref.exists() else ""
-        assert not ref_cyc or cyc == ref_cyc, f"{tag}: cycles {cyc} differ from the reference RTL's {ref_cyc}"
+        ref_cyc = cycles_of(tag, rtl_simulation(tag))
+        assert cyc == ref_cyc != "", f"{tag}: cycles {cyc!r}, reference RTL {ref_cyc!r}"
         rows.append({"measurement": f"simulation {top}", "wl": {"fft": 16, "psd": 12, "bsp": 12}[tag], "rtl": "crossbar as multiplexers",
                      "result": m.group(1) if m else "NO RESULT", "cycles": cyc})
         log += [f"## {top} (variant core)", run.stdout.strip(), ""]
         print(f"{top}: {m.group(0) if m else 'NO RESULT'}; cycles {cyc}", flush=True)
-    (OUT / "simulation.log").write_text("\n".join(log) + "\n")
+    (OUT / "simulation.log").write_text("\n".join(log) + "\n", encoding="utf-8")
     return rows
 
 
@@ -138,7 +137,7 @@ def synth(variant: str, wl: int) -> dict:
     r = subprocess.run(["yosys", "-q", "-p", ys], cwd=ROOT, capture_output=True, text=True)
     if r.returncode:
         raise RuntimeError(r.stderr[-2000:])
-    e = H.expand(json.loads(Path(f"{stem}.stat.json").read_text()))
+    e = H.expand(json.loads(Path(f"{stem}.stat.json").read_text(encoding="utf-8")))
     s = H.xc7_summary(e)
     b = e["blocks"]["FFT memory, crossbar and control"]
     xbar = b.get("LUT", 0) + H.lutram_luts(e["block_cells"]["FFT memory, crossbar and control"]) + b.get("SRL", 0)
@@ -165,9 +164,9 @@ def pnr(variant: str, wl: int) -> dict:
     if p.returncode:
         raise RuntimeError("\n".join(log[-40:]))
     keep = [ln for ln in log if not re.match(r"Info:\s+(at iteration|\d+ \|)", ln)]
-    Path(f"{stem}.log.txt").write_text("\n".join(keep[-160:]) + "\n")
+    Path(f"{stem}.log.txt").write_text("\n".join(keep[-160:]) + "\n", encoding="utf-8")
     rep = H.nextpnr_report(f"{stem}.report.json")
-    stat = Path(f"{stem}.stat.txt").read_text()
+    stat = Path(f"{stem}.stat.txt").read_text(encoding="utf-8")
     cells = {m.group(1): int(m.group(2)) for m in re.finditer(r"^\s+(\w+)\s+(\d+)$", stat, re.M)}
     (fmax, _), = rep["fmax"].values()
     crit = rep["critical_paths"][0]
@@ -184,10 +183,10 @@ def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     text = variant_source()
     variant = WORK / "fft512_mem.v"
-    variant.write_text(text)
-    patch = difflib.unified_diff(SRC.read_text().splitlines(keepends=True), text.splitlines(keepends=True),
+    variant.write_text(text, encoding="utf-8")
+    patch = difflib.unified_diff(SRC.read_text(encoding="utf-8").splitlines(keepends=True), text.splitlines(keepends=True),
                                  fromfile="a/rtl/fft512_mem.v", tofile="b/rtl/fft512_mem.v")
-    (OUT / "fft512_mem_xbar_mux.patch").write_text("".join(patch))
+    (OUT / "fft512_mem_xbar_mux.patch").write_text("".join(patch), encoding="utf-8")
     rows = simulate(variant)
     if any(r["result"] != "PASS" for r in rows):
         print("the variant does not pass", file=sys.stderr)
@@ -210,7 +209,7 @@ def main() -> int:
 
 
 def write(rows: list[dict]) -> None:
-    with (RESULTS / "hw_xbar_variant.csv").open("w", newline="") as f:
+    with (RESULTS / "hw_xbar_variant.csv").open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=COLUMNS, lineterminator="\n")
         w.writeheader()
         w.writerows(rows)

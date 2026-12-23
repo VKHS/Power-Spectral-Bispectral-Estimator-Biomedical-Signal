@@ -186,7 +186,7 @@ def fig22_psd_examples():
         if r == 0:
             legend(ax, "upper right", fs=4.4)
     D.save(FIGS / "fig22_psd_examples")
-    with open(RESULTS / "model_psd_examples_wl10.csv", "w", newline="") as f:
+    with open(RESULTS / "model_psd_examples_wl10.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(PSD_EXAMPLE_HEADER)
         w.writerows(psd_example_rows(wl, win_name))

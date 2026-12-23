@@ -41,6 +41,7 @@ model is involved in producing them; `python/tests/test_sim_results.py` compares
 | `rtl_squarer_wait_hist.csv` | histogram of the time `psd_engine` waits in state `W_S` per bin |
 | `rtl_config_matrix.csv` | one row per configuration of `python/scripts/run_rtl_matrix.py` (25 configurations (16 PSD, 9 bispectrum): word length 10, 12, 14 and 16, the four windows, `ROUND` 0 and 1, serial squarer and multiplier): result of the top-level testbench against the model, words compared, clamped differences in the vectors |
 | `rtl_config_matrix_provenance.json` | the CI run and commit that produced `rtl_config_matrix.csv`, with the meaning of its columns |
+| `rtl_segment_counts.csv` | both top levels with 1, 2, 4 and 9 segments (shift of the average 0, 1, 2 and 4), with rounding and with truncation (there the samples come with random pauses), against the model: 16 runs, 1 024 words each; written by `make segments` with Icarus Verilog 12.0 and compared on every push |
 | `rtl_mc_cycles.csv` | clock cycles from the first sample (`tb_bt_psd_mc`, runs 0 and 1) or from reset (`tb_bt_psd_selftest`) to `done`, printed by the Model Composer pack testbenches; columns `testbench, run, measure, cycles`. `btpsd.mcmodel.testbench_cycle_predictions` predicts them and `python/tests/test_sim_results.py` compares the two |
 
 The simulated engines are the sequential reference engines of this repository. Their cycle counts say nothing about the

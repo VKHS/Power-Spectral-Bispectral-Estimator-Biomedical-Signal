@@ -188,7 +188,7 @@ def test_twiddle_exponents_used():
 # committed table
 # ---------------------------------------------------------------------------------------------------------------
 def test_accuracy_csv_matches_the_model():
-    with (ROOT / "results" / "model_fft_accuracy.csv").open() as f:
+    with (ROOT / "results" / "model_fft_accuracy.csv").open(encoding="utf-8") as f:
         rows = list(csv.reader(f))
     assert rows[0] == fs.ACCURACY_HEADER
     got = fs.accuracy_rows()

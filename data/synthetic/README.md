@@ -54,6 +54,8 @@ from the CSV alone:
   window;
 * bicoherence and tricoherence: squared magnitude of the summed product over the product of the summed powers, in [0, 1];
 * `theory_*`: the true value where the record has one (linear and i.i.d. records, and zero for `pink`), on the same scale;
+* where two of the four frequencies cancel, the trispectrum is real: its imaginary part is stored there as exactly zero, not as the
+  rounding noise of about 1e-12 that a computation leaves and that differs from one numpy version to the next;
 * points: at 512 a grid plus the designed coupling points and, for the trispectrum, points on the Gaussian face
   k3 = -k2 (where the pair terms matter); at 64 the same grid one eighth as fine. Frequencies are DFT bins of the segment;
   trispectrum points lie in the inner principal domain k1 >= k2 >= |k3|.

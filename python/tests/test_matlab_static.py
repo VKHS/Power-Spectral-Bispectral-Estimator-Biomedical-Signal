@@ -119,7 +119,7 @@ def test_the_expected_files_exist():
 
 @pytest.mark.parametrize("path", FILES, ids=lambda p: p.name)
 def test_syntax_level_checks(path):
-    code, problems = scan(path.read_text(), path.name)
+    code, problems = scan(path.read_text(encoding="utf-8"), path.name)
     # the generated configuration is in the style of the Black Box wizard: functions end with return, not with end
     problems += blocks(code, path.name, functions_end=path.name != "bt_psd_mc_config.m")
     assert problems == []
@@ -146,10 +146,10 @@ def test_the_checker_itself_finds_typos():
 
 def test_script_functions_are_terminated_consistently():
     for name in ("bt_mc_build.m", "bt_mc_run.m"):
-        text = (MATLAB / name).read_text()
+        text = (MATLAB / name).read_text(encoding="utf-8")
         assert re.match(r"function ", text)
         assert text.rstrip().endswith("end")
-    cfg = (MATLAB / "bt_psd_mc_config.m").read_text()
+    cfg = (MATLAB / "bt_psd_mc_config.m").read_text(encoding="utf-8")
     assert cfg.count("\nreturn;") >= 2  # the generated configuration uses return, as the wizard output does
 
 
@@ -157,13 +157,13 @@ def test_script_functions_are_terminated_consistently():
 # consistency between the scripts, the generated configuration and the Python checker
 # ---------------------------------------------------------------------------------------------------------------------
 def _config_ports():
-    cfg = (MATLAB / "bt_psd_mc_config.m").read_text()
+    cfg = (MATLAB / "bt_psd_mc_config.m").read_text(encoding="utf-8")
     return re.findall(r"addSimulinkInport\('(\w+)'\)", cfg), re.findall(r"addSimulinkOutport\('(\w+)'\)", cfg)
 
 
 def test_black_box_port_numbers_used_in_the_build_script_follow_the_config():
     ins, outs = _config_ports()
-    build = (MATLAB / "bt_mc_build.m").read_text()
+    build = (MATLAB / "bt_mc_build.m").read_text(encoding="utf-8")
     gate = {"rst": "gw_in_rst", "in_valid": "gw_in_valid", "in_data": "gw_in_data", "rd_addr": "gw_in_addr"}
     wired = dict((a, int(n)) for a, n in re.findall(r"wire_up\('(gw_in_\w+)/1', 'bt_psd_mc/(\d)'\)", build))
     assert sorted(wired) == sorted(gate.values())
@@ -174,8 +174,8 @@ def test_black_box_port_numbers_used_in_the_build_script_follow_the_config():
 
 
 def test_logged_variables_match_between_build_and_run_scripts_and_python():
-    build = (MATLAB / "bt_mc_build.m").read_text()
-    run = (MATLAB / "bt_mc_run.m").read_text()
+    build = (MATLAB / "bt_mc_build.m").read_text(encoding="utf-8")
+    run = (MATLAB / "bt_mc_run.m").read_text(encoding="utf-8")
     made = set(re.findall(r"'(bt_\w+)'\s*;?\s*(?:\n|\})", "\n".join(re.findall(r"taps = \{.*?\};", build, re.S))))
     made |= set(re.findall(r"'(bt_\w+)'", " ".join(re.findall(r"taps = \{.*?\};", build, re.S))))
     used = set(re.findall(r"from_base\('(bt_\w+)'\)", run)) | {"bt_done"}
@@ -189,17 +189,17 @@ def test_logged_variables_match_between_build_and_run_scripts_and_python():
 
 
 def test_parameters_used_by_the_scripts_exist_in_the_generated_params():
-    params = (MATLAB / "bt_mc_params.m").read_text()
+    params = (MATLAB / "bt_mc_params.m").read_text(encoding="utf-8")
     have = set(re.findall(r"(?m)^p\.(\w+) =", params))
     for name in ("bt_mc_build.m", "bt_mc_run.m"):
-        used = set(re.findall(r"\bp\.(\w+)", (MATLAB / name).read_text()))
+        used = set(re.findall(r"\bp\.(\w+)", (MATLAB / name).read_text(encoding="utf-8")))
         assert used <= have, f"{name} uses p.{sorted(used - have)}"
 
 
 def test_the_stimulus_file_variables_are_the_ones_the_exporter_writes():
-    exp = (ROOT / "python" / "scripts" / "export_mc_stimulus.py").read_text()
-    build = (MATLAB / "bt_mc_build.m").read_text()
-    run = (MATLAB / "bt_mc_run.m").read_text()
+    exp = (ROOT / "python" / "scripts" / "export_mc_stimulus.py").read_text(encoding="utf-8")
+    build = (MATLAB / "bt_mc_build.m").read_text(encoding="utf-8")
+    run = (MATLAB / "bt_mc_run.m").read_text(encoding="utf-8")
     assert '"bt_stim"' in exp and "'VariableName', 'bt_stim'" in build
     assert '"bt_stop_cycles"' in exp and "bt_stop_cycles" in run
     assert "modelcomposer/stimulus" in build and (ROOT / "python" / "scripts" / "export_mc_stimulus.py").exists()
@@ -207,11 +207,11 @@ def test_the_stimulus_file_variables_are_the_ones_the_exporter_writes():
 
 def test_matlab_files_say_that_they_were_not_executed():
     for name in ("bt_mc_build.m", "bt_mc_run.m", "bt_psd_mc_config.m"):
-        assert re.search(r"NOT EXECUTED|Not executed", (MATLAB / name).read_text()), name
+        assert re.search(r"NOT EXECUTED|Not executed", (MATLAB / name).read_text(encoding="utf-8")), name
 
 
 def test_the_build_script_switches_the_black_box_to_the_vivado_simulator():
-    build = (MATLAB / "bt_mc_build.m").read_text()
+    build = (MATLAB / "bt_mc_build.m").read_text(encoding="utf-8")
     # a Black Box starts in the mode 'Inactive' (it outputs zeros): the script must change it, or list it as a manual step
     assert re.search(r"set_sim_mode\('bt_psd_mc', 'Vivado Simulator'\)", build)
     body = build.split("function set_sim_mode")[1].split("function wire_up")[0]

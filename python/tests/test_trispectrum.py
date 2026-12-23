@@ -30,12 +30,12 @@ GUIDE = (ROOT / "docs" / "TRISPECTRUM.md").read_text(encoding="utf-8")
 
 
 def _rows(path: Path) -> list[dict]:
-    with path.open() as f:
+    with path.open(encoding="utf-8") as f:
         return list(csv.DictReader(f))
 
 
 def _raw_rows(path: Path) -> list[list[str]]:
-    with path.open() as f:
+    with path.open(encoding="utf-8") as f:
         return list(csv.reader(f))
 
 
@@ -119,6 +119,33 @@ def test_a_cubic_coupling_appears_at_exactly_its_48_images():
     assert t2[(t2 <= 0.5) & ~gauss].max() < 0.1
     x0, _ = sg.cpc(512 * 32, bins=(80, 48, 16), coupled=False, seed=0)
     assert _coherence(T.cumulant_terms(T.segment_dfts(x0, n, n, "rect")[0], g))[~gauss].max() < 0.5
+
+
+def test_the_estimators_stay_within_their_memory_and_the_block_size_does_not_matter():
+    """The whole 64^3 grid of 256 segments once took 5.4 GB in one piece; the estimators now work through it in blocks."""
+    import tracemalloc
+
+    rng = np.random.default_rng(3)
+    F = T.segment_dfts(rng.standard_normal(64 * 256), 64, 64, "rect")[0]
+    g = _grid(64)
+    assert F.shape == (256, 64) and len(g) == 64**3
+    tracemalloc.start()
+    try:
+        t = T.cumulant_terms(F, g)
+        peak = tracemalloc.get_traced_memory()[1]
+    finally:
+        tracemalloc.stop()
+    assert peak < 400e6, f"{peak / 1e6:.0f} MB"
+    some = slice(100_000, 103_000)
+    u = T.cumulant_terms(F, g[some], chunk=7)
+    for k in u:
+        assert np.allclose(u[k], t[k][some], rtol=1e-12, atol=1e-12 * np.abs(t[k]).max()), k
+    x = sg.cpc(512 * 8, coupled=True, seed=1)[0]
+    pts = np.array(SY.T_POINTS[512])
+    a, b = T.trispectrum_fixed(x, pts), T.trispectrum_fixed(x, pts, chunk=5)
+    for k in ("m4", "m12", "m34", "m13", "m24", "m14", "m23"):
+        assert np.array_equal(a[k][0], b[k][0]) and np.array_equal(a[k][1], b[k][1]), k
+    assert a["bits"] == b["bits"]
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -262,6 +289,30 @@ def test_the_ceiling_of_the_wide_datapath_is_the_rotation_tolerance_of_the_fft()
     assert f"reaches {q[1]:.1f} dB at WL = 18 instead of {q[0]:.1f} dB" in text
 
 
+def test_the_trispectrum_is_real_where_two_frequencies_cancel():
+    """On the Gaussian face the exact value is real; the reference stores this zero and not the rounding of one numpy version."""
+    n = 64
+    rng = np.random.default_rng(5)
+    F = T.segment_dfts(rng.standard_normal(n * 40) ** 3, n, n, "hann")[0]
+    g = _grid(16)
+    t = T.cumulant_terms(F, g - 8)
+    face = T.on_gaussian_face(g - 8, n)
+    k = g - 8
+    assert np.array_equal(face, (k[:, 0] == -k[:, 1]) | (k[:, 0] == -k[:, 2]) | (k[:, 1] == -k[:, 2]))
+    size = np.abs(t["m4"]).max()
+    assert np.abs(t["cum"].imag[face]).max() < 1e-12 * size < np.median(np.abs(t["cum"].imag[~face]))
+    assert T.on_gaussian_face([[3, 5, n - 5], [3, 5, 5]], n).tolist() == [True, False]  # frequencies are counted modulo n
+    seen = 0
+    for r in _raw_rows(DATA / "trispectrum_reference.csv")[1:]:
+        on = bool(T.on_gaussian_face([int(v) for v in r[3:6]], int(r[1])))
+        for re_, im_ in ((r[6], r[7]), (r[10], r[11])):
+            if im_:
+                assert not on or im_ == "0.000000000e+00", r
+                assert im_ == "0.000000000e+00" or abs(float(im_)) > 1e-9 * abs(complex(float(re_), float(im_))), r  # noise nowhere
+        seen += on
+    assert seen == 462
+
+
 def test_the_golden_registers_are_the_model_bit_for_bit():
     x = SY.read_records(DATA)["cpc_coupled"]
     gb, gt = SY.goldens(x)
@@ -300,7 +351,7 @@ def test_the_word_length_rows_of_one_signal_are_reproduced():
 
 
 def test_the_provenance_matches_the_files_and_the_measured_engine():
-    prov = json.loads((RESULTS / "hos_provenance.json").read_text())
+    prov = json.loads((RESULTS / "hos_provenance.json").read_text(encoding="utf-8"))
     files = sorted(p.name for p in RESULTS.glob("hos_*.csv"))
     assert sorted(prov["files"]) == files and len(files) == 6
     for f in files:
@@ -323,11 +374,11 @@ def test_the_synthetic_data_set_is_current():
 
 
 def test_the_data_set_manifest_and_readme_describe_every_file_and_record():
-    man = json.loads((DATA / "manifest.json").read_text())
+    man = json.loads((DATA / "manifest.json").read_text(encoding="utf-8"))
     for name, digest in man["files"].items():
         assert hashlib.sha256((DATA / name).read_bytes()).hexdigest() == digest, name
     assert sorted(man["records"]) == sorted(r.name for r in SY.RECORDS) and len(man["records"]) == 14
-    text = (DATA / "README.md").read_text()
+    text = (DATA / "README.md").read_text(encoding="utf-8")
     for name in list(man["files"]) + ["manifest.json"]:
         assert f"`{name}`" in text, name
     for name in man["records"]:
@@ -361,7 +412,7 @@ def test_the_references_meet_the_known_answers():
     lock += coh(brows, "qpc_coupled", (104, 32), "bicoherence") + coh(brows, "eeg_coupled", (20, 20), "bicoherence")
     free = coh(rows, "cpc_uncoupled", (56, 40, 20), "tricoherence") + coh(brows, "qpc_uncoupled", (104, 32), "bicoherence")
     assert len(lock) == 12 and len(free) == 6
-    text = (DATA / "README.md").read_text().replace("\n", " ")
+    text = (DATA / "README.md").read_text(encoding="utf-8").replace("\n", " ")
     assert f"come out at {min(lock):.2f} to {max(lock):.2f}, the unlocked ones below {np.ceil(max(free) * 100) / 100:.2f}" in text
 
 
@@ -371,7 +422,7 @@ def test_the_references_meet_the_known_answers():
 def test_the_tables_and_plots_in_the_documents_are_current():
     tabs, panels = MT.tables(), MT.panels_block()
     for path in MT.FILES:
-        text = path.read_text()
+        text = path.read_text(encoding="utf-8")
         assert MT.apply(text, tabs, panels) == text, path.name
     assert README.count("<!-- hos-panels -->") == 1 and panels in README
     for name in tabs:
@@ -420,7 +471,7 @@ def test_the_numbers_in_the_prose_are_those_of_the_results():
 
 
 def test_the_sheets_exist_and_are_shown_and_catalogued():
-    catalogue = (ROOT / "docs" / "figures" / "README.md").read_text()
+    catalogue = (ROOT / "docs" / "figures" / "README.md").read_text(encoding="utf-8")
     stems = ["fig38_hos_family", "fig39_hos_domains", "fig40_hos_coupling", "fig41_hos_closed_forms", "fig42_trispectrum_atlas",
              "fig43_hos_wordlength", "fig44_trispectrum_engine", "fig45_synthetic_dataset"]
     for s in stems:

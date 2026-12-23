@@ -46,7 +46,7 @@ OUT = RESULTS  # where the files go (the tests point it at a temporary folder); 
 
 
 def write(name: str, header: list[str], rows: list[list]) -> None:
-    with open(OUT / name, "w", newline="") as f:
+    with open(OUT / name, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f, lineterminator="\n")
         w.writerow(header)
         w.writerows(rows)
@@ -191,16 +191,16 @@ def exp_sqnr():
 
 def _measured_bispectrum_engine() -> dict:
     """Cycles per point and per bin of the RTL bispectrum engine (Icarus run) and its routed Fmax (nextpnr, ECP5)."""
-    cyc = [row for row in csv.DictReader(open(RESULTS / "hw_cycles.csv")) if row["tag"] == "bsp_wl12_hann_r1" and row["unit"] == "engine"]
+    cyc = [row for row in csv.DictReader((RESULTS / "hw_cycles.csv").read_text(encoding="utf-8").splitlines()) if row["tag"] == "bsp_wl12_hann_r1" and row["unit"] == "engine"]
     frames = int(cyc[0]["frames"])
-    vh = (ROOT / "sim" / "vectors" / "bsp_wl12.vh").read_text()
+    vh = (ROOT / "sim" / "vectors" / "bsp_wl12.vh").read_text(encoding="utf-8")
     maxb = int(vh.split("BSP_MAX_BIN")[1].split()[0])
     st = {row["state"]: int(row["cycles"]) for row in cyc}
     per_point = sum(st[k] for k in ("T_A", "T_B", "T_C", "T_D")) / (frames * maxb * maxb)
     per_bin = sum(st[k] for k in ("W_A", "W_B", "W_C", "W_F")) / (frames * 2 * maxb)
-    pnr = [row for row in csv.DictReader(open(RESULTS / "hw_pnr_ecp5.csv")) if row["tag"].startswith("ecp5_bspeng_wl12")]
+    pnr = [row for row in csv.DictReader((RESULTS / "hw_pnr_ecp5.csv").read_text(encoding="utf-8").splitlines()) if row["tag"].startswith("ecp5_bspeng_wl12")]
     fmax = float(pnr[0]["fmax_mhz"])
-    rep = json.loads((RESULTS / "hw" / "ecp5" / f"{pnr[0]['tag']}.report.json").read_text())
+    rep = json.loads((RESULTS / "hw" / "ecp5" / f"{pnr[0]['tag']}.report.json").read_text(encoding="utf-8"))
     return {"frames": frames, "max_bin": maxb, "cycles_per_point": per_point, "cycles_per_bin": per_bin, "fmax_mhz": fmax,
             "pnr_tag": pnr[0]["tag"], "ecp5_dp16kd_available": int(rep["utilization"]["DP16KD"]["available"])}
 
@@ -245,8 +245,8 @@ def provenance(anchor: dict | None):
             "files": {f: hashlib.sha256((OUT / f).read_bytes()).hexdigest() for f in files}}
     old = OUT / "hos_provenance.json"
     if anchor is None and old.is_file():
-        prov["bispectrum_engine_measured"] = json.loads(old.read_text()).get("bispectrum_engine_measured")
-    (OUT / "hos_provenance.json").write_text(json.dumps(prov, indent=1, sort_keys=True) + "\n")
+        prov["bispectrum_engine_measured"] = json.loads(old.read_text(encoding="utf-8")).get("bispectrum_engine_measured")
+    (OUT / "hos_provenance.json").write_text(json.dumps(prov, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     print(f"  wrote results/hos_provenance.json ({len(files)} files)")
 
 

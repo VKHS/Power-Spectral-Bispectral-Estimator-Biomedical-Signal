@@ -3,7 +3,6 @@
 All data come from the Python model on synthetic signals (``results/*.csv`` and live model calls); nothing here is
 measured hardware and nothing is taken from the paper's recordings.  The paper's own bispectrum figures
 (Figs. 24-32) are kept unchanged in docs/paper_figures."""
-import matplotlib.pyplot as plt
 import numpy as np
 
 from _common import FIGS
@@ -13,6 +12,8 @@ from btpsd import bispectrum as B
 from btpsd import signals as sg
 from btpsd.metrics import sqnr_db
 from btpsd.viz import INK, INK2, MUTED, PAL, Diagram
+
+import matplotlib.pyplot as plt  # after btpsd.viz, which chooses the backend and the 3-D axes
 
 BLUE, ORANGE, AQUA, VIOLET, YELLOW = PAL["blue"], PAL["orange"], PAL["aqua"], PAL["violet"], PAL["yellow"]
 DASH = (0, (3.0, 1.6))

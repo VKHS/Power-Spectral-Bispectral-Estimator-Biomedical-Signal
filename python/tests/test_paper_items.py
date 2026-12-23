@@ -131,7 +131,7 @@ def test_the_word_that_the_guide_follows():
 def test_the_drawing_of_fig17_is_complete():
     d = X.load()
     assert (len(d.blocks), len(d.wires), len(d.dots)) == (370, 556, 50)
-    assert "370 blocks" in (ROOT / "data" / "README.md").read_text()
+    assert "370 blocks" in (ROOT / "data" / "README.md").read_text(encoding="utf-8")
     n = Counter(b.kind for b in d.blocks)
     assert set(n) == {"mux", "demux", "shift", "reg", "add", "out_add", "out_reg", "out_demux"}, "no multiplier"
     assert max(b.shift for b in d.blocks) == 6 and "no shift is larger than 6 places" in GUIDE
@@ -160,18 +160,62 @@ def test_the_wires_of_fig17_join_to_a_netlist(net):
 
 def test_the_trees_form_the_multiples_that_the_guide_lists(net, table6):
     kind = {b.id: b for b in net.drawing.blocks}
-    by = {s: set() for s in (1, 2, 3, 4)}
-    for i, c in X.trees(net).items():
-        by[kind[i].section].add(c)
-    for sec, text in _rows("### 3.3", "Section | Multiples"):
-        assert [int(v) for v in re.findall(r"\d+", text)] == sorted(by[int(sec)]), sec
-    values = set().union(*by.values())
+    trees, operands = X.trees(net), X.operands(net)
+    assert trees.keys() == operands.keys() and len(trees) == 43
+    one = [i for i in trees if len(operands[i]) == 1]
+    several = [i for i in trees if len(operands[i]) > 1]
+    assert (len(one), len(several), max(len(operands[i]) for i in several)) == (25, 18, 4)
+    assert "The adders form 43 trees" in GUIDE and "In 25 trees all copies come from one operand" in GUIDE
+    assert "In the other 18 trees the copies come through two to four different switches" in GUIDE and "marks the 18 trees" in README
+    for sec, single, mixed in _rows("### 3.3", "Section | All copies"):
+        for text, ids in ((single, one), (mixed, several)):
+            assert [int(v) for v in re.findall(r"\d+", text)] == sorted({trees[i] for i in ids if kind[i].section == int(sec)}), sec
+    # the example of the guide: the dashed 10 of section 1 is 8 p + 2 q
+    assert [sorted(operands[i].values()) for i in several if trees[i] == 10 and kind[i].section == 1] == [[2, 8]] and "`8 p + 2 q`" in GUIDE
+    values = set(trees.values())
     known = {r[k] for r in table6 for k in "ab"}
     rest = sorted(values - known)
     assert len(values) == 24 and len(values & known) == 19
-    assert "These are 24 different numbers, and 19 of them are coefficients `a` or `b` of Table 6" in GUIDE
-    assert f"(the others are {', '.join(str(v) for v in rest[:-1])} and {rest[-1]})" in GUIDE
-    assert "71 adders form 24 different multiples, 28 more join them" in README
+    assert "Together these are 24 different numbers, and 19 of them are coefficients `a` or `b` of Table 6" in GUIDE
+    assert f"(the others are {', '.join(str(v) for v in rest[:-1])} and {rest[-1]})" in GUIDE.replace("\n", " ")
+    assert "71 adders in 43 trees form 24 different multiples, 28 more adders join them" in README
+
+
+def test_the_network_settles_to_the_stated_sums_for_any_operands(net):
+    """The same network, evaluated without the recursion of ``crunet``: all outputs start at zero and are recomputed from the
+    lines until nothing changes, with a different random number on every switch and on every line of the commutator."""
+    kind = {b.id: b for b in net.drawing.blocks}
+    calc = [i for i in net.pins if not kind[i].wide and kind[i].kind in ("shift", "reg", "add")]
+    trees, operands = X.trees(net), X.operands(net)
+    rng = np.random.default_rng(17)
+    driven = {k for i, p in net.pins.items() if kind[i].wide for k in p["out"]} | set(net.inputs)
+    for same in (True, False):
+        given = {k: 1 if same else int(rng.integers(1, 1 << 20)) for k in driven}
+        out = dict.fromkeys(calc, 0)
+        for _ in range(20):
+            line = Counter()
+            for i in calc:
+                for k in net.pins[i]["out"]:
+                    line[k] += out[i]
+            new = {i: sum(line[k] + given.get(k, 0) for k in net.pins[i]["in"]) << (kind[i].shift if kind[i].kind == "shift" else 0) for i in calc}
+            if new == out:
+                break
+            out = new
+        else:
+            pytest.fail("the network does not settle")
+        for i, c in trees.items():
+            assert out[i] == sum(w * given[k] for k, w in operands[i].items()), i
+            assert not same or out[i] == c, i
+
+
+def test_a_wrong_wire_or_label_changes_the_result(net):
+    """The checks above can fail: another shift, or an adder input moved to the neighbouring line, changes the multiples."""
+    import dataclasses
+
+    d = X.load()
+    n = next(n for n, b in enumerate(d.blocks) if b.kind == "shift" and b.shift == 6)
+    d.blocks[n] = dataclasses.replace(d.blocks[n], shift=5)
+    assert set(X.trees(X.netlist(d)).values()) != set(X.trees(net).values())
 
 
 def test_the_127_is_made_of_seven_copies_and_one_tree_can_feed_another(net):
@@ -298,7 +342,7 @@ def test_the_notes_list_the_radii_that_do_not_fit(table6):
 # ---------------------------------------------------------------------------------------------------------------
 def test_the_sheets_exist_and_are_catalogued_and_shown():
     figs = ROOT / "docs" / "figures"
-    catalogue = (figs / "README.md").read_text()
+    catalogue = (figs / "README.md").read_text(encoding="utf-8")
     assert list(F.SHEETS) == list(STEMS)
     for short, stem in STEMS.items():
         assert (figs / f"{stem}.png").is_file() and (figs / f"{stem}.svg").is_file(), stem
@@ -306,7 +350,7 @@ def test_the_sheets_exist_and_are_catalogued_and_shown():
         assert f"](docs/figures/{stem}.png)\\\n`{short}` " in README, short
         assert GUIDE.count(f"](figures/{stem}.png)") == 1, short
     assert len(list(figs.glob("fig*.png"))) == 53 and "Fifty-three sheets" in catalogue and "Fifty-three figure sheets" in README
-    assert "The 53 sheets in `docs/figures/`" in README and "make_paper_figures.py" in (ROOT / "Makefile").read_text()
+    assert "The 53 sheets in `docs/figures/`" in README and "make_paper_figures.py" in (ROOT / "Makefile").read_text(encoding="utf-8")
 
 
 def test_the_stored_sheets_carry_the_words_the_script_draws(words):
@@ -337,6 +381,15 @@ def test_the_estimator_sheets_show_every_block_of_fig3(words):
         assert words["fig47"][title] == 1 and words["fig47"][str(n)] == 1
 
 
+def test_the_register_array_fills_column_by_column_and_address_0_is_an_address():
+    first = Q.group_map(Q.printed(1), 0)
+    assert first[:, 0].tolist() == [1] * 8 and not first[:, 1:].any()  # R0 holds address 0 in the first clock cycle
+    table = Q.printed(2)
+    for clock in range(8, 23):
+        now = Q.group_map(table, clock)
+        assert np.array_equal(now > 0, table[:, :, clock - 8] >= 0)
+
+
 def test_the_register_sheets_show_every_printed_address(words):
     want = Counter()
     for seq in (1, 2):
@@ -364,6 +417,8 @@ def test_the_network_sheet_numbers_every_tree(words, net):
     for s in range(1, 7):
         assert w[f"<<{s}"] >= sum(b.kind == "shift" and b.shift == s for b in net.drawing.blocks)
     assert w["Re"] >= n["out_add"] and w["Im"] >= n["out_add"]
+    assert w["The figure has 43 trees. In 25 of them all copies come from one operand, 18 have a dashed ring. Together they"] == 1
+    assert w["form 24 different multiples; the 19 filled orange are coefficients a or b of Table 6."] == 1
     for c, k in Counter(X.trees(net).values()).items():
         assert w[str(c)] >= k, c
     inv = X.inventory(net.drawing)

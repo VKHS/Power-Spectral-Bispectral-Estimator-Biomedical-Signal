@@ -94,10 +94,10 @@ def bundle_text(wl: int = 12, nchunks: int = 5, rounding: int = 1, sq_serial: in
         "`timescale 1ns / 1ps\n"
     ]
     for f in BUNDLE_ORDER:
-        body = flatten((RTL_DIR / f).read_text(), macros, f)
+        body = flatten((RTL_DIR / f).read_text(encoding="utf-8"), macros, f)
         body = re.sub(r"(?m)^`timescale[^\n]*\n", "", body)
         parts.append(f"\n// ===== rtl/{f} =====\n{body}")
-    wrap = flatten(WRAPPER.read_text(), macros, "bt_psd_mc.v")
+    wrap = flatten(WRAPPER.read_text(encoding="utf-8"), macros, "bt_psd_mc.v")
     wrap = re.sub(r"(?m)^`timescale[^\n]*\n", "", wrap)
     parts.append(f"\n// ===== modelcomposer/hdl/bt_psd_mc.v =====\n{set_defaults(wrap, wl, nchunks, rounding, sq_serial)}")
     return "".join(parts)
@@ -260,7 +260,7 @@ def write_all(out_dir: Path, wl: int, nchunks: int, rounding: int, sq_serial: in
     }
     for p, text in files.items():
         p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text(text)
+        p.write_text(text, encoding="utf-8")
     return list(files)
 
 

@@ -31,12 +31,12 @@ STATE_KIND = {"S_IDLE": "io", "S_END": "io", "S_CLR": "control", "M_A": "memory"
 
 
 def rows(name):
-    with (RESULTS / name).open() as f:
+    with (RESULTS / name).open(encoding="utf-8") as f:
         return list(csv.DictReader(f))
 
 
 def provenance():
-    return json.loads((RESULTS / "rtl_sim_provenance.json").read_text())
+    return json.loads((RESULTS / "rtl_sim_provenance.json").read_text(encoding="utf-8"))
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -301,9 +301,9 @@ def fig20_cycle_budget():
 
 def fig23_rtl_config_matrix(src=RESULTS, out=None):
     """Which configurations of the PSD and bispectrum top levels were simulated, and that each matched the model bit for bit."""
-    with (src / "rtl_config_matrix.csv").open() as f:
+    with (src / "rtl_config_matrix.csv").open(encoding="utf-8") as f:
         data = list(csv.DictReader(f))
-    prov = json.loads((src / "rtl_config_matrix_provenance.json").read_text())
+    prov = json.loads((src / "rtl_config_matrix_provenance.json").read_text(encoding="utf-8"))
     cell = {(r["kind"], int(r["round"]), r["squarer"], r["window"], int(r["wl"])): r for r in data}
     n_psd = sum(r["kind"] == "psd" for r in data)
     n_bsp = len(data) - n_psd

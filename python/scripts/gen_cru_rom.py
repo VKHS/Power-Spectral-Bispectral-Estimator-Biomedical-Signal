@@ -22,7 +22,7 @@ def main() -> None:
     rom = generate_rom(tol=a.tol, gain_tol=a.gain_tol, inv_frac=a.inv_frac)
     out = a.out or str(DATA / ("cru_rom_generated.csv" if abs(a.tol - 0.01) < 1e-12 else f"cru_rom_tol{a.tol:g}.csv"))
     ae, ge, w, ad = rom.angle_error(), rom.gain_error(), rom.weights(), rom.adders()
-    with open(out, "w", newline="") as f:
+    with open(out, "w", newline="", encoding="utf-8") as f:
         wr = csv.writer(f)
         wr.writerow(["r", "angle_pi_over_512", "a", "b", "inv", "inv_frac", "angle_err_rad", "angle_err_steps",
                      "gain_err", "csd_a", "csd_b", "csd_inv", "w_a", "w_b", "w_inv", "adders_model", "source"])

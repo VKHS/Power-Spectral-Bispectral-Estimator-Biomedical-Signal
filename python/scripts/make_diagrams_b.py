@@ -2,7 +2,6 @@
 
 Each sheet combines a block diagram (panel a) with data panels computed by the Python model on synthetic signals.
 Values reported in the paper are drawn as hollow black diamonds; nothing here is measured hardware."""
-import matplotlib.pyplot as plt
 import numpy as np
 
 from _common import FIGS
@@ -14,6 +13,8 @@ from btpsd.fdfilter import PAPER_FD6, PAPER_FD6_START, fd_frequency_response, fd
 from btpsd.fixedpoint import naf
 from btpsd.viz import INK, INK2, MUTED, PAL, Diagram
 from btpsd.windows import spectral_kernel
+
+import matplotlib.pyplot as plt  # after btpsd.viz, which chooses the backend and the 3-D axes
 
 BLUE, ORANGE, AQUA, VIOLET, YELLOW = PAL["blue"], PAL["orange"], PAL["aqua"], PAL["violet"], PAL["yellow"]
 DASH = (0, (3.0, 1.6))
@@ -99,7 +100,7 @@ def fig04_segment_merge():
     bound = [-10 * np.log10(1 - float((fd_kernel(L, "sinc")[0] ** 2).sum())) for L in t_s]
     import csv
     from _common import DATA
-    with open(DATA / "paper_table3_fd_taps_snr.csv") as f:
+    with open(DATA / "paper_table3_fd_taps_snr.csv", encoding="utf-8") as f:
         pr = [(int(r["fd_taps"]), float(r["snr_db"])) for r in csv.DictReader(f)]
     ax = card(D, 88, 2, 42, 44, "(d)", "SNR versus tap count", "odd-bin model results on a synthetic EEG-like signal; Table 3 hollow")
     ax.plot(t_s, bound, color=MUTED, lw=0.9, ls=DASH, label="limit, flat spectrum")

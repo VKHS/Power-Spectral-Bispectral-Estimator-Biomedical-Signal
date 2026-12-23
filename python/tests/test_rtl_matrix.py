@@ -1,10 +1,12 @@
 """The configuration matrix of the RTL simulation: what is run, how it is generated, and what the CI run found."""
 import csv
 import json
+import math
 import re
 import sys
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -18,7 +20,7 @@ RESULTS = ROOT / "results"
 def _makefile_lists() -> dict[str, list[str]]:
     """Expand the file-list variables of sim/Makefile (``NAME := a $(OTHER) b``)."""
     raw = {m.group(1): m.group(2).split()
-           for m in re.finditer(r"^(\w+)\s*:=\s*(.*)$", (ROOT / "sim" / "Makefile").read_text(), re.M)}
+           for m in re.finditer(r"^(\w+)\s*:=\s*(.*)$", (ROOT / "sim" / "Makefile").read_text(encoding="utf-8"), re.M)}
 
     def expand(tokens):
         out = []
@@ -68,14 +70,14 @@ def test_model_window_taps_equal_the_rtl_header(window):
 def test_generated_include_and_vectors_of_one_configuration_per_testbench():
     for c, words in ((M.Config("psd", 10, "hamming", rnd=0, serial=0), 1024), (M.Config("bsp", 14, "blackman"), 32 * 32)):
         d, _ = M.make_vectors(c)
-        inc = (M.WORK / f"{c.tag}.vh").read_text()
+        inc = (M.WORK / f"{c.tag}.vh").read_text(encoding="utf-8")
         macros = set(re.findall(r"`define (\w+)", inc))
         needed = {"PSD_S", "PSD_AVG_SHIFT", "PSD_NCHUNKS", "PSD_SQUARER_CYCLES", "TB_XFILE", "TB_PFILE"} if c.kind == "psd" \
             else {"BSP_S", "BSP_AVG_SHIFT", "BSP_MAX_BIN", "BSP_NSAMPLES", "TB_XFILE", "TB_REFILE", "TB_IMFILE"}
         assert needed <= macros and {"TB_WL", "TB_PARAMS"} <= macros
         assert f".WL({c.wl})" in inc and f".ROUND({c.rnd})" in inc
         assert (".SQ_SERIAL(0)" in inc) == (c.kind == "psd")
-        lines = lambda name: (M.WORK / f"{c.tag}_{name}.mem").read_text().split()
+        lines = lambda name: (M.WORK / f"{c.tag}_{name}.mem").read_text(encoding="utf-8").split()
         assert len(lines("x")) == len(d["x"])
         if c.kind == "psd":
             assert len(lines("P")) == words and all(len(v) == (2 * c.wl + 8 + 3) // 4 for v in lines("P"))
@@ -85,16 +87,30 @@ def test_generated_include_and_vectors_of_one_configuration_per_testbench():
 
 def test_testbench_defaults_are_the_committed_configuration():
     for name, vh, pre in (("tb_psd_top.v", "psd_wl12.vh", "PSD"), ("tb_bispectrum_top.v", "bsp_wl12.vh", "BSP")):
-        text = (ROOT / "tb" / name).read_text()
+        text = (ROOT / "tb" / name).read_text(encoding="utf-8")
         assert f'`define TB_VH "{vh}"' in text and "`define TB_WL 12" in text
         assert (ROOT / "sim" / "vectors" / vh).exists()
         # nothing of the committed configuration is hard-wired any more: files and parameters come from macros
         assert "$readmemh(\"" not in text and "#(.WL(WL)" not in text
 
 
+def test_the_segment_runs_reach_every_part_of_the_average():
+    """1, 2, 4 and 9 segments: shift 0 (nothing to round), exact powers of two, and a count between two of them."""
+    cfgs = M.segment_counts()
+    assert len(cfgs) == len({c.tag for c in cfgs}) == 16 and not {c.tag for c in cfgs} & {c.tag for c in M.configurations()}
+    rows = list(csv.DictReader((RESULTS / "rtl_segment_counts.csv").read_text(encoding="utf-8").splitlines()))
+    assert [(r["kind"], int(r["round"]), int(r["segments"])) for r in rows] == [(c.kind, c.rnd, c.segments) for c in cfgs]
+    for r in rows:
+        assert r["result"] == "PASS" and r["words_checked"] == "1024"
+        assert r["input_pauses"] == ("no" if r["round"] == "1" else "yes")
+        assert int(r["average_shift"]) == math.ceil(math.log2(int(r["segments"])))
+    d, _ = M.make_vectors(next(c for c in cfgs if c.kind == "bsp" and c.segments == 1))
+    assert d["S"] == 1 and d["avg_shift"] == 0 and np.abs(d["x"]).max() >= 2047  # the shortest record reaches full scale, too
+
+
 @pytest.mark.skipif(not (RESULTS / "rtl_config_matrix.csv").exists(), reason="no CI matrix result stored")
 def test_stored_matrix_result_is_the_full_matrix_and_passes():
-    rows = list(csv.DictReader((RESULTS / "rtl_config_matrix.csv").open()))
+    rows = list(csv.DictReader((RESULTS / "rtl_config_matrix.csv").read_text(encoding="utf-8").splitlines()))
     assert [r["tag"] for r in rows] == [c.tag for c in M.configurations()]
     assert list(rows[0].keys()) == M.CSV_HEADER
     assert all(r["result"] == "PASS" for r in rows)
@@ -103,5 +119,5 @@ def test_stored_matrix_result_is_the_full_matrix_and_passes():
         assert int(r["round"]) == c.rnd and r["squarer"] == c.squarer
         # the clamp of the half difference can only fire with rounding, and the vectors are made to reach it
         assert (int(r["model_clamped_diffs"]) > 0) == bool(c.rnd)
-    prov = json.loads((RESULTS / "rtl_config_matrix_provenance.json").read_text())
+    prov = json.loads((RESULTS / "rtl_config_matrix_provenance.json").read_text(encoding="utf-8"))
     assert prov["configurations"] == prov["passed"] == len(rows)

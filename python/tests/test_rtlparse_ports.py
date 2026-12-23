@@ -72,14 +72,14 @@ def test_every_module_header_is_readable_and_clocked():
 
 def test_unparsable_header_is_reported(tmp_path):
     f = tmp_path / "bad.v"
-    f.write_text("module bad (input a, output wire [3:0] b, c d);\nendmodule\n")
+    f.write_text("module bad (input a, output wire [3:0] b, c d);\nendmodule\n", encoding="utf-8")
     with pytest.raises(ValueError):
         ports(f)
 
 
 def test_shorthand_port_lists_inherit_the_declaration(tmp_path):
     f = tmp_path / "two.v"
-    f.write_text("module two #(parameter N = 4) (input clk, input [N-1:0] a, b, output y);\nendmodule\n")
+    f.write_text("module two #(parameter N = 4) (input clk, input [N-1:0] a, b, output y);\nendmodule\n", encoding="utf-8")
     got = {p.name: p for p in ports(f)}
     assert got["a"].width == got["b"].width == 4 and got["b"].direction == "input"
     assert got["y"].direction == "output"
@@ -94,7 +94,7 @@ def test_sized_literals_in_parameter_defaults_are_evaluated(tmp_path):
     assert _eval("8'hF_F", {}) == 255
     f = tmp_path / "lit.v"
     f.write_text("module lit #(parameter W = 12, parameter [31:0] SEED = 32'hA5A51F3D, parameter signed [7:0] K = -8'sd3) "
-                 "(input clk, input [W-1:0] a);\nendmodule\n")
+                 "(input clk, input [W-1:0] a);\nendmodule\n", encoding="utf-8")
     v = default_parameters(f)
     assert v == {"W": 12, "SEED": 0xA5A51F3D, "K": -3}
     assert [p.width for p in ports(f)] == [1, 12]

@@ -63,7 +63,17 @@ __all__ = [
     "trispectrum_fixed_to_float",
     "slice_points",
     "diagonal_points",
+    "on_gaussian_face",
 ]
+
+#: The estimators hold at most this many (segment, point) pairs at once: 16 MB per complex array, about 150 MB in all.
+#: The result does not depend on it.
+BLOCK = 1 << 20
+
+
+def _blocks(points: int, segments: int, chunk: int | None) -> range:
+    """First points of the blocks and, as the step, their length (``chunk``, or what ``BLOCK`` allows)."""
+    return range(0, points, chunk or max(1, BLOCK // max(1, segments)))
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -212,7 +222,7 @@ def bispectrum_inner_count(n: int) -> int:
     return sum(min(k1, half - k1) + 1 for k1 in range(half + 1) if half - k1 >= 0)
 
 
-def inner_uniqueness(n: int, chunk: int = 200_000) -> dict:
+def inner_uniqueness(n: int, chunk: int = 20_000) -> dict:
     """Check that no orbit has two points in the inner domain: every image of an inner point that is again inner must
     be the point itself.  Returns ``{"points": P, "clashes": number of (point, image) pairs that break it}``."""
     pts = inner_domain(n)
@@ -261,14 +271,27 @@ def _gather(F, pts, nfft):
     return F[:, k1], F[:, k2], F[:, k3], F[:, k4]
 
 
-def cumulant_terms(F, pts, chunk: int = 32768) -> dict[str, np.ndarray]:
+def on_gaussian_face(pts, nfft: int) -> np.ndarray:
+    """True where two of the four frequencies cancel: ``k1 + k2``, ``k1 + k3`` or ``k2 + k3`` is 0 (mod ``nfft``).
+
+    The third frequency then equals ``k4``.  Every term of the estimate is a product of squared magnitudes or a squared
+    magnitude itself, so the trispectrum of a real signal is exactly real there.
+    """
+    k = np.asarray(pts, dtype=np.int64)
+    k1, k2, k3 = k[..., 0], k[..., 1], k[..., 2]
+    return ((k1 + k2) % nfft == 0) | ((k1 + k3) % nfft == 0) | ((k2 + k3) % nfft == 0)
+
+
+def cumulant_terms(F, pts, chunk: int | None = None) -> dict[str, np.ndarray]:
     """Segment averages at ``pts`` (``k4 = k1 + k2 + k3``): ``m4``, the six pair moments and ``cum``; also the sums
     needed by the tricoherence (``n123 = <|X1 X2 X3|^2>``, ``n4 = <|X4|^2>``)."""
     nfft = F.shape[1]
     pts = np.asarray(pts, dtype=np.int64)
     names = ("m4", "m12", "m34", "m13", "m24", "m14", "m23", "n123", "n4")
     out = {k: np.empty(len(pts), dtype=complex) for k in names}
-    for s in range(0, len(pts), chunk):
+    blocks = _blocks(len(pts), len(F), chunk)
+    chunk = blocks.step
+    for s in blocks:
         X1, X2, X3, X4 = _gather(F, pts[s:s + chunk], nfft)
         c4 = np.conj(X4)
         p123 = X1 * X2 * X3
@@ -451,7 +474,7 @@ def _fixed_spectra(x, cfg: TrispecConfig):
     return Fr, Fi
 
 
-def trispectrum_fixed(x, pts, cfg: TrispecConfig | None = None, chunk: int = 8192) -> dict:
+def trispectrum_fixed(x, pts, cfg: TrispecConfig | None = None, chunk: int | None = None) -> dict:
     """Bit-accurate fourth-order accumulators at ``pts`` on 512-sample segments.
 
     Per segment and point, with ``b = cfg.frac`` fraction bits kept in the partial products:
@@ -474,7 +497,9 @@ def trispectrum_fixed(x, pts, cfg: TrispecConfig | None = None, chunk: int = 819
     def cmul(ar, ai, br, bi):
         return ar * br - ai * bi, ar * bi + ai * br
 
-    for s in range(0, len(pts), chunk):
+    blocks = _blocks(len(pts), S, chunk)
+    chunk = blocks.step
+    for s in blocks:
         p = pts[s:s + chunk]
         k1, k2, k3 = p[:, 0] % 512, p[:, 1] % 512, p[:, 2] % 512
         k4 = p.sum(axis=1) % 512

@@ -6,24 +6,71 @@ on:
 
 jobs:
   python:
+    # the oldest versions that requirements.txt allows, and the newest
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { python: "3.10", versions: oldest }
+          - { python: "3.12", versions: newest }
+          - { python: "3.14", versions: newest }
+    name: python (${{ matrix.python }}, ${{ matrix.versions }} versions)
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
-          python-version: "3.12"
-          cache: pip
-      - run: pip install -r requirements.txt
+          python-version: ${{ matrix.python }}
+      - name: Install the packages
+        run: |
+          sed "s/>=/${{ matrix.versions == 'oldest' && '==' || '>=' }}/" requirements.txt | tee "$RUNNER_TEMP/requirements.txt"
+          pip install -r "$RUNNER_TEMP/requirements.txt"
+          pip list
       - name: Unit tests (model and RTL transliteration)
         run: python -m pytest -q
+      - name: Smoke test without the testbenches
+        run: python python/scripts/smoke_test.py --quick
       - name: Structural lint of the Verilog sources
         run: python scripts/lint_rtl.py
+      - name: The Verilog sources through a strict language front end
+        if: matrix.versions == 'newest'
+        run: pip install pyslang && python scripts/strict_verilog.py
+
+  ubuntu-packages:
+    # the quick start of the README on Ubuntu 24.04 without pip: the system's own Python, numpy, scipy and matplotlib
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install the packages of Ubuntu
+        run: sudo apt-get update && sudo apt-get install -y make python3-numpy python3-scipy python3-matplotlib python3-pil python3-pytest fonts-inter
+      - name: Unit tests, lint and smoke test with /usr/bin/python3
+        run: |
+          /usr/bin/python3 -c "import sys, numpy, scipy, matplotlib; print(sys.version, numpy.__version__, scipy.__version__, matplotlib.__version__, numpy.__file__)"
+          make check smoke PY=/usr/bin/python3
+
+  regenerate:
+    # Everything that Python writes, from scratch with the packages of Ubuntu 24.04. The generated Verilog, the vectors, the synthetic
+    # data set, the results and the tables in the documents must come out as they are stored. The provenance files name the run, and
+    # the drawings, with their display width in the README, differ by some pixels from one matplotlib version to the next.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install the packages of Ubuntu
+        run: sudo apt-get update && sudo apt-get install -y make python3-numpy python3-scipy python3-matplotlib python3-pil python3-pytest fonts-inter
+      - name: Write all generated files again
+        run: make vectors synthetic experiments hos figures PY=/usr/bin/python3
+      - name: Compare with the stored files
+        run: |
+          git add --all
+          git diff --cached -I 'width="[0-9]*"' -- . ':!docs/figures' ':!results/provenance.json' ':!results/hos_provenance.json' | tee /tmp/changed
+          git diff --cached --name-status --diff-filter=AD | tee --append /tmp/changed
+          test ! -s /tmp/changed
 
   smoke:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
@@ -36,7 +83,7 @@ jobs:
   rtl-sim:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install Icarus Verilog
         run: sudo apt-get update && sudo apt-get install -y iverilog
       - name: Run the self-checking testbenches
@@ -44,32 +91,41 @@ jobs:
       - name: Summary
         if: always()
         run: grep -h "TB_RESULT\|^MC," sim/work/*.log || true
+      - name: The same testbenches in Verilator, and both logs line by line
+        run: |
+          sudo apt-get install -y verilator g++
+          verilator --version
+          make -C sim -k all SIM=verilator
+          make -C sim agree
 
   rtl-matrix:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        run: [--shard 1/4, --shard 2/4, --shard 3/4, --shard 4/4, --segments]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements.txt
       - name: Install Icarus Verilog
         run: sudo apt-get update && sudo apt-get install -y iverilog
-      - name: RTL against the model for word lengths, windows, rounding and squarer variants (shard ${{ matrix.shard }} of 4)
-        run: PYTHONPATH=python python python/scripts/run_rtl_matrix.py --shard ${{ matrix.shard }}/4
+      - name: RTL against the model for word lengths, windows, rounding, squarer variants and segment counts (${{ matrix.run }})
+        run: PYTHONPATH=python python python/scripts/run_rtl_matrix.py ${{ matrix.run }}
+      - name: The stored table of the segment counts comes out again
+        if: matrix.run == '--segments'
+        run: git diff --exit-code -- results/rtl_segment_counts.csv
 
   hw-synth:
     # Yosys and Icarus Verilog from the Ubuntu 24.04 archive (Yosys 0.33, Icarus Verilog 12.0): the versions that wrote
     # results/hw_*; the stored cell counts must come out again, and the synthesised FFT core must pass its testbench.
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip

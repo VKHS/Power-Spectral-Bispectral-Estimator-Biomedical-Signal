@@ -21,7 +21,7 @@ def write_all(out=OUT) -> str:
     out.mkdir(parents=True, exist_ok=True)
     files = SY.build()
     for name, text in files.items():
-        (out / name).write_text(text)
+        (out / name).write_text(text, encoding="utf-8")
     return f"{len(files)} files written to {out}: {len(SY.RECORDS)} records of {SY.N_REC} samples"
 
 

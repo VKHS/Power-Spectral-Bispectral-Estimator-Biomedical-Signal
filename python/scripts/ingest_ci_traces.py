@@ -40,7 +40,7 @@ MODULE_OF = {"psd_top": "bt_psd_top", "psd_engine": "psd_engine", "bsp_top": "bt
 
 
 def _write(path: Path, header: list[str], rows: list[list]) -> None:
-    with path.open("w", newline="") as f:
+    with path.open("w", newline="", encoding="utf-8") as f:
         w = csv.writer(f, lineterminator="\n")
         w.writerow(header)
         w.writerows(rows)
@@ -56,7 +56,7 @@ def main() -> int:
     ap.add_argument("--repo", default="VKHS/Power-Spectral-Bispectral-Estimator-Biomedical-Signal")
     args = ap.parse_args()
 
-    text = args.log.read_text(errors="replace")
+    text = args.log.read_text(errors="replace", encoding="utf-8")
     fft, sq, occ, hist = [], [], [], []
     mc_run: dict[int, list[int]] = {}  # tb_bt_psd_mc runs twice in the CI (sources and bundle): the counts must agree
     selftest: list[int] = []
@@ -135,7 +135,7 @@ def main() -> int:
         },
     }
     out = RESULTS / "rtl_sim_provenance.json"
-    out.write_text(json.dumps(prov, indent=2) + "\n")
+    out.write_text(json.dumps(prov, indent=2) + "\n", encoding="utf-8")
     print(f"wrote {out.relative_to(RESULTS.parent)}")
     return 0
 

@@ -14,6 +14,7 @@ import re
 import subprocess
 import sys
 from datetime import date
+from pathlib import Path
 
 from _common import RESULTS
 
@@ -83,7 +84,7 @@ def sha256(rel: str) -> str:
 
 def os_name() -> str:
     try:
-        text = open("/etc/os-release").read()
+        text = Path("/etc/os-release").read_text(encoding="utf-8")
         return re.search(r'PRETTY_NAME="([^"]+)"', text).group(1)
     except (OSError, AttributeError):
         return platform.platform()
@@ -100,7 +101,7 @@ def main() -> int:
         "runs": RUNS,
         "files": {f: sha256(f) for f in files()},
     }
-    (RESULTS / "hw_provenance.json").write_text(json.dumps(record, indent=1) + "\n")
+    (RESULTS / "hw_provenance.json").write_text(json.dumps(record, indent=1) + "\n", encoding="utf-8")
     print(f"{len(record['files'])} files, tools: " + "; ".join(f"{k}: {v}" for k, v in record["tools"].items()))
     return 0
 

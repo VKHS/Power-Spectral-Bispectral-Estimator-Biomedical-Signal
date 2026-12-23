@@ -194,7 +194,7 @@ def rtl_expr(pattern: str) -> str:
 
     from btpsd.rtlparse import RTL_DIR
 
-    for line in (RTL_DIR / "fft512_mem.v").read_text().splitlines():
+    for line in (RTL_DIR / "fft512_mem.v").read_text(encoding="utf-8").splitlines():
         if re.search(pattern, line):
             line = line.split("//")[0].strip().rstrip(";")
             return re.sub(r"^(wire|reg)\s*(\[[^\]]*\])?\s*", "", line)
@@ -582,7 +582,7 @@ def fig28_accuracy():
     for j, (t, bold) in enumerate(lines_):
         D.text(104.5, 38.5 - 2.2 * j, t, fs=4.7, ha="left", color=INK if bold else INK2, bold=bold)
     D.save(FIGS / "fig28_fft_accuracy")
-    with open(RESULTS / "model_fft_accuracy.csv", "w", newline="") as f:
+    with open(RESULTS / "model_fft_accuracy.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(fs.ACCURACY_HEADER)
         w.writerows(rows)
@@ -593,7 +593,7 @@ def fig28_accuracy():
 # ---------------------------------------------------------------------------------------------------------------
 def _src(name: str) -> str:
     """Source of ``rtl/<name>.v`` with the comments removed."""
-    t = (RTL_DIR / f"{name}.v").read_text()
+    t = (RTL_DIR / f"{name}.v").read_text(encoding="utf-8")
     t = re.sub(r"/\*.*?\*/", "", t, flags=re.S)
     return re.sub(r"//[^\n]*", "", t)
 
@@ -630,7 +630,7 @@ def core_facts():
 
 def sim_done_cycle() -> int:
     """Cycle (0 = ``start`` high) in which ``done`` is first high in the RTL simulation stored in ``results/rtl_trace_fft512.csv`` (CI run)."""
-    with open(RESULTS / "rtl_trace_fft512.csv") as f:
+    with open(RESULTS / "rtl_trace_fft512.csv", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
     return next(int(r["cycle"]) for r in rows if r["done"] == "1")
 

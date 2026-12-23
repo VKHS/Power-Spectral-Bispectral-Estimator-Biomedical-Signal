@@ -7,7 +7,9 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-PAGES = sorted(p for p in ROOT.rglob("*.md") if not {"legacy", "work", "node_modules", ".pytest_cache"} & set(p.relative_to(ROOT).parts))
+#: the folders of the repository without legacy/; a virtual environment may lie next to them
+FOLDERS = sorted(d for d in ROOT.iterdir() if d.is_dir() and d.name != "legacy" and d.name[0] != "." and not (d / "pyvenv.cfg").exists())
+PAGES = [ROOT / "README.md"] + [p for d in FOLDERS for p in sorted(d.rglob("*.md")) if "work" not in p.relative_to(ROOT).parts]
 RULE = re.compile(r"^\|[\s:|-]*-[\s:|-]*\|\s*$")
 
 

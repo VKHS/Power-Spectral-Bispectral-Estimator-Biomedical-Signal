@@ -1,17 +1,20 @@
 # Convenience targets. Needs python3 with numpy, scipy, matplotlib, pillow, pytest (see requirements.txt);
 # `make sim` additionally needs Icarus Verilog (iverilog, vvp); the hw-* targets need Yosys, nextpnr-ecp5, Icarus Verilog
-# and a C compiler (on Ubuntu 24.04: apt install yosys nextpnr-ecp5 iverilog gcc).
+# and a C compiler (on Ubuntu 24.04: apt install yosys nextpnr-ecp5 iverilog gcc), `make verilator` needs Verilator and g++.
 PY ?= python3
 HW = PYTHONPATH=python $(PY) python/scripts
 
-.PHONY: help test lint smoke sim matrix vectors experiments figures check hw hw-synth hw-pnr hw-gatesim hw-cycles hw-activity hw-xbar hos synthetic
+.PHONY: help test lint strict smoke sim verilator matrix segments vectors experiments figures check hw hw-synth hw-pnr hw-gatesim hw-cycles hw-activity hw-xbar hos synthetic
 
 help:
 	@echo "test         unit tests of the Python model and of the RTL transliteration"
 	@echo "lint         structural check of the Verilog sources"
+	@echo "strict       the Verilog sources through slang, a strict language front end (pip install pyslang)"
 	@echo "smoke        check of the whole repository: files, generated sources, vectors, models, higher-order spectra, synthetic data set, the paper's register tables and Fig. 17, Model Composer pack, lint, figures (about 15 s); with iverilog installed the testbenches add about 4 minutes"
 	@echo "sim          RTL testbenches with Icarus Verilog (needs the golden vectors in sim/vectors)"
+	@echo "verilator    the same testbenches in a second simulator, and both logs compared line by line (Verilator 5.020 or newer, a C++ compiler)"
 	@echo "matrix       RTL against the model for 25 word-length, window, rounding and squarer variants (Icarus Verilog)"
+	@echo "segments     RTL against the model with 1, 2, 4 and 9 segments, rounding and truncation (Icarus Verilog, about five minutes)"
 	@echo "vectors      regenerate rtl/cru_rom.v, rtl/btpsd_consts.vh and sim/vectors/*"
 	@echo "experiments  regenerate results/*.csv (about half a minute)"
 	@echo "figures      regenerate docs/figures/* (53 sheets; fig19, fig20, fig23, fig31, fig32 to fig36 and fig38 to fig53 read results/ or data/) and the README's large single plots"
@@ -32,6 +35,9 @@ test:
 lint:
 	$(PY) scripts/lint_rtl.py
 
+strict:
+	$(PY) scripts/strict_verilog.py
+
 smoke:
 	$(PY) python/scripts/smoke_test.py
 
@@ -40,8 +46,15 @@ check: test lint
 sim:
 	$(MAKE) -C sim -k all
 
+verilator: sim
+	$(MAKE) -C sim -k all SIM=verilator
+	$(MAKE) -C sim agree
+
 matrix:
 	$(MAKE) -C sim matrix
+
+segments:
+	$(MAKE) -C sim segments
 
 vectors:
 	$(MAKE) -C sim vectors

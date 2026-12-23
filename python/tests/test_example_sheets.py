@@ -14,7 +14,7 @@ from btpsd.windows import TABLE4_SIGNIFICANT_TAPS  # noqa: E402
 
 
 def test_psd_example_numbers_match_the_committed_csv():
-    with (ROOT / "results" / "model_psd_examples_wl10.csv").open() as f:
+    with (ROOT / "results" / "model_psd_examples_wl10.csv").open(encoding="utf-8") as f:
         rows = list(csv.reader(f))
     assert rows[0] == PSD_EXAMPLE_HEADER
     got = psd_example_rows()
@@ -32,7 +32,7 @@ def test_psd_lsb_matches_the_analytic_scale():
 
     wl, S, shift = 10, 9, 4
     expected = 10 * math.log10(1024 * 2**shift / (S * 2 ** (2 * wl - 2)))
-    with (ROOT / "results" / "model_psd_examples_wl10.csv").open() as f:
+    with (ROOT / "results" / "model_psd_examples_wl10.csv").open(encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
     assert all(float(r["psd_lsb_db"]) == pytest.approx(expected, abs=1e-3) for r in rows)
 

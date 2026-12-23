@@ -87,7 +87,7 @@ def rows():
 
 def main():
     out = rows()
-    with open(DATA / "paper_figs13_15_stems_read.csv", "w", newline="") as f:
+    with open(DATA / "paper_figs13_15_stems_read.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(HEADER)
         w.writerows(out)

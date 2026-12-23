@@ -12,7 +12,7 @@ import measure_paper_window_stems as M  # noqa: E402
 
 
 def _committed():
-    with (ROOT / "data" / "paper_figs13_15_stems_read.csv").open() as f:
+    with (ROOT / "data" / "paper_figs13_15_stems_read.csv").open(encoding="utf-8") as f:
         return list(csv.DictReader(f))
 
 

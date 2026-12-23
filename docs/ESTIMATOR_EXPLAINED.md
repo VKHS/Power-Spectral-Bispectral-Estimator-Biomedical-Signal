@@ -182,7 +182,7 @@ adders.
 |---|---|
 | `<<s` | the operand times `2^s` |
 | REG | the operand times 1, kept in step with the shifted copies |
-| `+`, or a number in a circle | an adder; the number is the multiple that has been formed at this point |
+| `+`, or a number in a circle | an adder; the number stands at the end of a tree and is the multiple formed there (section 3.3) |
 | violet trapezoid | a switch: a MUX takes one of two operands, a DEMUX sends its input to one of two places |
 | green circle | output adder: joins the two products to `a x - b y` for the real and `a y + b x` for the imaginary part |
 | Re, Im | the two output registers |
@@ -205,17 +205,23 @@ There is no multiplier in the network, and no shift is larger than 6 places.
 
 ### 3.3 What it computes
 
-Following every wire from the input commutator gives the multiple at each adder:
+The adders form 43 trees. Each tree adds shifted copies, so every copy has a weight, a power of two, and the number in the last
+circle of a tree is the sum of its weights:
 
-| Section | Multiples formed by its shift-and-add trees |
-|---:|---|
-| 1 | 9, 10, 22, 33, 50, 297 |
-| 2 | 6, 7, 9, 11, 15, 16, 24, 50, 240, 363 |
-| 3 | 3, 6, 10, 12, 69, 127 |
-| 4 | 3, 7, 8, 9, 10, 14, 16, 18, 34, 63, 68 |
+| Section | All copies from one operand | Copies through several switches (dashed ring) |
+|---:|---|---|
+| 1 | 9, 10, 50, 297 | 10, 22, 33, 50 |
+| 2 | 7, 16, 50, 240 | 6, 9, 11, 15, 24, 363 |
+| 3 | 6, 10, 69, 127 | 3, 6, 12 |
+| 4 | 3, 8, 9, 14, 16, 18, 34, 63, 68 | 7, 9, 10 |
 
-These are 24 different numbers, and 19 of them are coefficients `a` or `b` of Table 6 (the others are 34, 68, 240, 297 and 363).
-The switches add more: they can pass the output of one tree to the next, so that the 3 and the 10 of section 3 make 30. The
+* In 25 trees all copies come from one operand. Such a tree multiplies by exactly the number shown.
+* In the other 18 trees the copies come through two to four different switches or lines of the input commutator. The number holds when
+  all of them carry the same operand. With different operands the tree forms a sum of products: the dashed 10 of section 1 is
+  `8 p + 2 q`, which is `10 x` for `p = q = x`.
+
+Together these are 24 different numbers, and 19 of them are coefficients `a` or `b` of Table 6 (the others are 34, 68, 240, 297
+and 363). The switches add more: they can pass the output of one tree to the next, so that the 3 and the 10 of section 3 make 30. The
 paper does not list which path serves which angle.
 
 The network is drawn without signs. The sheet therefore gives plain sums; a tree that subtracts (7 = 8 - 1) reaches further
@@ -313,6 +319,7 @@ price in time: the angles that are needed in the same clock must find free branc
 python3 python/scripts/make_paper_figures.py                  # fig46 to fig53
 python3 python/scripts/make_paper_figures.py --only fig50     # one sheet
 python3 python/scripts/extract_paper_fig17.py paper.pdf       # data/paper_fig17_*.csv from the article's PDF (needs pdfplumber)
+python3 python/scripts/check_paper_data.py paper.pdf          # second reading: all ten tables and Fig. 17 against data/ (needs pymupdf)
 python3 -m pytest python/tests/test_paper_items.py            # the numbers of this guide and of the sheets
 ```
 
@@ -322,6 +329,7 @@ from btpsd import crunet, regseq
 
 nl = crunet.netlist(crunet.load())          # Fig. 17: nets, directions, open pins
 sorted(set(crunet.trees(nl).values()))      # the 24 multiples
+crunet.operands(nl)                         # which operands each tree adds up, with their weights
 regseq.runs(1)[19]                          # R19: address 152 from clock 3, 609 from clock 8
 regseq.deviations(2)                        # registers of Table 2 whose address departs from the rule
 ```

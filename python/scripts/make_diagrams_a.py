@@ -1,12 +1,13 @@
 """Block diagrams 1-3: system overview, memory-based FFT architecture, radix-8 butterfly network.
 Generated from code (matplotlib).  The paper's own figures are kept separately in docs/paper_figures."""
-import matplotlib.pyplot as plt
 import numpy as np
 
 from _common import FIGS
 from btpsd.schedule import bank_of, pass_addresses, row_of
 from btpsd.signals import qpc
 from btpsd.viz import INK, INK2, MUTED, PAL, SEQ_BLUE, Diagram, tint
+
+import matplotlib.pyplot as plt  # after btpsd.viz, which chooses the backend and the 3-D axes
 
 LEGEND = [("io", "I/O stream"), ("memory", "memory"), ("compute", "arithmetic"), ("rom", "constant ROM"),
           ("control", "control / addressing"), ("accum", "accumulation")]

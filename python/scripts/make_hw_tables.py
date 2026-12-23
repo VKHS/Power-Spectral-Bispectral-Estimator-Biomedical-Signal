@@ -175,7 +175,7 @@ PANELS = re.compile(r"(<!-- hw-panels -->\n)((?:(?!<!-- /?hw-panels).)*?)(<!-- /
 
 def panels_block() -> str:
     """The README lines of the large plots of the hardware sheets, in the manifest's order, one per row."""
-    man = json.loads((ROOT / "docs" / "figures" / "panels" / "manifest.json").read_text())
+    man = json.loads((ROOT / "docs" / "figures" / "panels" / "manifest.json").read_text(encoding="utf-8"))
     out = []
     for m in man:
         if re.match(r"docs/figures/fig3[2-7]_", m["source"]):
@@ -201,14 +201,14 @@ def main() -> int:
     for path in FILES:
         if not path.exists():
             continue
-        text = path.read_text()
+        text = path.read_text(encoding="utf-8")
         new = apply(text, tabs, panels)
         if args.check:
             if new != text:
                 print(f"{path.relative_to(ROOT)}: a marked table differs from results/", file=sys.stderr)
                 bad += 1
         elif new != text:
-            path.write_text(new)
+            path.write_text(new, encoding="utf-8")
             print(f"rewrote the tables of {path.relative_to(ROOT)}")
     return 1 if bad else 0
 

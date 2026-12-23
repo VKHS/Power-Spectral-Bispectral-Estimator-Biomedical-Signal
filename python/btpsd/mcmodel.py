@@ -163,7 +163,7 @@ def _signed_words(path, wl: int) -> np.ndarray:
     """Signed integers of a ``$readmemh`` file of ``wl``-bit words."""
     from pathlib import Path
 
-    v = np.array([int(w, 16) for w in Path(path).read_text().split()], dtype=np.int64)
+    v = np.array([int(w, 16) for w in Path(path).read_text(encoding="utf-8").split()], dtype=np.int64)
     return np.where(v >> (wl - 1), v - (1 << wl), v)
 
 

@@ -40,3 +40,7 @@ structure of the result is tested (64 registers per table, register `R(8g + i)` 
 Table 1 and 2 describe the register sequences of the paper's own memory organisation; the FFT of this repository uses an
 in-place bank map instead (`docs/ARCHITECTURE.md`, sections 3 and 6), so these tables are reference data here and are
 not reproduced by the RTL. `btpsd.regseq` gives the rule that their entries follow, `docs/ESTIMATOR_EXPLAINED.md` explains it.
+
+`python/scripts/check_paper_data.py paper.pdf` (needs `pymupdf` and the paper) reads all ten tables and Fig. 17 a second time, with
+another PDF library and rules of its own, and compares them with these files: 4 336 table cells one by one, and the wires of Fig. 17
+pixel by pixel at 864 dpi. Nothing differs.

@@ -143,7 +143,7 @@ def xc7_summary(e: dict) -> dict:
 # ---------------------------------------------------------------------------------------------------------------
 def nextpnr_report(path: Path | str) -> dict:
     """Fmax, utilisation and the critical path of a ``nextpnr-ecp5 --report`` JSON file."""
-    r = json.loads(Path(path).read_text())
+    r = json.loads(Path(path).read_text(encoding="utf-8"))
     fmax = {clk: (v["achieved"], v["constraint"]) for clk, v in r.get("fmax", {}).items()}
     util = {k: (v["used"], v["available"]) for k, v in r.get("utilization", {}).items()}
     crit = []

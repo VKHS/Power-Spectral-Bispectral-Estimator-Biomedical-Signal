@@ -94,7 +94,7 @@ def check_pairs(path: Path, text: str, errs: list):
 def main(argv):
     files = [Path(a) for a in argv] or (sorted((ROOT / "rtl").glob("*.v")) + sorted((ROOT / "tb").glob("*.v"))
                                        + sorted((ROOT / "modelcomposer" / "hdl").glob("*.v")))
-    texts = {f: strip(f.read_text()) for f in files}
+    texts = {f: strip(f.read_text(encoding="utf-8")) for f in files}
     errs, mods, where = [], {}, {}
     for f, t in texts.items():
         check_pairs(f, t, errs)

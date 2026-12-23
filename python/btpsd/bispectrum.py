@@ -104,7 +104,7 @@ def bispectrum_indirect(x, maxlag: int = 24, L: int = 256, hop: int | None = Non
     max_bin = nfft // 4 if max_bin is None else max_bin
     M = maxlag
     lags, c3 = third_order_cumulant(x, maxlag, L, hop)
-    pw = sg.get_window("parzen", 2 * M + 1)  # symmetric lag window, w(0) = 1
+    pw = sg.get_window("parzen", 2 * M + 1, fftbins=False)  # symmetric lag window, w(0) = 1
     t1g, t2g = np.meshgrid(np.arange(2 * M + 1), np.arange(2 * M + 1), indexing="ij")
     idx_d = np.clip(t1g - t2g + M, 0, 2 * M)
     W = pw[t1g] * pw[t2g] * np.where(np.abs(t1g - t2g) <= M, pw[idx_d], 0.0)

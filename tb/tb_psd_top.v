@@ -5,7 +5,8 @@
 // Other configurations (word length, window, ROUND, squarer) are run by python/scripts/run_rtl_matrix.py: it generates
 // vectors and an include file for the configuration and defines TB_VH (the include file) on the iverilog command line.
 // The include file holds the PSD_* counts of the vectors and may define TB_WL, TB_PARAMS (the parameter overrides of
-// the DUT), TB_XFILE and TB_PFILE; whatever it leaves undefined keeps the default below.
+// the DUT), TB_XFILE, TB_PFILE and TB_PAUSES (1: the samples come with pauses); whatever it leaves undefined keeps the
+// default below.
 `timescale 1ns / 1ps
 `ifndef TB_VH
 `define TB_VH "psd_wl12.vh"
@@ -22,6 +23,9 @@
 `endif
 `ifndef TB_PFILE
 `define TB_PFILE "sim/vectors/psd_wl12_P.mem"
+`endif
+`ifndef TB_PAUSES
+`define TB_PAUSES 1'b0
 `endif
 
 module tb_psd_top;
@@ -76,6 +80,25 @@ module tb_psd_top;
     end
 
     integer i, errs, cyc0, cyc;
+    reg [15:0] lfsr = 16'hACE1;    // TB_PAUSES = 1: about every second cycle without a sample, and with a wrong value on in_data
+
+    // Handshake of the engine and of the two FFT cores: busy from the cycle after start until the cycle before done, done high
+    // for one cycle, both low after reset.
+    wire [2:0] u_start = {dut.eng_clr | dut.eng_go, dut.c1_start, dut.c0_start};
+    wire [2:0] u_busy  = {dut.eng_busy, dut.c1_busy, dut.c0_busy};
+    wire [2:0] u_done  = {dut.eng_done, dut.c1_done, dut.c0_done};
+    reg [2:0] was_start, was_busy;
+    always @(posedge clk)
+        if (!rst_n) begin
+            was_start <= 0;  was_busy <= 0;
+        end else begin
+            if (u_busy !== ((was_start | was_busy) & ~u_done) || u_done !== (was_busy & ~u_busy)) begin
+                errs = errs + 1;
+                if (errs <= 10) $display("HANDSHAKE (engine, core 1, core 0) at %0d ns: started %b, busy %b, done %b", $time, was_start, u_busy, u_done);
+            end
+            was_start <= u_start;  was_busy <= u_busy;
+        end
+
     initial begin
         $readmemh(`TB_XFILE, xmem);
         $readmemh(`TB_PFILE, pexp);
@@ -86,10 +109,12 @@ module tb_psd_top;
         i = 0;
         while (i < NS) begin
             @(negedge clk);
-            if (in_ready) begin
+            lfsr = {lfsr[14:0], lfsr[15] ^ lfsr[13] ^ lfsr[12] ^ lfsr[10]};
+            if (in_ready && !(`TB_PAUSES && lfsr[0])) begin
                 in_valid = 1'b1;  in_data = xmem[i];  i = i + 1;
             end else begin
                 in_valid = 1'b0;
+                if (`TB_PAUSES) in_data = ~xmem[i];
             end
         end
         @(negedge clk);  in_valid = 1'b0;

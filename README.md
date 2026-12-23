@@ -14,12 +14,13 @@ The design computes a 1024-bin power spectrum from overlapping 512-sample chunks
 memory-based radix-8 FFT, a 6-tap fractional-delay merge of the chunk spectra, a frequency-domain window and a
 sum-of-odds squarer, and a direct bispectrum `B(f1, f2) = F(f1) F(f2) F*(f1 + f2)` from the same FFT core.
 
-**Status.** The Python model is tested (714 tests). The RTL is simulated: `make -C sim all` compiles it with Icarus
+**Status.** The Python model is tested (749 tests). The RTL is simulated: `make -C sim all` compiles it with Icarus
 Verilog (`iverilog -g2005 -Wall`) and runs nine self-checking testbenches, which match the golden vectors of the model bit
 for bit: six for the estimator (rotator 9216 vectors, butterfly 2048, squarer 1024, FFT 4 chunks, PSD 1024 bins, bispectrum
 32 x 32 bins) and three for the Model Composer pack (record-and-replay wrapper, test-signal generator, in-fabric self-test).
 The PSD and bispectrum inputs end in full-scale, hard-clipped segments, on which the butterfly clamp fires inside the
-top-level runs. GitHub Actions repeats the simulation on every push, and `make matrix` (CI job `rtl-matrix`) runs both top levels for 25 further configurations (word length 10 to 16, the four windows, rounding and truncation, serial and multiplier squarer), all bit-exact to the model.
+top-level runs. GitHub Actions repeats the simulation on every push, and `make matrix` (CI job `rtl-matrix`) runs both top levels for 25 further configurations (word length 10 to 16, the four windows, rounding and truncation, serial and multiplier squarer), all bit-exact to the model;
+`make segments` does so with 1, 2, 4 and 9 segments. Verilator, a second simulator, runs the same testbenches, and its logs agree with those of Icarus Verilog line by line, cycle traces included.
 The RTL is also synthesised for Xilinx 7-series cells with Yosys (23 configurations), placed and routed on a Lattice ECP5
 with nextpnr (12 runs), and the synthesised FFT core passes its testbench at gate level; clock cycles and the switching
 activity of every net were measured in simulation (section [Hardware analysis](#hardware-analysis), `docs/HARDWARE.md`).
@@ -33,7 +34,7 @@ Fifty-three figure sheets are drawn from the models, from the Verilog sources, f
 hardware runs and from the paper's tables and diagrams; the 32 figures of the paper are included with a manifest.
 `docs/FFT.md` explains the 512-point FFT down to its block diagram, `docs/MODEL_COMPOSER.md` drives the estimator from
 Simulink signal sources in Vitis Model Composer and from a signal generator inside the fabric, and `make smoke` checks
-the whole repository in seconds (about four minutes more when Icarus Verilog is installed and runs the testbenches). Not done: simulation with another simulator, running the MATLAB, Simulink and Vivado
+the whole repository in seconds (about four minutes more when Icarus Verilog is installed and runs the testbenches). Not done: running the MATLAB, Simulink and Vivado
 simulator parts of the Model Composer pack (there is no MATLAB or Vivado where this repository was written), Vivado
 synthesis and timing on the paper's Artix-7, power. The numbers of the paper are quoted as *paper*; everything measured
 here is *model*, *RTL simulation* or a *hardware run* of the open-source tools, and uses synthetic signals.
@@ -60,13 +61,34 @@ here is *model*, *RTL simulation* or a *hardware run* of the open-source tools, 
 
 ## Quick start
 
+On Ubuntu 24.04 the system's own packages are enough. The first line is for the Python part (Inter is the typeface of the figures), the
+second adds two simulators, synthesis, and place and route:
+
 ```bash
-pip install -r requirements.txt     # numpy, scipy, matplotlib, pillow, pytest (tested with numpy 2.5, scipy 1.18, Python 3.13)
+sudo apt install make python3-numpy python3-scipy python3-matplotlib python3-pil python3-pytest fonts-inter
+sudo apt install iverilog verilator yosys nextpnr-ecp5 g++
+```
+
+With pip, use a virtual environment; recent systems, Ubuntu 24.04 among them, refuse `pip install` outside one:
+
+```bash
+python3 -m venv .venv && . .venv/bin/activate     # Ubuntu needs the package python3-venv for this
+pip install -r requirements.txt                   # numpy, scipy, matplotlib, pillow, pytest
+```
+
+Every push is tested with the packages of Ubuntu 24.04, with the oldest versions that `requirements.txt` allows (Python 3.10, numpy 1.24,
+scipy 1.10, matplotlib 3.6), and with the newest versions on Python 3.12 and 3.14. A further job writes all generated files again with
+Ubuntu's packages: Verilog, vectors, data and results must come out exactly as they are stored. Then:
+
+```bash
 make test          # unit tests of the model and of the RTL transliteration
 make lint          # structural check of the Verilog
+make strict        # the Verilog through slang, a strict language front end (pip install pyslang)
 make smoke         # whole-repository check in seconds; with Icarus Verilog installed it also runs the testbenches (about four minutes)
 make sim           # RTL testbenches (Icarus Verilog); prints TB_RESULT: PASS/FAIL per testbench
+make verilator     # the same testbenches in a second simulator; the two logs must agree line by line
 make matrix        # both top levels against the model for 25 configurations (Icarus Verilog; about ten minutes on a CI runner)
+make segments      # the same with 1, 2, 4 and 9 segments, with rounding and with truncation (about five minutes)
 make experiments   # results/*.csv from the models (about half a minute)
 make figures       # docs/figures/* (53 sheets; fig19, fig20, fig23, fig31, fig32 to fig36 and fig38 to fig53 read results/ or data/) and the README's large plots
 make hw            # synthesis, place and route, gate-level simulation, cycles, switching activity (Yosys, nextpnr, Icarus Verilog)
@@ -131,9 +153,10 @@ are two transpositions: written by columns and read by rows, then the other way 
 ### Fig. 17: multiplication with shifts and adders
 
 `10 x` is `8 x + 2 x`, two shifted copies and one adder. Fig. 17 builds all its constants in this way and uses switches to share the adders
-between them: 71 adders form 24 different multiples, 28 more join them to the real and imaginary parts, and there is no multiplier. The sheet
-keeps every block and wire of the printed figure and writes into each tree the multiple it forms; filled orange numbers are
-coefficients of Table 6.
+between them: 71 adders in 43 trees form 24 different multiples, 28 more adders join them to the real and imaginary parts, and there is
+no multiplier. The sheet keeps every block and wire of the printed figure and writes at the end of each tree the multiple it forms.
+Filled orange numbers are coefficients of Table 6. A dashed ring marks the 18 trees whose copies come through different switches; there
+the number holds when all copies carry the same operand.
 
 ![Fig. 17 redrawn wire by wire](docs/figures/fig50_cru_network.png)\
 `fig50` Fig. 17 of the paper, redrawn wire by wire, with the multiple that each shift-and-add tree forms
@@ -211,7 +234,7 @@ formula and test signals are not fully specified (`docs/PAPER_NOTES.md`, section
 
 Reading the table: from WL = 14 the PSD SQNR is set by the merge, not by the word length, because six taps keep
 about 93 % of the interpolation kernel energy. `docs/PAPER_NOTES.md` explains this, lists what the paper leaves open,
-and lists eighteen candidate errata with the printed and the expected form (one of them: the window panels of the paper's
+and lists nineteen candidate errata with the printed and the expected form (one of them: the window panels of the paper's
 Figs. 13-15 are drawn with symmetric windows, whose frequency-domain kernel is not the exact 3- or 5-bin kernel of Eq. 13).
 
 ## Hardware analysis
@@ -776,7 +799,7 @@ python/btpsd/        models: fixedpoint, windows, fdfilter, reference (Welch), c
                      hwreport (reads the Yosys and nextpnr reports); trispectrum (fourth order, principal domain,
                      bit-accurate), synthetic (the data set of data/synthetic); regseq (the register sequences of
                      Tables 1 and 2), crunet (the network of Fig. 17 as a netlist)
-python/tests/        714 tests: model, RTL transliteration, structure of the Verilog, simulation results, figure data,
+python/tests/        749 tests: model, RTL transliteration, structure of the Verilog, simulation results, figure data,
                      configuration matrix, Model Composer pack and its guide, smoke test, the README's large plots,
                      the hardware runs, the higher-order spectra and the synthetic data set, the licence and the citation,
                      Figs. 3 and 17 and Tables 1, 2 and 6 of the paper with their guide, the tables and links of the Markdown pages
@@ -791,7 +814,8 @@ python/scripts/      run_experiments; make_diagrams_a/b/c, make_plots, make_rtl_
                      run_rtl_matrix (25 configurations against the model); smoke_test;
                      ingest_ci_traces, ingest_ci_matrix (simulation output -> results/);
                      gen_mc, export_mc_stimulus, compare_mc_result (Model Composer pack);
-                     measure_paper_window_stems; gen_cru_rom, gen_rtl, gen_vectors, extract_paper_tables
+                     measure_paper_window_stems; gen_cru_rom, gen_rtl, gen_vectors, extract_paper_tables;
+                     check_paper_data (all ten tables and Fig. 17 against the PDF, a second and independent reading)
 rtl/                 Verilog-2001 reference implementation (see rtl/README.md)
 modelcomposer/       Black Box wrapper, in-fabric signal generator and self-test (hdl/), Simulink bench scripts (matlab/);
                      see its README.md and docs/MODEL_COMPOSER.md

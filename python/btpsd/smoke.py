@@ -128,7 +128,7 @@ def env_check() -> str:
 @check("layout")
 def layout_check() -> str:
     """The files of the checkout that the simulations and the figures read are present."""
-    files = [ln.strip() for ln in (ROOT / "sim" / "filelist.f").read_text().splitlines() if ln.strip().endswith(".v")]
+    files = [ln.strip() for ln in (ROOT / "sim" / "filelist.f").read_text(encoding="utf-8").splitlines() if ln.strip().endswith(".v")]
     need = files + ["sim/Makefile", "rtl/btpsd_params.vh", "rtl/btpsd_consts.vh", "README.md", "docs/ARCHITECTURE.md", "requirements.txt"]
     need += [f"tb/tb_{n}.v" for n in ("cru_rotate", "r8_butterfly", "mag_sq_odd", "fft512_mem", "psd_top", "bispectrum_top",
                                       "bt_psd_mc", "sig_gen", "bt_psd_selftest")]
@@ -147,9 +147,9 @@ def generated_rtl_check() -> str:
     """rtl/cru_rom.v and rtl/btpsd_consts.vh equal what python/scripts/gen_rtl.py writes today."""
     g = _script("gen_rtl")
     stale = []
-    if (ROOT / "rtl" / "cru_rom.v").read_text() != g.cru_rom_v(0.01):
+    if (ROOT / "rtl" / "cru_rom.v").read_text(encoding="utf-8") != g.cru_rom_v(0.01):
         stale.append("rtl/cru_rom.v")
-    if (ROOT / "rtl" / "btpsd_consts.vh").read_text() != g.consts_vh():
+    if (ROOT / "rtl" / "btpsd_consts.vh").read_text(encoding="utf-8") != g.consts_vh():
         stale.append("rtl/btpsd_consts.vh")
     assert not stale, "stale (run `make -C sim vectors`): " + ", ".join(stale)
     return "cru_rom.v and btpsd_consts.vh are current"
@@ -240,11 +240,12 @@ def bispectrum_check() -> str:
     re, im, S, sh = B.bispectrum_fixed(x, B.BispecConfig(wl=16))
     hw = B.bispectrum_hw_to_float(re, im, 16, S, sh)
     q = sqnr_db(np.abs(ref), np.abs(hw))
-    pk_ref = np.unravel_index(int(np.argmax(np.abs(ref))), ref.shape)
-    pk_hw = np.unravel_index(int(np.argmax(np.abs(hw))), hw.shape)
+    # B(f1, f2) = B(f2, f1): rounding decides which of the two equal points argmax returns, so compare them in order
+    pk_ref = sorted(int(v) for v in np.unravel_index(int(np.argmax(np.abs(ref))), ref.shape))
+    pk_hw = sorted(int(v) for v in np.unravel_index(int(np.argmax(np.abs(hw))), hw.shape))
     assert q >= BSP_MIN_DB, f"bispectrum magnitude SQNR {q:.1f} dB < {BSP_MIN_DB}"
     assert pk_ref == pk_hw, f"peak at {pk_hw}, reference at {pk_ref}"
-    return f"WL 16, {S} frames: magnitude SQNR {q:.1f} dB, peak at (f1, f2) = {tuple(int(v) for v in pk_hw)}"
+    return f"WL 16, {S} frames: magnitude SQNR {q:.1f} dB, peak at (f1, f2) = {tuple(pk_hw)}"
 
 
 def _block_coherence(x, pt):
@@ -395,8 +396,8 @@ def mc_files_check() -> str:
     names = ("hdl/bt_psd_mc_bundle.v", "matlab/bt_psd_mc_config.m", "matlab/bt_mc_params.m", "hdl/sig_rom.v")
     with tempfile.TemporaryDirectory() as tmp:
         g.write_all(Path(tmp), **g.DEFAULTS)
-        new = {n: (Path(tmp) / n).read_text() for n in names}
-    stale = [n for n in names if (ROOT / "modelcomposer" / n).read_text() != new[n]]
+        new = {n: (Path(tmp) / n).read_text(encoding="utf-8") for n in names}
+    stale = [n for n in names if (ROOT / "modelcomposer" / n).read_text(encoding="utf-8") != new[n]]
     assert not stale, "stale (run `python3 python/scripts/gen_mc.py`): " + ", ".join("modelcomposer/" + n for n in stale)
     return f"{len(names)} generated files are current ({g.DEFAULTS['wl']}-bit, {g.DEFAULTS['nchunks']} chunks)"
 
@@ -451,22 +452,44 @@ def lint_check() -> str:
     return last
 
 
+def _measured(testbench: str) -> list[str]:
+    """The TRACE, OCC, HIST and MC lines that a testbench has to print again: the cycle-by-cycle traces and the cycle counts
+    that results/rtl_*.csv hold (the figures and the documents quote them)."""
+    def rows(name: str) -> list[list[str]]:
+        return [ln.split(",") for ln in (ROOT / "results" / name).read_text(encoding="utf-8").splitlines()[1:]]
+
+    if testbench == "fft":
+        return ["TRACE,fft," + ",".join(r[:-1]) for r in rows("rtl_trace_fft512.csv")]
+    if testbench == "sq":
+        return ["TRACE,sq," + ",".join(r) for r in rows("rtl_trace_squarer.csv")]
+    if testbench in ("psd", "bsp"):
+        occ = [f"OCC,{r[0]},{r[2]},{r[4]}" for r in rows("rtl_state_occupancy.csv") if r[0].startswith(testbench)]
+        return occ + ([f"HIST,psd_sq_wait_log2,{r[0]},{r[3]}" for r in rows("rtl_squarer_wait_hist.csv")] if testbench == "psd" else [])
+    if testbench in ("mc", "mcb"):
+        return [f"MC,run,{r[1]},{r[2]},{r[3]}" for r in rows("rtl_mc_cycles.csv") if r[0] == "tb_bt_psd_mc"]
+    return [f"MC,selftest,{r[2]},{r[3]}" for r in rows("rtl_mc_cycles.csv") if r[0] == "tb_bt_psd_selftest"] if testbench == "st" else []
+
+
 @check("icarus_testbenches", slow=True)
 def icarus_check() -> str:
-    """Every self-checking testbench passes against the golden vectors (Icarus Verilog, `make -C sim`)."""
+    """Every self-checking testbench passes against the golden vectors, with the traces and cycle counts stored in results/ (Icarus Verilog)."""
     for tool in ("iverilog", "vvp", "make"):
         if shutil.which(tool) is None:
             raise Skip(f"{tool} not found")
-    rows = []
+    rows, lines = [], 0
     for t in TESTBENCHES:
         t0 = time.time()
         r = _run(["make", "-C", "sim", t], timeout=1200)
         log = ROOT / "sim" / "work" / f"{t}.log"
-        text = log.read_text() if log.exists() else r.stdout
+        text = log.read_text(encoding="utf-8") if log.exists() else r.stdout
         line = next((ln for ln in text.splitlines() if "TB_RESULT" in ln), "no TB_RESULT line")
         assert r.returncode == 0 and "TB_RESULT: PASS" in line, f"{t}: {line}\n" + "\n".join(r.stderr.strip().splitlines()[-5:])
+        got, want = [ln for ln in text.splitlines() if ln.startswith(("TRACE,", "OCC,", "HIST,", "MC,"))], _measured(t)
+        lines += len(want)
+        assert got == want, (f"{t}: the trace or the cycle counts differ from results/rtl_*.csv, first at "
+                             + str(next((x for x in zip(got, want) if x[0] != x[1]), f"{len(got)} lines, stored {len(want)}")))
         rows.append(f"{t} {time.time() - t0:.1f}s")
-    return "all pass (" + ", ".join(rows) + ")"
+    return f"all pass, {lines} trace and cycle-count lines as in results/ (" + ", ".join(rows) + ")"
 
 
 @check("xsim_testbenches", slow=True, optional=True)
@@ -514,7 +537,7 @@ def figures_present_check() -> str:
     assert pngs, "no figure sheets found"
     missing = [p.name for p in pngs if not p.with_suffix(".svg").is_file() or p.stat().st_size < 5000]
     assert not missing, "missing SVG or empty PNG: " + ", ".join(missing)
-    catalogue = (figs / "README.md").read_text()
+    catalogue = (figs / "README.md").read_text(encoding="utf-8")
     unlisted = [p.stem for p in pngs if p.stem.split("_")[0] not in catalogue]
     assert not unlisted, "not in docs/figures/README.md: " + ", ".join(unlisted)
     return f"{len(pngs)} sheets, SVG present, all catalogued"

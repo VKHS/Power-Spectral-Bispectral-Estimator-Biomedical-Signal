@@ -8,6 +8,7 @@ direction of every connection and evaluates the shift-and-add trees::
     inventory(d)               # how many multiplexers, shifters, adders and registers each section has
     nl = netlist(d)            # nets, drivers, open pins
     multiples(nl)              # {adder: c}: the adder puts out c * operand when its multiplexers select one operand
+    operands(nl)               # {last adder of a tree: {net: weight}}: which operands it adds up, with which weights
 
 ``<< s`` multiplies by ``2**s``, a register passes the unshifted term (``x 1``), an adder sums its inputs.  The drawing marks
 no signs, so every multiple is the plain sum; the output adders carry ``+/-`` by function (Re = a x - b y, Im = a y + b x).
@@ -26,7 +27,7 @@ from dataclasses import dataclass, field
 
 from .paperdata import DATA_DIR
 
-__all__ = ["Block", "Drawing", "Netlist", "READINGS", "load", "inventory", "netlist", "multiples", "trees"]
+__all__ = ["Block", "Drawing", "Netlist", "READINGS", "load", "inventory", "netlist", "multiples", "trees", "operands"]
 
 #: how the places that the print leaves ambiguous are read (coordinates of the drawing, see the extraction script)
 READINGS = {
@@ -315,3 +316,26 @@ def trees(nl: Netlist) -> dict[int, int]:
         if seen != {"add"}:
             out[i] = c
     return out
+
+
+def operands(nl: Netlist) -> dict[int, dict[int, int]]:
+    """``{adder id: {net: weight}}`` for the last adder of every tree: its output is the sum of weight x value over the nets.
+
+    The nets are those that a switch or a line of the input commutator drives.  A tree with one net multiplies one operand
+    by exactly ``trees(nl)[id]``.  In a tree with several nets the shifted copies come through different switches; there
+    ``trees(nl)[id]`` is the sum of the weights, the multiple that is formed when all of them carry the same operand.
+    """
+    kind = {b.id: b for b in nl.drawing.blocks}
+
+    def weights(i, scale):
+        out = Counter()
+        for k in nl.pins[i]["in"]:
+            source = [b for b, _ in nl.drivers.get(k, [])]
+            if any(b < 0 or kind[b].wide for b in source):
+                out[k] += scale
+            for b in source:
+                if b >= 0 and not kind[b].wide:
+                    out += weights(b, scale << (kind[b].shift if kind[b].kind == "shift" else 0))
+        return out
+
+    return {i: dict(weights(i, 1)) for i in trees(nl)}

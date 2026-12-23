@@ -36,7 +36,6 @@ from .reference import get_window
 
 N_REC = 16384  # samples per record: 32 chunks of 512, 63 segments at hop 256
 L = 512
-HOP = 256
 SEGMENTS = (512, 64)  # segment lengths of the references (hop = half of it)
 WINDOWS = ("rect", "hann", "hamming")
 DECIMALS = 6
@@ -146,12 +145,20 @@ def bispectrum_reference(x: np.ndarray, window: str, seg: int = L) -> dict[str, 
     return {"B": m / s3, "bicoherence": bic}
 
 
+def _real_on_the_face(v: np.ndarray, seg: int) -> np.ndarray:
+    """Trispectrum values at ``T_POINTS[seg]`` with an imaginary part of exactly zero where the trispectrum is real.
+    Floating point leaves rounding noise there, which differs from one numpy version to the next."""
+    v = np.array(v, dtype=complex)
+    v.imag[T.on_gaussian_face(T_POINTS[seg], seg)] = 0.0
+    return v
+
+
 def trispectrum_reference(x: np.ndarray, window: str, seg: int = L) -> dict[str, np.ndarray]:
     pts = np.array(T_POINTS[seg], dtype=np.int64)
     F, _, s4 = T.segment_dfts(x, seg, seg // 2, window)
     t = T.cumulant_terms(F, pts)
     tri = np.abs(t["m4"]) ** 2 / (np.real(t["n123"]) * np.real(t["n4"]))
-    return {"T": t["cum"] / s4, "tricoherence": tri}
+    return {"T": _real_on_the_face(t["cum"] / s4, seg), "tricoherence": tri}
 
 
 def theory(rec: Record, seg: int = L) -> tuple[np.ndarray | None, np.ndarray | None]:
@@ -163,7 +170,8 @@ def theory(rec: Record, seg: int = L) -> tuple[np.ndarray | None, np.ndarray | N
     b, a, c3, c4 = rec.linear
     f1 = np.array([p[0] for p in B_POINTS[seg]])
     f2 = np.array([p[1] for p in B_POINTS[seg]])
-    return B.bispectrum_linear(b, a, c3, f1, f2, seg), T.trispectrum_linear(b, a, c4, np.array(T_POINTS[seg]), seg)
+    tri = T.trispectrum_linear(b, a, c4, np.array(T_POINTS[seg]), seg)
+    return B.bispectrum_linear(b, a, c3, f1, f2, seg), _real_on_the_face(tri, seg)
 
 
 def goldens(x: np.ndarray) -> tuple[dict, dict]:
@@ -225,9 +233,8 @@ def build(recs: dict[str, np.ndarray] | None = None) -> dict[str, str]:
             gtrows.append([rec.name, k1, k2, k3] + [int(gt[r][j][i]) for r in regs for j in (0, 1)])
         man["records"][rec.name] = {"call": rec.call, "fs_hz": rec.fs, "describe": rec.describe, "truth": _jsonable(rec.truth),
                                     "linear_filter": None if rec.linear is None else
-                                    {"b": [float(v) for v in rec.linear[0]], "a": [float(v) for v in rec.linear[1]],
-                                     "c3_w": float(rec.linear[2]), "c4_w": float(rec.linear[3])},
-                                    "stored_statistics": stats(x),
+                                    _jsonable({"b": list(rec.linear[0]), "a": list(rec.linear[1]), "c3_w": rec.linear[2], "c4_w": rec.linear[3]}),
+                                    "stored_statistics": _jsonable(stats(x)),
                                     "golden": {"bispectrum_S": int(gb["S"]), "bispectrum_shift": int(gb["shift"]),
                                                "trispectrum_S": int(gt["S"]), "trispectrum_shift": int(gt["shift"]),
                                                "trispectrum_frac": int(gt["frac"]), "trispectrum_widest_register_bits": int(gt["bits"])}}
@@ -249,14 +256,14 @@ def _jsonable(v):
     if isinstance(v, (list, tuple)):
         return [_jsonable(w) for w in v]
     if isinstance(v, (np.floating, float)):
-        return float(v)
+        return float(f"{v:.12g}")  # the digits after that differ from one numpy or scipy version to the next
     if isinstance(v, (np.integer, int)) and not isinstance(v, bool):
         return int(v)
     return v
 
 
 def read_records(folder: Path) -> dict[str, np.ndarray]:
-    with (Path(folder) / "records.csv").open() as f:
+    with (Path(folder) / "records.csv").open(encoding="utf-8") as f:
         r = csv.reader(f)
         head = next(r)
         data = np.array([[float(v) for v in row] for row in r])
@@ -286,7 +293,7 @@ def check_dataset(folder: Path, rtol: float = 1e-6) -> list[str]:
         if not p.is_file():
             problems.append(f"{fname}: missing")
             continue
-        old = p.read_text()
+        old = p.read_text(encoding="utf-8")
         if fname == "manifest.json":
             a, b = json.loads(old), json.loads(text)
             a.pop("files", None)

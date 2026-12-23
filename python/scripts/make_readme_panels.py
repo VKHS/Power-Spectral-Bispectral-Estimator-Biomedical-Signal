@@ -224,7 +224,7 @@ def _scale(ax, k: float) -> None:
         s.set_linewidth(s.get_linewidth() * m)
     leg = ax.get_legend()
     if leg is not None:
-        handles = list(leg.legend_handles)
+        handles = list(leg.legend_handles if hasattr(leg, "legend_handles") else leg.legendHandles)  # matplotlib < 3.7
         for h in handles:
             if hasattr(h, "set_linewidth"):
                 h.set_linewidth(h.get_linewidth() * m)
@@ -254,7 +254,10 @@ def _draw_single(d, ax, box, out: Path, cbar=None, prepare=None) -> tuple[int, i
         cbar.set_visible(True)
     if prepare is not None:
         prepare()
-    fig.savefig(out, dpi=DPI, facecolor="#ffffff", bbox_inches="tight", pad_inches=0.1)
+    seen = fig.get_default_bbox_extra_artists()
+    if hasattr(ax, "zaxis"):  # matplotlib < 3.8 leaves the names of the 3-D axes out of the tight box and cuts them off
+        seen = [*seen, ax.xaxis.label, ax.yaxis.label, ax.zaxis.label]
+    fig.savefig(out, dpi=DPI, facecolor="#ffffff", bbox_inches="tight", pad_inches=0.1, bbox_extra_artists=seen)
     ax.set_visible(False)
     if cbar is not None:
         cbar.set_visible(False)
@@ -401,7 +404,7 @@ def main() -> None:
     manifest: list[dict] = []
     make_sheet_panels(manifest)
     make_paper_panels(manifest)
-    (PANELS / "manifest.json").write_text(json.dumps(manifest, indent=1) + "\n")
+    (PANELS / "manifest.json").write_text(json.dumps(manifest, indent=1) + "\n", encoding="utf-8")
     print(f"{len(manifest)} panels, manifest in {(PANELS / 'manifest.json').relative_to(ROOT)}")
 
 

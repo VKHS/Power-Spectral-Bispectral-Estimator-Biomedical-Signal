@@ -23,7 +23,7 @@ from btpsd import hwreport as H  # noqa: E402
 
 
 def _rows(name):
-    with (RESULTS / name).open() as f:
+    with (RESULTS / name).open(encoding="utf-8") as f:
         return list(csv.DictReader(f))
 
 
@@ -46,7 +46,7 @@ def test_the_synthesis_covers_the_configurations_of_the_runner():
 
 @pytest.mark.parametrize("tag", sorted(SYNTH))
 def test_each_synthesis_row_is_its_yosys_report(tag):
-    e = H.expand(json.loads((RESULTS / "hw" / "xc7" / f"{tag}.stat.json").read_text()))  # asserts the design totals
+    e = H.expand(json.loads((RESULTS / "hw" / "xc7" / f"{tag}.stat.json").read_text(encoding="utf-8")))  # asserts the design totals
     s = H.xc7_summary(e)
     row = SYNTH[tag]
     for k, v in s.items():
@@ -61,7 +61,7 @@ def test_each_synthesis_row_is_its_yosys_report(tag):
     assert sum(int(x["inv"]) for x in b.values()) == s["inv"]
     assert sum(float(x["bram36"]) for x in b.values()) == s["bram36"]
     # the text report says the same as the JSON
-    text = (RESULTS / "hw" / "xc7" / f"{tag}.stat.txt").read_text()
+    text = (RESULTS / "hw" / "xc7" / f"{tag}.stat.txt").read_text(encoding="utf-8")
     total = re.findall(r"Number of cells:\s+(\d+)", text)[-1]
     assert int(total) == sum(e["cells"].values())  # cells of the whole design, every module instance expanded
 
@@ -123,7 +123,7 @@ def test_each_routed_row_is_its_nextpnr_report(tag):
     assert abs(1000.0 / crit["delay"] - fmax) / fmax < 0.01
     used, avail = rep["utilization"]["TRELLIS_COMB"]
     assert (used, avail) == (int(row["comb_used"]), int(row["comb_available"])) and used < avail
-    stat = (RESULTS / "hw" / "ecp5" / f"{tag}.stat.txt").read_text()
+    stat = (RESULTS / "hw" / "ecp5" / f"{tag}.stat.txt").read_text(encoding="utf-8")
     assert f"MULT18X18D" not in stat or re.search(rf"MULT18X18D\s+{row['mult18']}\b", stat)
     assert (RESULTS / "hw" / "ecp5" / f"{tag}.log.txt").is_file()
 
@@ -139,9 +139,9 @@ def test_the_psd_top_level_needs_more_multipliers_than_the_largest_ecp5_has():
 # ---------------------------------------------------------------------------------------------------------------
 def test_the_synthesised_fft_core_passes_its_testbench_in_as_many_cycles_as_the_rtl():
     (row,) = _rows("hw_gatesim.csv")
-    assert row["result"] == "PASS" and row["cycles_start_to_done"] == "207 207 207 207"
+    assert row["result"] == "PASS" and row["cycles_start_to_done"] == row["rtl_cycles_start_to_done"] == "207 207 207 207"
     assert int(row["cells"]) > 5000 and int(row["dsp"]) > 0 and int(row["lutram"]) > 0
-    log = (RESULTS / "hw" / "gatesim" / "fft512_mem_wl16_xc7.log").read_text()
+    log = (RESULTS / "hw" / "gatesim" / "fft512_mem_wl16_xc7.log").read_text(encoding="utf-8")
     assert row["netlist_sha256"] in log and "TB_RESULT: PASS tb_fft512_mem (4 chunks)" in log
 
 
@@ -153,7 +153,7 @@ def test_the_crossbar_variant_gives_the_same_results_and_cycles():
     by = {r["measurement"].split()[-1]: r["cycles"] for r in sims}
     assert by["tb_fft512_mem"] == "207 207 207 207"
     assert by["tb_psd_top"] == f"{occ['T_FFT']} {occ['T_SEG']}" and by["tb_bispectrum_top"] == f"{occ['B_FFT']} {occ['B_ENG']}"
-    patch = (RESULTS / "hw" / "xbar" / "fft512_mem_xbar_mux.patch").read_text()
+    patch = (RESULTS / "hw" / "xbar" / "fft512_mem_xbar_mux.patch").read_text(encoding="utf-8")
     assert patch.count("\n-            wire [WL-1:0] wd_r") == 1 and "+    function [DW-1:0] pick_dw;" in patch
 
 
@@ -247,7 +247,7 @@ def test_activity_tables_agree_with_each_other():
 
 
 def test_the_activity_counts_neither_the_clock_nor_function_variables():
-    src = (ROOT / "python" / "scripts" / "vcd_activity.c").read_text()
+    src = (ROOT / "python" / "scripts" / "vcd_activity.c").read_text(encoding="utf-8")
     assert "v->is_clk ? 0 : toggles_of" in src and '"function"' in src and '"task"' in src
     for tb in ("psd", "bsp", "fft"):
         scopes = {r["scope"]: r["path"] for r in _rows(f"hw/activity/{tb}_scopes.csv")}
@@ -271,7 +271,7 @@ def test_the_fft_datapath_switches_while_the_engine_reads_the_spectra():
 # provenance
 # ---------------------------------------------------------------------------------------------------------------
 def test_the_provenance_lists_every_file_with_its_hash():
-    p = json.loads((RESULTS / "hw_provenance.json").read_text())
+    p = json.loads((RESULTS / "hw_provenance.json").read_text(encoding="utf-8"))
     import hw_provenance as P
     assert sorted(p["files"]) == sorted(P.files())
     for rel, h in p["files"].items():
@@ -292,7 +292,7 @@ def test_the_marked_tables_and_plots_of_the_readme_and_the_guide_are_the_results
     import make_hw_tables as T
     tabs, panels = T.tables(), T.panels_block()
     for path in T.FILES:
-        text = path.read_text()
+        text = path.read_text(encoding="utf-8")
         assert re.findall(r"<!-- hw-table: (\w+) -->", text), path
         assert T.apply(text, tabs, panels) == text, f"{path.name}: run python/scripts/make_hw_tables.py"
     assert panels.count("<img ") == 14
@@ -307,8 +307,8 @@ def test_the_numbers_in_the_prose_are_the_results():
     S, B, P, C = F.synth(), F.synth_blocks(), F.pnr(), F.cycles()
     V = F.xbar_variant()
     n = F._n
-    readme = _section((ROOT / "README.md").read_text(), "## Hardware analysis", "## Figures")
-    guide = (ROOT / "docs" / "HARDWARE.md").read_text()
+    readme = _section((ROOT / "README.md").read_text(encoding="utf-8"), "## Hardware analysis", "## Figures")
+    guide = (ROOT / "docs" / "HARDWARE.md").read_text(encoding="utf-8")
     psd, nd = B["xc7_psd_wl12_s1"], B["xc7_psd_wl12_s1_nodsp"]
     xb = {w: F.block_luts(B[f"xc7_fft_wl{w}"]["FFT memory, crossbar and control"]) for w in range(8, 17)}
     var = {int(r["wl"]): r for r in V if str(r["measurement"]).startswith("synth_xilinx")}

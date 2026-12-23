@@ -589,8 +589,10 @@ def table6_values():
     return {r["a"] for r in t}, {r["b"] for r in t}
 
 
-def _root(D, x, y, c, known, r=1.22):
-    """Last adder of a tree, with the multiple it puts out."""
+def _root(D, x, y, c, known, r=1.22, several=False):
+    """Last adder of a tree, with the multiple it puts out; ``several``: its shifted copies come through different switches."""
+    if several:
+        D.ax.add_patch(Circle((x, y), r + 0.36, fc="none", ec=INK, lw=1.0, ls=(0, (2.0, 1.3)), zorder=5))
     D.ax.add_patch(Circle((x, y), r, fc=tint(ORANGE, 0.45) if known else "#ffffff", ec=ORANGE if known else INK2, lw=1.1, zorder=5))
     D.ax.text(x, y - 0.05, str(c), fontsize=6.7 if c < 100 else 5.9, fontweight="bold", color=INK, ha="center", va="center", zorder=6)
 
@@ -605,6 +607,7 @@ def fig50_network():
     d = X.load()
     nl = X.netlist(d)
     roots = X.trees(nl)
+    several = {i for i, w in X.operands(nl).items() if len(w) > 1}
     A, B = table6_values()
     known = A | B
     sy, heights = 0.355, {}
@@ -614,17 +617,17 @@ def fig50_network():
         ys += [q[1] for w in d.section(s_).wires for q in w]
         span[s_] = (min(ys), max(ys))
         heights[s_] = sy * (span[s_][1] - span[s_][0]) + 9.6
-    hk = 20.5
+    hk = 27.4
     H = 12.0 + hk + sum(heights.values()) + 4 * 1.6 + 2.0
     D = Diagram(W, H)
     heading(D, "Fig. 17 of the paper: the rotational unit is a network of shifts and adds",
-            "Redrawn after the paper's figure, wire by wire. A numbered circle ends a tree: the multiple of x that leaves it when",
-            "all its inputs carry x. 2x + 16x + 32x = 50x takes three shifts and two adders, no multiplier.")
+            "Redrawn after the paper's figure, wire by wire. A numbered circle ends a tree of shifted copies; the number is the sum of",
+            "their weights. 2x + 16x + 32x = 50x takes three shifts and two adders, no multiplier.")
     # ---- key
     yk = H - 12.0 - hk
     D.card(1.5, yk, 97.0, hk)
     D.text(3.6, yk + hk - 3.2, "How to read it", fs=8.6, bold=True, color=INK, ha="left")
-    r1, r2, r3 = yk + hk - 7.8, yk + hk - 12.4, yk + hk - 17.2
+    r1, r2, r3, r4 = yk + hk - 7.8, yk + hk - 12.4, yk + hk - 17.2, yk + hk - 21.4
     trap(D, 4.0, r1 - 1.5, 1.7, 3.0, "left")
     D.text(7.0, r1, "MUX: one of two operands", fs=7.2, ha="left")
     trap(D, 4.0, r2 - 1.5, 1.7, 3.0, "right")
@@ -642,9 +645,13 @@ def fig50_network():
     D.text(79.6, r1, "output: ax ± by", fs=7.2, ha="left")
     D.ax.add_patch(Circle((77.6, r2), 0.75, fc="none", ec=MAGENTA, lw=1.6, zorder=5))
     D.text(79.6, r2, "pin left open in the print", fs=7.2, ha="left")
+    _root(D, 5.2, r3, 10, True, several=True)
+    D.text(8.0, r3, "dashed ring: the copies come through different switches, and the number holds when all of them carry the same x", fs=7.2, ha="left")
     distinct = sorted(set(roots.values()))
     n_known = sum(c in known for c in distinct)
-    D.text(4.0, r3, f"The trees form {len(distinct)} different multiples; the {n_known} filled orange are coefficients a or b of Table 6.", fs=7.4, ha="left", color=INK)
+    D.text(4.0, r4, f"The figure has {len(roots)} trees. In {len(roots) - len(several)} of them all copies come from one operand, {len(several)} have a dashed ring. Together they",
+           fs=7.4, ha="left", color=INK)
+    D.text(4.0, r4 - 2.7, f"form {len(distinct)} different multiples; the {n_known} filled orange are coefficients a or b of Table 6.", fs=7.4, ha="left", color=INK)
 
     knots = ((-4.0, 5.2), (0.0, 6.6), (165.0, 79.6), (207.2, 93.4), (212.0, 95.0))
 
@@ -695,7 +702,7 @@ def fig50_network():
                 _shift_box(D, x, y, "REG", fs=6.0)
             elif b.kind == "add":
                 if b.id in roots:
-                    _root(D, x, y, roots[b.id], roots[b.id] in known)
+                    _root(D, x, y, roots[b.id], roots[b.id] in known, several=b.id in several)
                 else:
                     D.ax.add_patch(Circle((x, y), 0.85, fc="#ffffff", ec=INK2, lw=0.9, zorder=4))
                     D.ax.text(x, y - 0.05, "+", fontsize=6.6, fontweight="bold", color=INK, ha="center", va="center", zorder=5)

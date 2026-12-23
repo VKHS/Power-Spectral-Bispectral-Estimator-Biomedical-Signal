@@ -21,6 +21,24 @@ module tb_mag_sq_odd;
 
     integer i, errs, cyc, maxabs, ar, ai;
 
+    // Handshake.  Serial: busy from the cycle after start until the cycle before done.  Multipliers: done in the cycle after
+    // start, never busy.  done is high for one cycle; busy and done are low after reset.  start is ignored while busy.
+    reg was_start, was_busy;
+    always @(posedge clk)
+        if (!rst_n) begin
+            was_start <= 1'b0;  was_busy <= 1'b0;
+        end else begin
+            if (busy_s !== ((was_start | was_busy) & ~done_s) || done_s !== (was_busy & ~busy_s)) begin
+                errs = errs + 1;
+                if (errs <= 10) $display("HANDSHAKE serial at %0d ns: started %b, busy %b, done %b", $time, was_start, busy_s, done_s);
+            end
+            if (busy_m !== 1'b0 || done_m !== was_start) begin
+                errs = errs + 1;
+                if (errs <= 10) $display("HANDSHAKE multipliers at %0d ns: started %b, busy %b, done %b", $time, was_start, busy_m, done_m);
+            end
+            was_start <= start;  was_busy <= busy_s;
+        end
+
     // Directed examples with a cycle-by-cycle trace (TRACE,sq,... lines, analysed by python/scripts/make_sim_figures.py).
     // Cycle 0 is the cycle in which start is high; the lines are sampled at the rising edge like the DUT does.
     task example;

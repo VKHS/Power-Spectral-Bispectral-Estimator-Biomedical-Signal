@@ -44,7 +44,7 @@ SIG = {
 
 
 def write(name, header, rows):
-    with open(RESULTS / name, "w", newline="") as f:
+    with open(RESULTS / name, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(header)
         w.writerows(rows)
@@ -173,7 +173,7 @@ if __name__ == "__main__":
     for f in (exp_table3_analog, exp_sqnr_vs_wl, exp_rom_tradeoff, exp_bispectrum, exp_cycle_model, exp_wl10_windows):
         print(f.__name__)
         f()
-    with open(RESULTS / "provenance.json", "w") as f:
+    with open(RESULTS / "provenance.json", "w", encoding="utf-8") as f:
         json.dump({
             "generated_by": "python/scripts/run_experiments.py",
             "numpy": np.__version__, "scipy": scipy.__version__, "python": platform.python_version(),
