@@ -20,7 +20,7 @@ lives in this repository. Columns: **Model** = `python/btpsd`, **RTL** = `rtl/` 
 | 2 | central rotational unit (CRU) | `cordic.py`, `radix2_cordic_fft.py`; `crunet.py` (Fig. 17 as a netlist) | `cru_rotate.v`, `cru_rom.v` | `fig50` to `fig53` (Fig. 17 and Table 6 explained), `fig06`, `paperfig16`, `paperfig17`, Tables 5, 6 |
 | 2 | squarer and averaging | `squarer.py`, `estimator.py` | `mag_sq_odd.v`, `psd_engine.v` | `fig07` |
 | 2 | bispectrum | `bispectrum.py` | `bispectrum_engine.v`, `bt_bispectrum_top.v` | `fig08`, `fig13`, `fig14` |
-| 3 | experiments: PSD, SQNR, resources, bispectrum | `python/scripts/run_experiments.py` (synthetic signals) | | `fig12`, `fig13`, `fig14`, `fig22`, `results/`, Tables 7 to 10, `paperfig18` to `paperfig32` |
+| 3 | experiments: PSD, SQNR, resources, bispectrum | `python/scripts/run_experiments.py` (synthetic signals), `run_recordings.py` (public recordings, `docs/RECORDINGS.md`) | | `fig12`, `fig13`, `fig14`, `fig22`, `results/`, Tables 7 to 10, `paperfig18` to `paperfig32` |
 | 4 | conclusion | | | |
 
 ## Equations
@@ -62,7 +62,7 @@ lives in this repository. Columns: **Model** = `python/btpsd`, **RTL** = `rtl/` 
 ## Figures
 
 The paper's 32 figures are in `docs/paper_figures/`; the manifest there names, for each figure, the page and the
-counterpart drawn in this repository. The 53 sheets of `docs/figures/` are drawn from the model, from the Verilog sources, from
+counterpart drawn in this repository. The 63 sheets of `docs/figures/` are drawn from the model, from the Verilog sources, from
 the simulation traces, from the hardware runs and from the paper's tables and diagrams; `docs/figures/README.md` lists them with
 their scripts and their data basis. Figs. 3 and 17 have a guide of their own, `docs/ESTIMATOR_EXPLAINED.md` (`fig46` to `fig53`),
 together with Tables 1, 2 and 6.

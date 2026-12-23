@@ -1,0 +1,7 @@
+emg3 1 1000 4096
+emg3.dat 16 21845.333(0)/mV 16 0 -30 17601 0 CH3
+# surface EMG, one burst
+# samples 15900 to 19995 of emg_bursts.h5
+# source: biosignalsnotebooks, sample recordings
+# licence: MIT
+# reference: biosignalsnotebooks, Copyright (c) 2018 biosignalsnotebooks (PLUX wireless biosignals)

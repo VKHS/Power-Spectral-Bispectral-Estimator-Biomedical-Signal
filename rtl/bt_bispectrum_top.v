@@ -16,6 +16,7 @@ module bt_bispectrum_top #(
     parameter WL    = 12,
     parameter ROUND = 1,
     parameter LOGB  = 5,
+    parameter GAIN  = 0,                              // the windowed spectrum times 2^GAIN, see bispectrum_engine
     parameter BACCW = 2 * WL + 10,
     parameter signed [15:0] WM2 = `WIN_HANN_M2,
     parameter signed [15:0] WM1 = `WIN_HANN_M1,
@@ -66,7 +67,7 @@ module bt_bispectrum_top #(
         .rd_k(eng_f_addr), .rd_re(c_re), .rd_im(c_im));
 
     bispectrum_engine #(
-        .WL(WL), .ROUND(ROUND), .LOGB(LOGB), .BACCW(BACCW),
+        .WL(WL), .ROUND(ROUND), .LOGB(LOGB), .GAIN(GAIN), .BACCW(BACCW),
         .WM2(WM2), .WM1(WM1), .W0(W0), .WP1(WP1), .WP2(WP2)
     ) u_eng (
         .clk(clk), .rst_n(rst_n), .clr(eng_clr), .go(eng_go), .busy(eng_busy), .done(eng_done),

@@ -358,6 +358,24 @@ def synthetic_dataset_check() -> str:
     return f"{len(SY.RECORDS)} records, references and goldens current"
 
 
+@check("recordings")
+def recordings_check() -> str:
+    """The recorded excerpts match their headers, and the experiments on them give the stored results again."""
+    from . import recordings as R
+
+    names = [*R.excerpts(), "100"]
+    for n in names:
+        R.read_wfdb(R.DATA / n)  # raises if the first sample or the sum of a signal differs from the header
+    run = _script("run_recordings")
+    rows, bad = 0, []
+    for e in ("eyes", "fatigue", "heart", "engine"):
+        for table in run.EXPERIMENTS[e](False, None):
+            rows += len(table[2])
+            bad += run.differences(*table)
+    assert not bad, "results/rec_*.csv: " + "; ".join(bad[:4])
+    return f"{len(names)} recordings; four experiments give {rows} stored rows again"
+
+
 @check("paper_structures")
 def paper_structures_check() -> str:
     """Tables 1 and 2 follow one rule, Fig. 17 joins to a netlist, and its trees and the pairs of Table 6 multiply as stated."""

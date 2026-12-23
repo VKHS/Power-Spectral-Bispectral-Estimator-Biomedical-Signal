@@ -1,0 +1,7 @@
+sleep1 1 100 30720
+sleep1.dat 16 44.962923(0)/uV 16 0 118 15817 0 C4-A1
+# EEG in the first deep sleep of the night
+# samples 288000 to 318719 of n16.edf
+# source: CAP Sleep Database, record n16
+# licence: ODC-BY 1.0
+# reference: M. G. Terzano et al., Atlas, rules, and recording techniques for the scoring of cyclic alternating pattern (CAP) in human sleep, Sleep Medicine 2 (2001) 537-553, doi:10.13026/C2VC79

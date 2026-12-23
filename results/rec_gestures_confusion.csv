@@ -1,0 +1,23 @@
+arithmetic,gesture,as_no_motion,as_radial_deviation,as_wrist_flexion,as_ulnar_deviation,as_wrist_extension,as_supination,as_pronation,as_power_grip,as_open_hand,as_chuck_grip,as_pinch_grip
+double,no motion,314,0,0,0,1,1,0,1,1,3,25
+double,radial deviation,1,316,1,0,4,1,4,1,3,0,10
+double,wrist flexion,0,4,337,1,0,0,2,1,5,0,2
+double,ulnar deviation,0,0,3,341,1,1,0,0,5,1,2
+double,wrist extension,0,1,0,0,345,0,1,0,4,0,2
+double,supination,1,0,0,4,2,327,7,4,2,0,8
+double,pronation,1,7,0,0,0,5,316,3,1,1,16
+double,power grip,2,0,2,0,1,1,1,343,0,3,2
+double,open hand,0,2,2,0,4,2,1,0,334,1,2
+double,chuck grip,0,3,0,0,0,1,2,0,2,306,40
+double,pinch grip,4,2,0,0,4,4,7,0,5,35,295
+wl12,no motion,311,2,0,0,0,2,1,2,1,5,22
+wl12,radial deviation,0,311,2,1,4,1,5,1,3,0,13
+wl12,wrist flexion,0,2,341,2,0,1,2,0,4,0,0
+wl12,ulnar deviation,0,0,4,340,2,2,0,0,5,0,1
+wl12,wrist extension,0,1,0,0,344,2,1,0,5,0,0
+wl12,supination,1,0,0,5,3,326,7,4,1,1,7
+wl12,pronation,2,8,0,0,1,3,312,3,0,1,20
+wl12,power grip,0,0,2,0,1,2,2,342,0,3,3
+wl12,open hand,0,1,2,0,3,3,1,0,335,1,2
+wl12,chuck grip,0,1,0,0,0,0,3,0,3,303,44
+wl12,pinch grip,2,2,0,4,3,4,6,0,4,34,297

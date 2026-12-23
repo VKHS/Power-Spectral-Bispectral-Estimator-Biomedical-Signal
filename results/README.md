@@ -1,8 +1,8 @@
 # Results
 
 Everything in this folder was produced by this repository. Nothing is copied from the paper (paper-reported values are in
-`data/paper_*.csv`) and nothing comes from recorded signals: the model files use synthetic signals
-(`python/btpsd/signals.py`), the simulation files use the test vectors of `sim/vectors`.
+`data/paper_*.csv`). The model files use synthetic signals (`python/btpsd/signals.py`), the simulation files the test vectors
+of `sim/vectors`; only the files `rec_*` come from recorded signals (`docs/RECORDINGS.md`).
 
 ## Model (synthetic signals)
 
@@ -90,4 +90,28 @@ projection starts from, and the SHA-256 of every file.
 | `hos_provenance.json` | versions, parameters, the measured anchor, SHA-256 of the files above | `provenance` |
 
 The synthetic records, reference values and golden outputs are in `data/synthetic` (`python/scripts/gen_synthetic.py`).
+
+## Recorded signals
+
+The experiments of `docs/RECORDINGS.md` on public recordings, from `python/scripts/run_recordings.py` and `run_recordings_rtl.py` (`make recordings`,
+after `make recordings-fetch`). `double` is the Welch reference in double precision, `wlN` the bit-accurate hardware model with `N`-bit words. The CI job
+`recordings` computes a subset again and compares it with these files.
+
+| File | Content | Experiment |
+|---|---|---|
+| `rec_sqnr_records.csv` | SQNR of the power spectrum of each of 5907 records: word lengths 8 to 16 (Hann), four windows at 10 and 12 bits, the six-tap merge in double precision, the converter words without the input shift | `sqnr` |
+| `rec_sqnr.csv` | the same in percentiles per kind of signal | `sqnr` |
+| `rec_eyes.csv`, `rec_eyes_psd.csv`, `rec_eyes_summary.csv` | alpha power of 233 records with closed and open eyes, average spectra, separation of the two states | `eyes` |
+| `rec_imagery.csv`, `rec_imagery_confusion.csv` | imagined movements: trials, correct decisions, Cohen's kappa per person and word length; confusion matrices | `imagery` |
+| `rec_imagery_power.csv` | mean mu and beta power per person, electrode and movement, with standard errors | `imagery` |
+| `rec_coupling.csv` | squared bicoherence of the mu rhythm and its double for 22 electrodes of nine people, with phase, gain, surrogates and the level of noise | `coupling` |
+| `rec_coupling_plane.csv` | magnitude and squared bicoherence over 64 x 64 bins, session A09T, electrode C3 | `coupling` |
+| `rec_sleep_bands.csv`, `rec_sleep_spectrogram.csv` | five band powers of 751 records of a night in five derivations; the spectrogram of C4-A1 | `sleep` |
+| `rec_fatigue.csv`, `rec_fatigue_fit.csv` | 30 contractions of a biceps: span, RMS, median frequency; the fall per minute | `fatigue` |
+| `rec_gestures.csv`, `rec_gestures_confusion.csv`, `rec_gestures_power.csv` | eleven gestures of 21 people: correct decisions per word length, confusion matrices, mean power per channel | `gestures` |
+| `rec_heart_rate.csv`, `rec_heart_rate_summary.csv` | heart rate from the spectrum of 79 records against the annotated heartbeats | `heart` |
+| `rec_bispectrum_sqnr.csv` | SQNR of the bispectrum of ten excerpts, 10 to 16 bits, without and with the gain of the engine, over the plane and at the point (10, 8) of the paper's Table 10 | `engine` |
+| `rec_resting_blocks.csv` | alpha power and blinks in the two resting blocks of data set 2a | `resting` |
+| `rec_rtl.csv` | the two Verilog top levels on the excerpts: 26 simulations, words compared, clock cycles | `run_recordings_rtl.py` |
+| `rec_provenance.json` | versions, address and SHA-256 of every recording, SHA-256 of the files above | |
 

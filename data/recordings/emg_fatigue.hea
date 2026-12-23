@@ -1,0 +1,7 @@
+emg_fatigue 1 1000 126900
+emg_fatigue.dat 16 1365.3333(0)/mV 12 0 20 -23827 0 CH2
+# surface EMG of a biceps that flexes and extends 30 times until it tires (complete recording)
+# samples 0 to 126899 of emg_fatigue.h5
+# source: biosignalsnotebooks, sample recordings
+# licence: MIT
+# reference: biosignalsnotebooks, Copyright (c) 2018 biosignalsnotebooks (PLUX wireless biosignals)

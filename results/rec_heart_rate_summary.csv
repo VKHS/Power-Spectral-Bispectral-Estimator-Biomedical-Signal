@@ -1,0 +1,5 @@
+arithmetic,records,mean_error_bpm,median_error_bpm,largest_error_bpm,within_5_bpm
+double,79,1.09,1.04,4.59,79
+wl10,79,54.2,64.8,106.0,29
+wl12,79,1.02,1.04,2.89,79
+wl16,79,1.04,1.04,2.5,79

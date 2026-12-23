@@ -28,9 +28,9 @@ the SHA-256 of every result file. All runs were made on Ubuntu 24.04 with the di
 <!-- hw-table: summary -->
 | WL = 12 | PSD top level | bispectrum top level |
 |---|---:|---:|
-| LUTs / flip-flops / DSP48E1 / BRAM36 (Yosys `synth_xilinx`, 7-series cells) | 16 400 / 3 134 / 128 / 2 | 8 527 / 1 698 / 72 / 3.5 |
-| the same with the multipliers in LUTs (`-nodsp`): LUTs / MUXF7, MUXF8 | 68 544 / 18 527 | 38 715 / 10 425 |
-| routed Fmax on an ECP5 (LFE5U-85F, speed 6): FFT core / engine | 40.9 / 51.7 MHz (serial squarer), 52.4 MHz (multiplier) | 40.9 / 51.5 MHz |
+| LUTs / flip-flops / DSP48E1 / BRAM36 (Yosys `synth_xilinx`, 7-series cells) | 16 400 / 3 134 / 128 / 2 | 8 575 / 1 698 / 72 / 3.5 |
+| the same with the multipliers in LUTs (`-nodsp`): LUTs / MUXF7, MUXF8 | 68 544 / 18 527 | 38 716 / 10 422 |
+| routed Fmax on an ECP5 (LFE5U-85F, speed 6): FFT core / engine | 40.9 / 51.7 MHz (serial squarer), 52.4 MHz (multiplier) | 40.9 / 52.0 MHz |
 | clock cycles per input sample, pipeline full (simulation) | 76.6 (serial squarer), 60.4 (multiplier) | 23.2 |
 | input samples per second at the slower block's Fmax (derived, upper bound) | 534 k (serial), 677 k (multiplier) | 1 763 k |
 | bit toggles per clock cycle over the testbench run (simulation; clock not counted) | 619 | 310 |
@@ -60,7 +60,7 @@ LUTs / flip-flops / DSP48E1 (/ BRAM36) per block at WL = 12:
 | rotator ROMs | 1 460 / 0 / 0 | 760 / 0 / 0 | 1 520 / 0 / 0 |
 | PSD engine | 677 / 288 / 4 / 2 |  | 2 427 / 288 / 0 / 2 |
 | squarer | 199 / 146 / 0 |  | 199 / 146 / 0 |
-| bispectrum engine |  | 724 / 321 / 10 / 3 |  |
+| bispectrum engine |  | 772 / 321 / 10 / 3 |  |
 | top level | 94 / 20 / 0 | 59 / 37 / 0 / 0.5 | 94 / 20 / 0 |
 <!-- /hw-table -->
 
@@ -93,12 +93,12 @@ All 23 configurations:
 | `xc7_psd_wl12_s0` | PSD top level, multiplier squarer | 12 | DSP48E1 | 16 664 | 15 666 | 512 | 486 | 3 013 | 1 591 | 1 965 | 2 | 130 | 3 001 |
 | `xc7_psd_wl14_s0` | PSD top level, multiplier squarer | 14 | DSP48E1 | 23 785 | 22 611 | 640 | 534 | 3 389 | 1 603 | 3 776 | 2 | 130 | 3 259 |
 | `xc7_psd_wl16_s0` | PSD top level, multiplier squarer | 16 | DSP48E1 | 14 085 | 12 799 | 704 | 582 | 3 765 | 2 083 | 2 102 | 2.5 | 170 | 3 555 |
-| `xc7_bsp_wl10` | bispectrum top level | 10 | DSP48E1 | 8 932 | 8 425 | 288 | 219 | 1 504 | 676 | 1 177 | 3 | 72 | 1 469 |
-| `xc7_bsp_wl12` | bispectrum top level | 12 | DSP48E1 | 8 527 | 8 028 | 256 | 243 | 1 698 | 829 | 985 | 3.5 | 72 | 1 641 |
-| `xc7_bsp_wl14` | bispectrum top level | 14 | DSP48E1 | 12 592 | 12 005 | 320 | 267 | 1 902 | 839 | 1 891 | 4.5 | 72 | 1 781 |
-| `xc7_bsp_wl16` | bispectrum top level | 16 | DSP48E1 | 7 260 | 6 617 | 352 | 291 | 2 106 | 1 082 | 1 053 | 4.5 | 92 | 1 939 |
+| `xc7_bsp_wl10` | bispectrum top level | 10 | DSP48E1 | 8 798 | 8 291 | 288 | 219 | 1 504 | 676 | 1 177 | 3 | 72 | 1 469 |
+| `xc7_bsp_wl12` | bispectrum top level | 12 | DSP48E1 | 8 575 | 8 076 | 256 | 243 | 1 698 | 829 | 985 | 3.5 | 72 | 1 641 |
+| `xc7_bsp_wl14` | bispectrum top level | 14 | DSP48E1 | 12 642 | 12 055 | 320 | 267 | 1 902 | 839 | 1 891 | 4.5 | 72 | 1 781 |
+| `xc7_bsp_wl16` | bispectrum top level | 16 | DSP48E1 | 7 310 | 6 667 | 352 | 291 | 2 106 | 1 082 | 1 053 | 4.5 | 92 | 1 939 |
 | `xc7_psd_wl12_s1_nodsp` | PSD top level, serial squarer | 12 | LUTs only | 68 544 | 67 546 | 512 | 486 | 5 414 | 2 557 | 18 527 | 2 | 0 | 3 247 |
-| `xc7_bsp_wl12_nodsp` | bispectrum top level | 12 | LUTs only | 38 715 | 38 216 | 256 | 243 | 2 838 | 1 294 | 10 425 | 3.5 | 0 | 1 682 |
+| `xc7_bsp_wl12_nodsp` | bispectrum top level | 12 | LUTs only | 38 716 | 38 217 | 256 | 243 | 2 838 | 1 294 | 10 422 | 3.5 | 0 | 1 682 |
 | `xc7_fft_wl8` | FFT core | 8 | DSP48E1 | 3 983 | 3 596 | 192 | 195 | 988 | 606 | 960 | 0 | 62 | 1 013 |
 | `xc7_fft_wl9` | FFT core | 9 | DSP48E1 | 6 666 | 6 267 | 192 | 207 | 1 076 | 626 | 1 408 | 0 | 62 | 1 076 |
 | `xc7_fft_wl10` | FFT core | 10 | DSP48E1 | 8 075 | 7 632 | 224 | 219 | 1 164 | 642 | 1 174 | 0 | 62 | 1 143 |
@@ -179,8 +179,8 @@ so its blocks are routed one by one; a top level runs at most as fast as its slo
 | `ecp5_psdeng_wl12_sqs_s6_seed1` | PSD engine, serial squarer | 12 | 6 | 1 | 51.7 | 1 472 | 388 | 570 | 2 | 4 | 0 | 19.35 | 35 % | `u_xseg.mem.0.1_DOB5` → `facc_r` |
 | `ecp5_psdeng_wl16_sqs_s6_seed1` | PSD engine, serial squarer | 16 | 6 | 1 | 52.0 | 1 793 | 464 | 690 | 2 | 5 | 0 | 19.21 | 35 % | `u_xseg.mem.0.0_DOB15` → `facc_i` |
 | `ecp5_psdeng_wl12_sqm_s6_seed1` | PSD engine, multiplier squarer | 12 | 6 | 1 | 52.4 | 1 176 | 316 | 449 | 4 | 4 | 0 | 19.10 | 35 % | `u_xseg.mem.0.1_DOB5` → `facc_r` |
-| `ecp5_bspeng_wl12_s6_seed1` | bispectrum engine | 12 | 6 | 1 | 51.5 | 1 612 | 211 | 529 | 8 | 6 | 0 | 19.43 | 40 % | `u_sa.rdata` → `p12i` |
-| `ecp5_bspeng_wl16_s6_seed1` | bispectrum engine | 16 | 6 | 1 | 50.6 | 1 946 | 247 | 633 | 8 | 8 | 0 | 19.75 | 39 % | `u_sa.rdata` → `p12i` |
+| `ecp5_bspeng_wl12_s6_seed1` | bispectrum engine | 12 | 6 | 1 | 52.0 | 1 614 | 211 | 529 | 8 | 6 | 0 | 19.21 | 38 % | `u_sa.rdata` → `p12r` |
+| `ecp5_bspeng_wl16_s6_seed1` | bispectrum engine | 16 | 6 | 1 | 48.7 | 1 931 | 247 | 633 | 8 | 8 | 0 | 20.55 | 41 % | `u_sa.rdata` → `p12i` |
 | experiment | FFT core, crossbar as multiplexers | 10 | 6 | 1 | 47.6 | 5 943 |  |  | 84 |  |  | 21.02 | 47 % | `u_bf.g_tw[4].u_tw.p_ib` → `u_bf.g_tw[4].u_tw.y2r` |
 | experiment | FFT core, crossbar as multiplexers | 12 | 6 | 1 | 54.6 | 7 489 |  |  | 84 |  |  | 18.31 | 39 % | `u_bf.g_tw[2].u_tw.p_ib` → `u_bf.g_tw[2].u_tw.y2r` |
 | experiment | FFT core, crossbar as multiplexers | 14 | 6 | 1 | 50.9 | 8 826 |  |  | 84 |  |  | 19.66 | 42 % | `u_bf.g_tw[2].u_tw.p_ra` → `u_bf.g_tw[2].u_tw.y2r` |
@@ -197,7 +197,7 @@ so its blocks are routed one by one; a top level runs at most as fast as its slo
   smallest.
 * With the crossbar written as multiplexers (rows `experiment`) the critical path is a rotator's product and sum at every
   word length, and the core is faster at WL = 10, 12 and 14, slower at WL = 16 (section 3).
-* The engines route at 50.6 to 52.4 MHz; their critical paths run from a block-RAM output into a multiply-add (the
+* The engines route at 48.7 to 52.4 MHz; their critical paths run from a block-RAM output into a multiply-add (the
   merge accumulator `facc` of the PSD engine, the product `p12` of the bispectrum engine). At WL = 12 the FFT core is the
   slower block of both top levels; at WL = 16 the engines are. With the multiplexer crossbar the FFT core at WL = 12
   (54.6 MHz) would be faster than both engines.
@@ -257,8 +257,8 @@ Input samples per second at the routed clock (derived as in section 1):
 | PSD, WL 12, serial squarer | 76.6 | 40.9 | 51.7 | FFT core | 534 k | 675 k (51.7 MHz) |
 | PSD, WL 16, serial squarer | 287.6 | 54.0 | 52.0 | engine | 181 k | 162 k (46.5 MHz) |
 | PSD, WL 12, multiplier squarer | 60.4 | 40.9 | 52.4 | FFT core | 677 k | 867 k (52.4 MHz) |
-| bispectrum, WL 12 | 23.2 | 40.9 | 51.5 | FFT core | 1 763 k | 2 218 k (51.5 MHz) |
-| bispectrum, WL 16 | 23.2 | 54.0 | 50.6 | engine | 2 182 k | 2 006 k (46.5 MHz) |
+| bispectrum, WL 12 | 23.2 | 40.9 | 52.0 | FFT core | 1 763 k | 2 243 k (52.0 MHz) |
+| bispectrum, WL 16 | 23.2 | 54.0 | 48.7 | engine | 2 097 k | 2 006 k (46.5 MHz) |
 <!-- /hw-table -->
 
 ## 7. Switching activity (`fig36`)

@@ -1,0 +1,6 @@
+arithmetic,contractions,median_hz_at_start,hz_per_minute,correlation,largest_difference_hz,mean_difference_hz
+double,30,76.41,-8.909,-0.8705,0.0,0.0
+wl8,30,155.9,-1.236,-0.04899,110.0,87.3
+wl10,30,85.55,-10.53,-0.858,15.2,7.5
+wl12,30,77.41,-9.309,-0.8789,2.36,0.748
+wl16,30,76.84,-9.231,-0.8745,1.61,0.49

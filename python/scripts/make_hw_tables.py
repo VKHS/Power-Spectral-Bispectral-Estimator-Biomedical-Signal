@@ -84,6 +84,16 @@ def tables() -> dict[str, str]:
     ]
     out["summary"] = table(["WL = 12", "PSD top level", "bispectrum top level"], rows, "lrr")
 
+    # ---- README: what one top level needs, in four rows ---------------------------------------------------------------
+    def parts(tag):
+        return f"{n(S[tag]['lut_total'])}, {n(S[tag]['ff'])}, {S[tag]['dsp']}, {S[tag]['bram36']:g}"
+
+    rows = [["Top level", "`bt_psd_top`", "`bt_bispectrum_top`"],
+            ["LUTs, flip-flops, DSP slices, 36-kb RAMs (Yosys, Xilinx 7 series, 12 bits)", parts(psd), parts(bsp)],
+            ["Clock cycles per sample (simulation)", f"{sp['per_sample']:.1f}", f"{sb['per_sample']:.1f}"],
+            ["Clock for 22 EEG channels at 250 samples per second", *(f"{22 * 250 * v['per_sample'] / 1e6:.2f} MHz" for v in (sp, sb))]]
+    out["brief"] = table(["", "Power spectrum, 1024 points", "Bispectrum, 32 x 32 points"], rows, "lrr")
+
     # ---- synthesis, every configuration -------------------------------------------------------------------------------
     rows = []
     for tag, r in S.items():

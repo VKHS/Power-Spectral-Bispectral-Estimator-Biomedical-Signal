@@ -26,8 +26,12 @@ jobs:
           sed "s/>=/${{ matrix.versions == 'oldest' && '==' || '>=' }}/" requirements.txt | tee "$RUNNER_TEMP/requirements.txt"
           pip install -r "$RUNNER_TEMP/requirements.txt"
           pip list
-      - name: Unit tests (model and RTL transliteration)
+      - name: Unit tests (model, RTL transliteration, JavaScript, data and documents)
         run: python -m pytest -q
+      - name: The package on its own, outside of the repository
+        run: |
+          pip install --no-deps .
+          cd "$RUNNER_TEMP" && btpsd --demo && test -s waves_in_step.png
       - name: Smoke test without the testbenches
         run: python python/scripts/smoke_test.py --quick
       - name: Structural lint of the Verilog sources
@@ -61,6 +65,38 @@ jobs:
         run: make vectors synthetic experiments hos figures PY=/usr/bin/python3
       - name: Compare with the stored files
         run: python3 python/scripts/compare_generated.py
+
+  recordings:
+    # The experiments on public recordings (docs/RECORDINGS.md), a subset: the files come from their authors' repositories (80 MB, each
+    # checked by its SHA-256), the results must agree with results/rec_*.csv, and both Verilog top levels must give the model's words on
+    # the recorded signals of data/recordings. If a source is offline, only the part that needs it is left out, with a warning.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Keep the recordings between runs
+        uses: actions/cache@v6
+        with:
+          path: data/recordings/download
+          key: recordings-small-${{ hashFiles('data/recordings/sources.json', 'python/scripts/fetch_recordings.py') }}
+      - name: Get the recordings
+        id: fetch
+        continue-on-error: true
+        run: python python/scripts/fetch_recordings.py --small
+      - name: Compute the experiments again and compare with the stored results
+        if: steps.fetch.outcome == 'success'
+        run: python python/scripts/run_recordings.py --small --check
+      - name: A source is offline
+        if: steps.fetch.outcome != 'success'
+        run: echo "::warning::a public recording could not be fetched; its experiments were not repeated in this run"
+      - name: Both top levels on the recorded signals, in Verilator
+        run: |
+          sudo apt-get update && sudo apt-get install -y verilator g++ make
+          PYTHONPATH=python python python/scripts/run_recordings_rtl.py --sim verilator --check
 
   smoke:
     runs-on: ubuntu-latest

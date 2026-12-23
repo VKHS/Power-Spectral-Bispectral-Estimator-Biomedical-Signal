@@ -251,27 +251,27 @@ register per point, and pair moments are kept only for the band |k2 + k3| <= 2 a
 correction, the division by sum w^4 and the tricoherence are formed once per record.
 
 The projection takes from the measured bispectrum engine (Icarus Verilog run of `bsp_wl12_hann_r1`, nextpnr on an ECP5,
-`results/hw_*`): 4 cycles per point, 16 cycles per bin in the window stage, 51.48 MHz. A trispectrum point needs three
+`results/hw_*`): 4 cycles per point, 16 cycles per bin in the window stage, 52.05 MHz. A trispectrum point needs three
 products instead of two, so 6 cycles per point (projected). Accumulators of 3 WL + log2 S = 42 bits per component at
 WL = 12 and 64 frames:
 
 <!-- hos-table: engine -->
 | engine | band (bins) | points | accumulator bits | memory (Mbit) | DP16KD (18 kbit) | cycles per frame | frames/s | EEG channels at 256 Hz | basis |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| trispectrum | 16 | 1 496 | 42 | 0.13 | 7 | 9 744 | 5 283 | 5 283 | projected |
-| bispectrum | 16 | 256 | 34 | 0.02 | 1 | 1 536 | 33 516 | 33 520 | projected |
-| trispectrum | 32 | 11 440 | 42 | 0.96 | 53 | 70 176 | 734 | 734 | projected |
-| bispectrum | 32 | 1 024 | 34 | 0.07 | 4 | 5 120 | 10 055 | 10 050 | measured |
-| trispectrum | 64 | 89 440 | 42 | 7.51 | 408 | 539 712 | 95 | 95 | projected |
-| bispectrum | 64 | 4 096 | 34 | 0.28 | 16 | 18 432 | 2 793 | 2 793 | projected |
+| trispectrum | 16 | 1 496 | 42 | 0.13 | 7 | 9 744 | 5 342 | 5 342 | projected |
+| bispectrum | 16 | 256 | 34 | 0.02 | 1 | 1 536 | 33 887 | 33 890 | projected |
+| trispectrum | 32 | 11 440 | 42 | 0.96 | 53 | 70 176 | 742 | 742 | projected |
+| bispectrum | 32 | 1 024 | 34 | 0.07 | 4 | 5 120 | 10 166 | 10 170 | measured |
+| trispectrum | 64 | 89 440 | 42 | 7.51 | 408 | 539 712 | 96 | 96 | projected |
+| bispectrum | 64 | 4 096 | 34 | 0.28 | 16 | 18 432 | 2 824 | 2 824 | projected |
 | trispectrum | 128 | 649 703 | 42 | 54.58 | 2961 | 3 904 360 | 13 | 13 | projected |
-| bispectrum | 128 | 16 384 | 34 | 1.11 | 61 | 69 632 | 739 | 739 | projected |
+| bispectrum | 128 | 16 384 | 34 | 1.11 | 61 | 69 632 | 748 | 748 | projected |
 
 <!-- /hos-table -->
 
 A band of 32 bins (16 Hz at a 256 Hz sampling rate: delta to alpha) costs 11 440 points, 0.96 Mbit of accumulators
-(53 of the LFE5U-85F's 208 block RAMs of 18 kbit) and 70 176 cycles per frame: one engine keeps up with 734 EEG channels
-(projected). A band of 64 bins needs 7.51 Mbit, twice the device's block RAM, and serves 95 channels; the full band of 128
+(53 of the LFE5U-85F's 208 block RAMs of 18 kbit) and 70 176 cycles per frame: one engine keeps up with 742 EEG channels
+(projected). A band of 64 bins needs 7.51 Mbit, twice the device's block RAM, and serves 96 channels; the full band of 128
 bins needs 54.6 Mbit. Where the bispectrum engine is limited by its schedule, a trispectrum engine is limited by its
 accumulator memory: a band that covers the rhythms of interest, a coarser frequency grid, or slices of the cube.
 

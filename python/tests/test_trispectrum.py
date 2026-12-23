@@ -360,7 +360,7 @@ def test_the_provenance_matches_the_files_and_the_measured_engine():
     p = prov["parameters"]
     assert (p["word_lengths"], p["segments"], p["seeds"], p["bands"]) == (list(R.WLS), list(R.SEGS), R.NSEEDS, list(R.BANDS))
     m = prov["bispectrum_engine_measured"]
-    assert (m["cycles_per_point"], m["cycles_per_bin"], m["fmax_mhz"], m["ecp5_dp16kd_available"]) == (4.0, 16.0, 51.48, 208)
+    assert (m["cycles_per_point"], m["cycles_per_bin"], m["fmax_mhz"], m["ecp5_dp16kd_available"]) == (4.0, 16.0, 52.05, 208)
     eng = {(r["engine"], r["band_bins"]): r for r in _rows(RESULTS / "hos_engine_projection.csv")}
     assert eng[("bispectrum", str(m["max_bin"]))]["basis"] == "measured"
     assert all(r["basis"] == "projected" for (e, _), r in eng.items() if e == "trispectrum")
@@ -460,7 +460,7 @@ def test_the_numbers_in_the_prose_are_those_of_the_results():
     eng = {r["band_bins"]: r for r in _rows(RESULTS / "hos_engine_projection.csv") if r["engine"] == "trispectrum"}
     b32, b64 = eng["32"], eng["64"]
     assert (f"needs {_num(int(b32['points']))} points and {int(b32['memory_bits']) / 1e6:.2f} Mbit of accumulators and serves "
-            f"{float(b32['eeg_channels_at_256hz']):.0f} EEG channels at 51.48 MHz") in README.replace("\n   ", " ")
+            f"{float(b32['eeg_channels_at_256hz']):.0f} EEG channels at 52.05 MHz") in README.replace("\n   ", " ")
     assert f"64 bins need {int(b64['memory_bits']) / 1e6:.2f} Mbit, about twice the block RAM" in README.replace("\n   ", " ")
     assert 1.8 < int(b64["dp16kd_18kbit"]) / 208 < 2.2
     res = {(r["record"], r["order"], r["segment"]): float(r["nmse_vs_theory"]) for r in _rows(RESULTS / "hos_resolution.csv")}

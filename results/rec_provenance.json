@@ -1,0 +1,111 @@
+{
+ "date": "2026-12-23",
+ "files": {
+  "rec_bispectrum_sqnr.csv": "ca03977cfae73144dd1c802af6af02497405b33e351a4c04423b05c79a509339",
+  "rec_coupling.csv": "2a5727e2f44751303522de2d3cdebda5f689ba2f8031aae3853868206f56b025",
+  "rec_coupling_plane.csv": "492fb0c0c2321cf966264932cdfa9f0c3c81ddf50eeffb2b20f3d45c0e2afd4d",
+  "rec_eyes.csv": "dad8e79453effddfff8579909c30af2a81cb5776017dbb8de03f93860bebac5c",
+  "rec_eyes_psd.csv": "709f16498c8c814656403a83490fdeceaefb1fa92fc6c31e3e4db1154f3bd361",
+  "rec_eyes_summary.csv": "f026a3d6b7fb965720576efe735eb1aa28a4c1030e08c55ff1beb991e5227f77",
+  "rec_fatigue.csv": "67ca4acffc727b225648f3359cde11fa76aa41f583862187fda84fb4312f8818",
+  "rec_fatigue_fit.csv": "3c0c14023d825f7c18b3b47ec397ec7d7ae59e685d5fcaf1f90a6d8ae4e62b0b",
+  "rec_gestures.csv": "2c3a06739aca774c63e11d015efcf7425f660daab5b31e2c943cd597b7fbd267",
+  "rec_gestures_confusion.csv": "770ffd05b544c1a611d4143d6eb46e7c33213a005b081202af91d9722eb4f5a0",
+  "rec_gestures_power.csv": "233bcc8d4e54dc25334892ce83381220aaac88c777a14580dcdb995b474ccda9",
+  "rec_heart_rate.csv": "ea06befdca61f4cfc9bd1803920d20141aca7cb0d7ad366307566c834709d5f0",
+  "rec_heart_rate_summary.csv": "1208dab67be9a73044d22daecfcc6084f816a80aff5e7ac897fcd0dfa7f62fd5",
+  "rec_imagery.csv": "b2cf93d350b63da74f5b6f3c670c37b6fc8721352f2435d31395139051c605e1",
+  "rec_imagery_confusion.csv": "b91921cd7f8bf09e58dbc73c08da5a1ba72e1a752c9a3f62827f7167407c4120",
+  "rec_imagery_power.csv": "fd868793081d681992a4878cd29460ae9fd2b280fd84777480e9550813c4db6a",
+  "rec_resting_blocks.csv": "adb170e3cab5d86ea1b3e4838000001d764347d0f76fd5d612980a3cc71020e4",
+  "rec_rtl.csv": "7ecaeec3235e6f4492ae5c50ef7ca6c09438c210a0cf2b668f9331ffc102a1af",
+  "rec_sleep_bands.csv": "aae606874b21b361ce3c4594c7e6fd02b056996058fb14def08492083e407b02",
+  "rec_sleep_spectrogram.csv": "aac83561b2516aeaafd7f662f1dfd9308267c8934aa61bb053d5e0ee39a7b47b",
+  "rec_sqnr.csv": "1cf5f95299a8af8762eedf0d8418b73a99371034fc90952d0057a0cf1aa7f223",
+  "rec_sqnr_records.csv": "2b22c918cb954af48f3f4dc669cdcfc03a1a766ce98d68d67bad7995b7215df5"
+ },
+ "note": "public recordings; double: Welch reference in double precision, wlN: bit-accurate model of the hardware with N-bit words",
+ "numpy": "2.5.3",
+ "python": "3.13.18",
+ "scipy": "1.18.1",
+ "script": "python/scripts/run_recordings.py",
+ "sources": {
+  "bci2a": {
+   "base": "https://raw.githubusercontent.com/bregydoc/bcidatasetIV2a/9438f69189d9100890f31f4921cfe1a5b00c3ba0/",
+   "files": {
+    "A01E.npz": "a7d256e719909dfbfd4477931f259547faff87848f4ab65f3f6c3406d04e5c0e",
+    "A01T.npz": "b4442c086659447486f097c4c81aeebf1ad61a0174e96056fefff0aad4f0c7ef",
+    "A02E.npz": "4aa4fd5408794a063a75a3d54e94ce749de5121162e9b69f3a1ee4289e8349b8",
+    "A02T.npz": "2f6dd6e6f39f637dcd392f946d1e865caeb8d2ea26aa7ba1934cb66cb0942760",
+    "A03E.npz": "ba08450edf1f011fc616ab6f9b6d813f1a1a68a4cb10d68c44c57771149d2e22",
+    "A03T.npz": "f5b173143984e21bfdefa97d5af54c7c42a3c5c30c405a706cc89ddc164c7fc5",
+    "A04E.npz": "f2f03bad19d51cdd4f1d3e6da1524b0c32a2cb61d40456f5d656e9698163ca81",
+    "A04T.npz": "e2ced06b6b5453f589fbf6f58edef0ec0c1c93e49625e0fbc5c04b1e7e1f5a11",
+    "A05E.npz": "8ac5ad4cf27955112227ccf95461ef4dacbbb9d3cf53397e19c8caf01824fdb1",
+    "A05T.npz": "9e79f7e5d83f430d563f0a49195323e3c8cfb7aa7bc8c7f473ebe7503a589dcd",
+    "A06E.npz": "b260c9030ca92303e0a9375290aca354dfa79d38107d9299e85607c9460a3941",
+    "A06T.npz": "ab670146ca20b8d806414eb7c19cb95f5b864d9c335d0cbe82e794127af549c6",
+    "A07E.npz": "3ec6659310933a694968a70cfcf44fb1d5bef9a5520781795097a123087b17af",
+    "A07T.npz": "58d50d64cb02d91e008a31c9c8a8c0442bf3a1113b3bf5dc3f47f181175666c0",
+    "A08E.npz": "d6f577c5a6bba05431ba4c2bdd43b08a35b29f25e553a07a7ea482db271ea9f6",
+    "A08T.npz": "4c43b0a625ac621f160379e9867a36b185e571334f628d17fc8e6597f769a4b3",
+    "A09E.npz": "763a9a52be32f9e49e8119cfcfca776b2f3d7edc20038c762600109b0086c0d7",
+    "A09T.npz": "b33eb019182d13d21900c13c03862c4a1488429a2f1d6d060b6bc80c44b19a31"
+   },
+   "licence": "CC BY-ND 4.0"
+  },
+  "bsnb": {
+   "base": "https://raw.githubusercontent.com/biosignalsnotebooks/biosignalsnotebooks/72b1f053320747683bb9ff123ca180cb1bd47f6a/biosignalsnotebooks/biosignalsnotebooks/notebook_files/osf_files/signal_samples/",
+   "files": {
+    "eeg_sample_closed_open_eyes.h5": "090cde13e3d194e9a2524f9fa7266af57f9a7e05339fa8880e247f06cde54429",
+    "emg_bursts.h5": "32989903d9196e7bf0db1306da56fda787fb6fe35591b06e9b68d040f036d5fb",
+    "emg_fatigue.h5": "fc9accd86328e0c254ad5ae279e5ec633de95bf742f72e1884e080ad3751586d"
+   },
+   "licence": "MIT"
+  },
+  "cap": {
+   "base": "https://raw.githubusercontent.com/MIT-LCP/wfdb-python/86b60db80b9db52920b78aec5933d46ff2dc3145/sample-data/",
+   "files": {
+    "n16.edf": "4e3119e03f58149feb39745fb0f0ca976cecc33ed8bc0366293d3d5fd8ac9766"
+   },
+   "licence": "ODC-BY 1.0"
+  },
+  "emg3dc": {
+   "base": "https://raw.githubusercontent.com/LibEMG/3DCDataset/1af9058237a5d79a883feb2ce61f4d59090288ac/",
+   "files": {
+    "Participant1": "d7f11a764e770a8d5695bd8b978bacae9e755415a2c18e4cca6f28cd371c504f",
+    "Participant10": "2d4481275a80b4cef24e070221649d1a9a31ef663b1e3b2810624c6b07c2c83f",
+    "Participant11": "38a1d1a6845448fdb0806a3d2e29c378b27c7c2e4af0f89864c4c337526c0581",
+    "Participant12": "c34e00f98988178bf4bd61f0234f8c8ca22d9173ea682ffd998569b57df4fa22",
+    "Participant13": "64ee7f600fbfa26e334252c1653d58cd30db740dd34d3135629cf06d2a58990f",
+    "Participant14": "3c501922f8ebf0b8be6161ab50089a1c65e992a66c8d16c660bc0d4ad3e5bf9a",
+    "Participant15": "0cf3f6f47f14b90530ef1f4571518fcd6ecaaebc91aadcefeb46599563b0dcc3",
+    "Participant16": "2da64bf9f8b00c8c27aa0835e05f050598ae4565618721e30029a1b263deea52",
+    "Participant17": "4c3d3b66a115654b8d4af749de5ead4b16423b513f79d59bbc86d1dfe75c8ff8",
+    "Participant18": "a5f9a772c9df03b8c1af6f1cb6c6964ee5eee02ca892997a6953287e5419f20c",
+    "Participant19": "29e20f280375061517464b13eac7e2159c7cb9d48fcafa0979bfabed3455f829",
+    "Participant2": "89d034c54c7ebb80c7b5cd02cb5ec1515fb1e917e2f4f8474f2c7891e29f968c",
+    "Participant20": "e5d44baa9b28dc6ec36000089e71b4f87c4fac4c4c3ee24a3f8065c8d2818d7f",
+    "Participant21": "29e20f280375061517464b13eac7e2159c7cb9d48fcafa0979bfabed3455f829",
+    "Participant22": "93f87f7dedc2c33f6e123efc6d610fa4f005ecacf17b2d426594622411c88505",
+    "Participant3": "18ae60eacfe9e5e856b205c69f6812b8de4d610b6cb179a4ee945496d8e29513",
+    "Participant4": "e5bafd5b504a0e69ce6803f3ab62c215cd2e9441cac8fc5b5d2e81b67ccd6eed",
+    "Participant5": "44a76c8a65e06979e80de0f619af7f72d93ea64647a30a52a09e96dc35d7b32b",
+    "Participant6": "59bd9917a9d56e4f11a478c66cb5ba68449ca9e5908f6ea996f18b09c0a9f361",
+    "Participant7": "e743087a59f494b1a8dba389c7041289f5d68a474120832631eedc13b11e1254",
+    "Participant8": "9fd8509b8b8784b9cd559600956c684f660f40dca45539043591ef14f72d17fc",
+    "Participant9": "a9fb7dc20cb43b86a980655ace54480364e4d1155cae44d659f4de01de879cac"
+   },
+   "licence": "none stated"
+  },
+  "mitdb": {
+   "base": "https://raw.githubusercontent.com/MIT-LCP/wfdb-python/86b60db80b9db52920b78aec5933d46ff2dc3145/sample-data/",
+   "files": {
+    "100.atr": "8d8a5349fb16638ebbf649f1779d12e96d91b736b2aafe59db43719ae583d471",
+    "100.dat": "b2ea3c250e56e48f4b7b90697832b8ecd1afa1e0bb31f2dcfea4ed6e1075a639",
+    "100.hea": "95fbdda0454fffae1a2dab1a5ac53e924ae97691c028cdd3ee82f2446b73c066"
+   },
+   "licence": "ODC-BY 1.0"
+  }
+ }
+}

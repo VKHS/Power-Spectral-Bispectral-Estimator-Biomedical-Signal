@@ -1,0 +1,94 @@
+{
+ "bci2a": {
+  "title": "BCI Competition IV, data set 2a (BNCI Horizon 2020, set 001-2014)",
+  "base": "https://raw.githubusercontent.com/bregydoc/bcidatasetIV2a/9438f69189d9100890f31f4921cfe1a5b00c3ba0/",
+  "licence": "CC BY-ND 4.0",
+  "doi": "10.3389/fnins.2012.00055",
+  "reference": "C. Brunner, R. Leeb, G. R. Mueller-Putz, A. Schloegl, G. Pfurtscheller, BCI Competition 2008, Graz data set A; M. Tangermann et al., Review of the BCI Competition IV, Frontiers in Neuroscience 6 (2012) 55",
+  "files": {
+   "A01T.npz": "b4442c086659447486f097c4c81aeebf1ad61a0174e96056fefff0aad4f0c7ef",
+   "A01E.npz": "a7d256e719909dfbfd4477931f259547faff87848f4ab65f3f6c3406d04e5c0e",
+   "A02T.npz": "2f6dd6e6f39f637dcd392f946d1e865caeb8d2ea26aa7ba1934cb66cb0942760",
+   "A02E.npz": "4aa4fd5408794a063a75a3d54e94ce749de5121162e9b69f3a1ee4289e8349b8",
+   "A03T.npz": "f5b173143984e21bfdefa97d5af54c7c42a3c5c30c405a706cc89ddc164c7fc5",
+   "A03E.npz": "ba08450edf1f011fc616ab6f9b6d813f1a1a68a4cb10d68c44c57771149d2e22",
+   "A04T.npz": "e2ced06b6b5453f589fbf6f58edef0ec0c1c93e49625e0fbc5c04b1e7e1f5a11",
+   "A04E.npz": "f2f03bad19d51cdd4f1d3e6da1524b0c32a2cb61d40456f5d656e9698163ca81",
+   "A05T.npz": "9e79f7e5d83f430d563f0a49195323e3c8cfb7aa7bc8c7f473ebe7503a589dcd",
+   "A05E.npz": "8ac5ad4cf27955112227ccf95461ef4dacbbb9d3cf53397e19c8caf01824fdb1",
+   "A06T.npz": "ab670146ca20b8d806414eb7c19cb95f5b864d9c335d0cbe82e794127af549c6",
+   "A06E.npz": "b260c9030ca92303e0a9375290aca354dfa79d38107d9299e85607c9460a3941",
+   "A07T.npz": "58d50d64cb02d91e008a31c9c8a8c0442bf3a1113b3bf5dc3f47f181175666c0",
+   "A07E.npz": "3ec6659310933a694968a70cfcf44fb1d5bef9a5520781795097a123087b17af",
+   "A08T.npz": "4c43b0a625ac621f160379e9867a36b185e571334f628d17fc8e6597f769a4b3",
+   "A08E.npz": "d6f577c5a6bba05431ba4c2bdd43b08a35b29f25e553a07a7ea482db271ea9f6",
+   "A09T.npz": "b33eb019182d13d21900c13c03862c4a1488429a2f1d6d060b6bc80c44b19a31",
+   "A09E.npz": "763a9a52be32f9e49e8119cfcfca776b2f3d7edc20038c762600109b0086c0d7"
+  }
+ },
+ "cap": {
+  "title": "CAP Sleep Database, record n16",
+  "base": "https://raw.githubusercontent.com/MIT-LCP/wfdb-python/86b60db80b9db52920b78aec5933d46ff2dc3145/sample-data/",
+  "licence": "ODC-BY 1.0",
+  "doi": "10.13026/C2VC79",
+  "reference": "M. G. Terzano et al., Atlas, rules, and recording techniques for the scoring of cyclic alternating pattern (CAP) in human sleep, Sleep Medicine 2 (2001) 537-553",
+  "files": {
+   "n16.edf": "4e3119e03f58149feb39745fb0f0ca976cecc33ed8bc0366293d3d5fd8ac9766"
+  }
+ },
+ "mitdb": {
+  "title": "MIT-BIH Arrhythmia Database, record 100",
+  "base": "https://raw.githubusercontent.com/MIT-LCP/wfdb-python/86b60db80b9db52920b78aec5933d46ff2dc3145/sample-data/",
+  "licence": "ODC-BY 1.0",
+  "doi": "10.13026/C2F305",
+  "reference": "G. B. Moody, R. G. Mark, The impact of the MIT-BIH Arrhythmia Database, IEEE Engineering in Medicine and Biology Magazine 20 (2001) 45-50",
+  "files": {
+   "100.hea": "95fbdda0454fffae1a2dab1a5ac53e924ae97691c028cdd3ee82f2446b73c066",
+   "100.dat": "b2ea3c250e56e48f4b7b90697832b8ecd1afa1e0bb31f2dcfea4ed6e1075a639",
+   "100.atr": "8d8a5349fb16638ebbf649f1779d12e96d91b736b2aafe59db43719ae583d471"
+  }
+ },
+ "bsnb": {
+  "title": "biosignalsnotebooks, sample recordings",
+  "base": "https://raw.githubusercontent.com/biosignalsnotebooks/biosignalsnotebooks/72b1f053320747683bb9ff123ca180cb1bd47f6a/biosignalsnotebooks/biosignalsnotebooks/notebook_files/osf_files/signal_samples/",
+  "licence": "MIT",
+  "doi": "",
+  "reference": "biosignalsnotebooks, Copyright (c) 2018 biosignalsnotebooks (PLUX wireless biosignals)",
+  "files": {
+   "eeg_sample_closed_open_eyes.h5": "090cde13e3d194e9a2524f9fa7266af57f9a7e05339fa8880e247f06cde54429",
+   "emg_fatigue.h5": "fc9accd86328e0c254ad5ae279e5ec633de95bf742f72e1884e080ad3751586d",
+   "emg_bursts.h5": "32989903d9196e7bf0db1306da56fda787fb6fe35591b06e9b68d040f036d5fb"
+  }
+ },
+ "emg3dc": {
+  "title": "3DC data set (3DC armband)",
+  "base": "https://raw.githubusercontent.com/LibEMG/3DCDataset/1af9058237a5d79a883feb2ce61f4d59090288ac/",
+  "licence": "none stated",
+  "doi": "10.1109/TNSRE.2019.2896269",
+  "reference": "U. Cote-Allard et al., Deep learning for electromyographic hand gesture signal classification using transfer learning, IEEE Transactions on Neural Systems and Rehabilitation Engineering 27 (2019) 760-771",
+  "files": {
+   "Participant1": "d7f11a764e770a8d5695bd8b978bacae9e755415a2c18e4cca6f28cd371c504f",
+   "Participant2": "89d034c54c7ebb80c7b5cd02cb5ec1515fb1e917e2f4f8474f2c7891e29f968c",
+   "Participant3": "18ae60eacfe9e5e856b205c69f6812b8de4d610b6cb179a4ee945496d8e29513",
+   "Participant4": "e5bafd5b504a0e69ce6803f3ab62c215cd2e9441cac8fc5b5d2e81b67ccd6eed",
+   "Participant5": "44a76c8a65e06979e80de0f619af7f72d93ea64647a30a52a09e96dc35d7b32b",
+   "Participant6": "59bd9917a9d56e4f11a478c66cb5ba68449ca9e5908f6ea996f18b09c0a9f361",
+   "Participant7": "e743087a59f494b1a8dba389c7041289f5d68a474120832631eedc13b11e1254",
+   "Participant8": "9fd8509b8b8784b9cd559600956c684f660f40dca45539043591ef14f72d17fc",
+   "Participant9": "a9fb7dc20cb43b86a980655ace54480364e4d1155cae44d659f4de01de879cac",
+   "Participant10": "2d4481275a80b4cef24e070221649d1a9a31ef663b1e3b2810624c6b07c2c83f",
+   "Participant11": "38a1d1a6845448fdb0806a3d2e29c378b27c7c2e4af0f89864c4c337526c0581",
+   "Participant12": "c34e00f98988178bf4bd61f0234f8c8ca22d9173ea682ffd998569b57df4fa22",
+   "Participant13": "64ee7f600fbfa26e334252c1653d58cd30db740dd34d3135629cf06d2a58990f",
+   "Participant14": "3c501922f8ebf0b8be6161ab50089a1c65e992a66c8d16c660bc0d4ad3e5bf9a",
+   "Participant15": "0cf3f6f47f14b90530ef1f4571518fcd6ecaaebc91aadcefeb46599563b0dcc3",
+   "Participant16": "2da64bf9f8b00c8c27aa0835e05f050598ae4565618721e30029a1b263deea52",
+   "Participant17": "4c3d3b66a115654b8d4af749de5ead4b16423b513f79d59bbc86d1dfe75c8ff8",
+   "Participant18": "a5f9a772c9df03b8c1af6f1cb6c6964ee5eee02ca892997a6953287e5419f20c",
+   "Participant19": "29e20f280375061517464b13eac7e2159c7cb9d48fcafa0979bfabed3455f829",
+   "Participant20": "e5d44baa9b28dc6ec36000089e71b4f87c4fac4c4c3ee24a3f8065c8d2818d7f",
+   "Participant21": "29e20f280375061517464b13eac7e2159c7cb9d48fcafa0979bfabed3455f829",
+   "Participant22": "93f87f7dedc2c33f6e123efc6d610fa4f005ecacf17b2d426594622411c88505"
+  }
+ }
+}

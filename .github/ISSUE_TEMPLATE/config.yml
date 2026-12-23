@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: The article behind the repository
+    url: https://doi.org/10.1016/j.vlsi.2024.102241
+    about: Integration, the VLSI Journal 99 (2024) 102241

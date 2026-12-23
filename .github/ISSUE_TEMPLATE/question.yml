@@ -1,0 +1,11 @@
+name: Question
+description: About the method, the code, the Verilog or a result
+labels: [question]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: What would you like to know?
+      description: The page, file or figure that it is about helps to answer quickly.
+    validations:
+      required: true

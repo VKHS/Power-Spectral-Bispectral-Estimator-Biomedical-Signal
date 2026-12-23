@@ -1,31 +1,6 @@
 
 12. Printing statistics.
 
-=== $paramod$10a9801b650e8a8dd4878ebda7c8c3cc9a1b0403\bispectrum_engine ===
-
-   Number of wires:                893
-   Number of wire bits:           4926
-   Number of public wires:          50
-   Number of public wire bits:     844
-   Number of memories:               0
-   Number of memory bits:            0
-   Number of processes:              0
-   Number of cells:               1739
-     $paramod$6b466259be7f5e3e0744a067f244514134ca06f5\ram_1r1w      2
-     $paramod$ed628bf2ffa57c20e0208062afef51310ad13e3c\ram_1r1w      2
-     CARRY4                         98
-     DSP48E1                        10
-     FDCE                          377
-     INV                           395
-     LUT2                          208
-     LUT3                          190
-     LUT4                          132
-     LUT5                           72
-     LUT6                          250
-     MUXF7                           3
-
-   Estimated number of LCs:        644
-
 === $paramod$20faf4220476f55f1384ee0ff31a8a2abece211d\ram_1r1w ===
 
    Number of wires:                 12
@@ -96,10 +71,35 @@
 
    Estimated number of LCs:          0
 
+=== $paramod$a20cb468016caad9e90393855948cddce0de93be\bispectrum_engine ===
+
+   Number of wires:                878
+   Number of wire bits:           4947
+   Number of public wires:          50
+   Number of public wire bits:     844
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:               1789
+     $paramod$6b466259be7f5e3e0744a067f244514134ca06f5\ram_1r1w      2
+     $paramod$ed628bf2ffa57c20e0208062afef51310ad13e3c\ram_1r1w      2
+     CARRY4                         98
+     DSP48E1                        10
+     FDCE                          377
+     INV                           395
+     LUT2                          240
+     LUT3                          287
+     LUT4                          149
+     LUT5                           73
+     LUT6                          153
+     MUXF7                           3
+
+   Estimated number of LCs:        662
+
 === $paramod$ac6a54950ac84fee1c9bca943108e38595125f60\cru_rotate ===
 
-   Number of wires:                144
-   Number of wire bits:           2199
+   Number of wires:                127
+   Number of wire bits:           2180
    Number of public wires:          31
    Number of public wire bits:     562
    Number of memories:               0
@@ -125,8 +125,8 @@
 
 === $paramod$ac6a54950ac84fee1c9bca943108e38595125f60\fft512_mem ===
 
-   Number of wires:                757
-   Number of wire bits:           4340
+   Number of wires:                759
+   Number of wire bits:           4345
    Number of public wires:         192
    Number of public wire bits:    2053
    Number of memories:               0
@@ -243,8 +243,8 @@
    Number of memory bits:            0
    Number of processes:              0
    Number of cells:                149
-     $paramod$10a9801b650e8a8dd4878ebda7c8c3cc9a1b0403\bispectrum_engine      1
      $paramod$20faf4220476f55f1384ee0ff31a8a2abece211d\ram_1r1w      1
+     $paramod$a20cb468016caad9e90393855948cddce0de93be\bispectrum_engine      1
      $paramod$ac6a54950ac84fee1c9bca943108e38595125f60\fft512_mem      1
      BUFG                            1
      CARRY4                          6
@@ -278,10 +278,10 @@
 === design hierarchy ===
 
    bt_bispectrum_top                 1
-     $paramod$10a9801b650e8a8dd4878ebda7c8c3cc9a1b0403\bispectrum_engine      1
+     $paramod$20faf4220476f55f1384ee0ff31a8a2abece211d\ram_1r1w      1
+     $paramod$a20cb468016caad9e90393855948cddce0de93be\bispectrum_engine      1
        $paramod$6b466259be7f5e3e0744a067f244514134ca06f5\ram_1r1w      2
        $paramod$ed628bf2ffa57c20e0208062afef51310ad13e3c\ram_1r1w      2
-     $paramod$20faf4220476f55f1384ee0ff31a8a2abece211d\ram_1r1w      1
      $paramod$ac6a54950ac84fee1c9bca943108e38595125f60\fft512_mem      1
        $paramod$475a8a3781daedd706d35a8b2822cdd8fcefe962\delay_line      1
        $paramod$94fbe6f4245241a217ad6ef65181facf45a28b33\delay_line      1
@@ -293,14 +293,14 @@
          $paramod$f1c92cace0fdc9b3aba7ce8d62fda0a138089d1a\delay_line      1
        $paramod$c9929c63bbf4ea1e05231fef1b033468ff6f7a01\ram_1r1w      8
 
-   Number of wires:               5325
-   Number of wire bits:          44685
+   Number of wires:               5142
+   Number of wire bits:          44521
    Number of public wires:         743
    Number of public wire bits:   12574
    Number of memories:               0
    Number of memory bits:            0
    Number of processes:              0
-   Number of cells:              13278
+   Number of cells:              13328
      BUFG                            1
      CARRY4                       1082
      DSP48E1                        92
@@ -309,16 +309,16 @@
      FDRE                         1370
      FDSE                          300
      INV                          1939
-     LUT2                          932
-     LUT3                         1496
-     LUT4                          683
-     LUT5                          517
-     LUT6                         2989
+     LUT2                          964
+     LUT3                         1593
+     LUT4                          700
+     LUT5                          518
+     LUT6                         2892
      MUXF7                         703
      MUXF8                         350
      RAM64M                         88
      RAMB18E1                        9
      SRL16E                        291
 
-   Estimated number of LCs:       5685
+   Estimated number of LCs:       5703
 

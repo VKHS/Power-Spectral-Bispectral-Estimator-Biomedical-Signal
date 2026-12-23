@@ -1,0 +1,7 @@
+eeg_eyes 1 1000 242031
+eeg_eyes.dat 16 917.28555(0)/uV 16 0 4666 11392 0 CH1
+# EEG while the eyes are closed and open in turn (complete recording)
+# samples 0 to 242030 of eeg_sample_closed_open_eyes.h5
+# source: biosignalsnotebooks, sample recordings
+# licence: MIT
+# reference: biosignalsnotebooks, Copyright (c) 2018 biosignalsnotebooks (PLUX wireless biosignals)

@@ -14,6 +14,7 @@ from pathlib import Path
 
 import matplotlib
 import mpl_toolkits
+import numpy as np
 
 
 def _toolkits_of_this_matplotlib() -> None:
@@ -92,6 +93,11 @@ def style_axes(ax, grid=True):
     if grid:
         ax.grid(True, color=GRID, linewidth=0.6)
         ax.set_axisbelow(True)
+
+
+def fill_between(ax, x, y1, y2=0.0, **kw):
+    """``ax.fill_between``; matplotlib 3.6.0 fails if ``where`` is left out."""
+    return ax.fill_between(x, y1, y2, where=np.ones(len(x), dtype=bool), **kw)
 
 
 #: matplotlib names clip paths after their content since 3.10, before that after their address in memory

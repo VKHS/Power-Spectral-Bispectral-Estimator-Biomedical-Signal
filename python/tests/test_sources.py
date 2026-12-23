@@ -79,7 +79,7 @@ def test_the_versions_are_the_same_everywhere():
 
 
 def test_the_commands_of_the_quick_start_exist():
-    start = README.split("## Quick start", 1)[1].split("\n## ", 1)[0]
+    start = README.split("## Work on the repository", 1)[1].split("\n## ", 1)[0]
     makefile = (ROOT / "Makefile").read_text(encoding="utf-8")
     phony = set(re.search(r"(?m)^\.PHONY:(.*)$", makefile).group(1).split())
     named = re.findall(r"(?m)^make (\w+)", start)

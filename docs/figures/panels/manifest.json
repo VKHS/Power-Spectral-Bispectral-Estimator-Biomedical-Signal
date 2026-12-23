@@ -392,6 +392,160 @@
   "height": 569
  },
  {
+  "file": "docs/figures/panels/fig54_eeg3.png",
+  "source": "docs/figures/fig54_recordings.png",
+  "caption": "`fig54` EEG-3 (BCI Competition IV, data set 2a, electrode C3): the record and its PSD, 12-bit hardware model against double precision",
+  "width": 822,
+  "height": 678
+ },
+ {
+  "file": "docs/figures/panels/fig54_eog2.png",
+  "source": "docs/figures/fig54_recordings.png",
+  "caption": "`fig54` EOG-2 (BCI Competition IV, data set 2a): eye movements and their PSD",
+  "width": 828,
+  "height": 678
+ },
+ {
+  "file": "docs/figures/panels/fig54_emg1.png",
+  "source": "docs/figures/fig54_recordings.png",
+  "caption": "`fig54` EMG-1 (biosignalsnotebooks): a contraction of the biceps and its PSD",
+  "width": 830,
+  "height": 678
+ },
+ {
+  "file": "docs/figures/panels/fig54_ecg1.png",
+  "source": "docs/figures/fig54_recordings.png",
+  "caption": "`fig54` ECG-1 (MIT-BIH Arrhythmia Database, record 100): the first 14 heartbeats and their PSD",
+  "width": 826,
+  "height": 678
+ },
+ {
+  "file": "docs/figures/panels/fig55_a_accuracy.png",
+  "source": "docs/figures/fig55_accuracy.png",
+  "caption": "`fig55` (a): SQNR of the power spectrum on 5907 recorded signals; coloured: 12-bit words, white: 10-bit words, hollow diamonds: the paper's Table 8 (its own excerpts, WL = 10)",
+  "width": 754,
+  "height": 722
+ },
+ {
+  "file": "docs/figures/panels/fig56_a_spectrogram.png",
+  "source": "docs/figures/fig56_eyes.png",
+  "caption": "`fig56` (a): four minutes of EEG as the 12-bit hardware sees them: the alpha rhythm near 11 Hz comes when the eyes close",
+  "width": 854,
+  "height": 406
+ },
+ {
+  "file": "docs/figures/panels/fig56_b_alpha.png",
+  "source": "docs/figures/fig56_eyes.png",
+  "caption": "`fig56` (b): alpha power, record by record, 12-bit hardware model against double precision",
+  "width": 816,
+  "height": 470
+ },
+ {
+  "file": "docs/figures/panels/fig57_a_maps.png",
+  "source": "docs/figures/fig57_imagery.png",
+  "caption": "`fig57` (a): 8 to 12 Hz power while nine people imagine a movement, against the other three movements, 12-bit hardware model: the side opposite to the hand goes down",
+  "width": 866,
+  "height": 788
+ },
+ {
+  "file": "docs/figures/panels/fig57_b_people.png",
+  "source": "docs/figures/fig57_imagery.png",
+  "caption": "`fig57` (b): imagined movements recognised, person by person (four classes, dashed: chance)",
+  "width": 694,
+  "height": 522
+ },
+ {
+  "file": "docs/figures/panels/fig58_c_bicoherence.png",
+  "source": "docs/figures/fig58_mu_coupling.png",
+  "caption": "`fig58` (c): squared bicoherence of one session at electrode C3, 12-bit engine: the mu rhythm near 11.5 Hz is locked to its double and its triple",
+  "width": 702,
+  "height": 610
+ },
+ {
+  "file": "docs/figures/panels/fig58_e_heads.png",
+  "source": "docs/figures/fig58_mu_coupling.png",
+  "caption": "`fig58` (e): where the mu rhythm is locked to its double, all nine people; every map from 0 to its largest value",
+  "width": 835,
+  "height": 912
+ },
+ {
+  "file": "docs/figures/panels/fig59_a_night.png",
+  "source": "docs/figures/fig59_sleep.png",
+  "caption": "`fig59` (a): one night of sleep, 8.5 hours, spectrogram from the integers of the 12-bit hardware model",
+  "width": 860,
+  "height": 444
+ },
+ {
+  "file": "docs/figures/panels/fig59_b_bands.png",
+  "source": "docs/figures/fig59_sleep.png",
+  "caption": "`fig59` (b): slow waves (delta) and spindles (sigma) through the night, 12-bit hardware model against double precision",
+  "width": 803,
+  "height": 470
+ },
+ {
+  "file": "docs/figures/panels/fig60_a_recording.png",
+  "source": "docs/figures/fig60_muscle_fatigue.png",
+  "caption": "`fig60` (a): EMG of a biceps over 30 contractions until it tires",
+  "width": 836,
+  "height": 402
+ },
+ {
+  "file": "docs/figures/panels/fig60_c_median.png",
+  "source": "docs/figures/fig60_muscle_fatigue.png",
+  "caption": "`fig60` (c): the median frequency of the EMG falls as the muscle tires",
+  "width": 770,
+  "height": 542
+ },
+ {
+  "file": "docs/figures/panels/fig61_b_confusion.png",
+  "source": "docs/figures/fig61_gestures.png",
+  "caption": "`fig61` (b): eleven gestures of the hand recognised from the 12-bit spectra of ten EMG channels, 21 people, % of each row",
+  "width": 767,
+  "height": 722
+ },
+ {
+  "file": "docs/figures/panels/fig61_d_wordlength.png",
+  "source": "docs/figures/fig61_gestures.png",
+  "caption": "`fig61` (d): gestures recognised against the word length",
+  "width": 749,
+  "height": 482
+ },
+ {
+  "file": "docs/figures/panels/fig62_b_spectrum.png",
+  "source": "docs/figures/fig62_heartbeat.png",
+  "caption": "`fig62` (b): 23 seconds of ECG: the heartbeat is a comb of lines; ticks on top: multiples of the heart rate",
+  "width": 828,
+  "height": 442
+ },
+ {
+  "file": "docs/figures/panels/fig62_c_heart_rate.png",
+  "source": "docs/figures/fig62_heartbeat.png",
+  "caption": "`fig62` (c): heart rate read from the 12-bit spectrum against the annotated heartbeats, 30 minutes",
+  "width": 812,
+  "height": 450
+ },
+ {
+  "file": "docs/figures/panels/fig62_d_bispectrum.png",
+  "source": "docs/figures/fig62_heartbeat.png",
+  "caption": "`fig62` (d): bispectrum of 3.8 minutes of ECG, 12-bit engine: every pair of harmonics is locked",
+  "width": 708,
+  "height": 622
+ },
+ {
+  "file": "docs/figures/panels/fig63_b_gain.png",
+  "source": "docs/figures/fig63_rtl_recordings.png",
+  "caption": "`fig63` (b): the bispectrum of 78 s of EEG from the 12-bit Verilog, without and with the gain; the ring marks the coupling of the mu rhythm",
+  "width": 873,
+  "height": 396
+ },
+ {
+  "file": "docs/figures/panels/fig63_c_sqnr.png",
+  "source": "docs/figures/fig63_rtl_recordings.png",
+  "caption": "`fig63` (c): SQNR of the bispectrum of the ten signals at 10, 12 and 16 bits; open: without the gain, filled: with it",
+  "width": 804,
+  "height": 530
+ },
+ {
   "file": "docs/paper_figures/panels/paperfig18_a_signal.jpg",
   "source": "docs/paper_figures/paperfig18_psd_eeg1.jpg",
   "caption": "Paper Fig. 18: the recorded EEG-1 signal",

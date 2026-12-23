@@ -349,8 +349,8 @@ def test_the_sheets_exist_and_are_catalogued_and_shown():
         assert f"| `{stem}` |" in catalogue
         assert f"](docs/figures/{stem}.png)\\\n`{short}` " in README, short
         assert GUIDE.count(f"](figures/{stem}.png)") == 1, short
-    assert len(list(figs.glob("fig*.png"))) == 53 and "Fifty-three sheets" in catalogue and "Fifty-three figure sheets" in README
-    assert "The 53 sheets in `docs/figures/`" in README and "make_paper_figures.py" in (ROOT / "Makefile").read_text(encoding="utf-8")
+    assert len(list(figs.glob("fig*.png"))) == 63 and "Sixty-three sheets" in catalogue and "Sixty-three figure sheets" in README
+    assert "The 63 sheets in `docs/figures/`" in README and "make_paper_figures.py" in (ROOT / "Makefile").read_text(encoding="utf-8")
 
 
 def test_the_stored_sheets_carry_the_words_the_script_draws(words):

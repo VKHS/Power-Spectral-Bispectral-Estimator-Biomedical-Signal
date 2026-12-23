@@ -3,10 +3,13 @@
 // Reference (sequential) microarchitecture, bit-exact with btpsd.bispectrum.bispectrum_fixed.  One 512-sample frame
 // spectrum F (scale 1/512) is read from an fft512_mem unload port.
 //
-//   window    Fw(k) = sat(round(sum_d W(d) F(k-d) / 2^WIN_FRAC)),  d = -2..2, indices modulo 512, for k = 0 .. 2*MAXB-1
+//   window    Fw(k) = sat(round(sum_d W(d) F(k-d) / 2^(WIN_FRAC-GAIN))),  d = -2..2, indices modulo 512, for k = 0 .. 2*MAXB-1
 //   product   P12 = round(Fw(f1) * Fw(f2) / 2^(WL-1))   (complex, real and imaginary part rounded separately)
 //   triple    T = P12 * conj(Fw((f1 + f2) mod 512))      (exact)
 //   accumulate  ACC[f1][f2] += T   over frames, f1, f2 = 0 .. MAXB-1;     result = round(ACC / 2^avg_shift)
+//
+// GAIN (0 .. WIN_FRAC-1) multiplies the windowed spectrum by 2^GAIN: the words of a recorded signal are small after the
+// scaling by 1/512, and P12 would round most of their products to zero.  Choose the largest value that does not saturate.
 //
 // The windowed spectrum is kept in two identical RAMs so that Fw(f2) and Fw(f1 + f2) are read in the same cycle.
 // One (f1, f2) pair takes four cycles; MAXB = 2**LOGB.  The long multiply-accumulate chains are not pipelined
@@ -21,6 +24,7 @@ module bispectrum_engine #(
     parameter WL    = 12,
     parameter ROUND = 1,
     parameter LOGB  = 5,
+    parameter GAIN  = 0,
     parameter BACCW = 2 * WL + 10,
     parameter signed [15:0] WM2 = `WIN_HANN_M2,
     parameter signed [15:0] WM1 = `WIN_HANN_M1,
@@ -45,6 +49,7 @@ module bispectrum_engine #(
     localparam MAXB  = 1 << LOGB;
     localparam NBINS = 2 * MAXB;
     localparam SHP   = WL - 1;
+    localparam SHW   = `WIN_FRAC - GAIN;
     localparam signed [WL+19:0] MAXV = (1 <<< (WL - 1)) - 1;
     localparam signed [WL+19:0] MINV = -(1 <<< (WL - 1));
 
@@ -101,8 +106,8 @@ module bispectrum_engine #(
         input signed [WL+19:0] v;
         reg signed [WL+19:0]   tv;
         begin
-            tv = ROUND ? (v + (1 <<< (`WIN_FRAC - 1))) : v;
-            tv = tv >>> `WIN_FRAC;
+            tv = ROUND ? (v + (1 <<< (SHW - 1))) : v;
+            tv = tv >>> SHW;
             if (tv > MAXV)      rsat_win = MAXV[WL-1:0];
             else if (tv < MINV) rsat_win = MINV[WL-1:0];
             else                rsat_win = tv[WL-1:0];

@@ -33,7 +33,8 @@ in `tb/` (`tb_bt_psd_mc.v`, `tb_sig_gen.v`, `tb_bt_psd_selftest.v`); see `docs/M
 
 Parameters worth knowing: `WL` (data word length; the top levels are verified for 10, 12, 14 and 16, the blocks at 16),
 `ROUND` (1: round half up, 0: truncate), `ACCW` / `BACCW` (accumulator widths; worst-case bounds in
-`docs/ARCHITECTURE.md`), `LOGB` (bispectrum bins per axis `2**LOGB`, at most 8), `SQ_SERIAL` (serial squarer).
+`docs/ARCHITECTURE.md`), `LOGB` (bispectrum bins per axis `2**LOGB`, at most 8), `GAIN` (bispectrum: the windowed
+spectrum times `2**GAIN`, 0 to 9; recorded signals need 2 to 6, see `docs/RECORDINGS.md`), `SQ_SERIAL` (serial squarer).
 The window defaults to Hann; the taps of the other windows are available as `WIN_RECT_*`, `WIN_HAMMING_*`,
 `WIN_BLACKMAN_*` and are passed as parameters (all four are covered by the matrix).
 

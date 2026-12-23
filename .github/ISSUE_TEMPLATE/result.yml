@@ -1,0 +1,21 @@
+name: A result of your own
+description: A board, a recording, a port, a comparison
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What did you do?
+    validations:
+      required: true
+  - type: textarea
+    id: numbers
+    attributes:
+      label: What came out?
+      description: Numbers with their units and tools with their versions; pictures are welcome. For a recording, name its source and licence.
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Where can it be found?
+      placeholder: link to your fork, file or paper

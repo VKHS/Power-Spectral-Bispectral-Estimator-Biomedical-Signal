@@ -42,6 +42,8 @@ __all__ = [
     "psd_exact_welch",
     "psd_float_fd",
     "psd_fixed",
+    "psd_exact_many",
+    "psd_fixed_many",
     "hw_power_scale",
     "chunk_view",
 ]
@@ -235,3 +237,44 @@ def psd_fixed(x, cfg: HwConfig | None = None, quantize: bool = True) -> PsdResul
         X_im=Wi,
         squarer_cycles=int(cyc.sum()),
     )
+
+
+# ---------------------------------------------------------------------------
+# many records of the same length
+# ---------------------------------------------------------------------------
+def psd_exact_many(x, window: str = "hann") -> np.ndarray:
+    """:func:`psd_exact_welch` of every row of ``x``: ``(records, samples)`` -> ``(records, 1024)``."""
+    from .windows import window as window_samples
+
+    x = np.asarray(x, dtype=float)
+    S = x.shape[1] // CH - 1
+    if S < 1:
+        raise ValueError("need at least two 512-sample chunks")
+    w = window_samples(window, SEG, periodic=True)
+    acc = np.zeros((x.shape[0], SEG))
+    for s in range(S):
+        acc += np.abs(np.fft.fft(x[:, s * CH:s * CH + SEG] * w, axis=1)) ** 2
+    return acc / S / SEG
+
+
+def psd_fixed_many(x, cfg: HwConfig | None = None) -> tuple[np.ndarray, float]:
+    """:func:`psd_fixed` of every row of ``x``: the integers ``(records, 1024)`` and the factor to the scale of the reference."""
+    cfg = cfg or HwConfig()
+    x = np.asarray(x, dtype=float)
+    R, C = x.shape[0], x.shape[1] // CH
+    S = C - 1
+    if S < 1:
+        raise ValueError("need at least two 512-sample chunks")
+    rom = default_rom(cfg.rom_tol)
+    shift = int(np.ceil(np.log2(S))) if cfg.avg_shift is None else cfg.avg_shift
+    out = np.empty((R, SEG), dtype=np.int64)
+    step = max(1, 256 // C)  # records per pass: the arrays then stay inside the processor's cache
+    for a in range(0, R, step):
+        re, _ = to_fixed(x[a:a + step, :C * CH], cfg.wl, cfg.rounding)
+        n = re.shape[0]
+        ch = re.reshape(-1, CH)
+        Ar, Ai = (v.reshape(n, C, CH) for v in r8fft_fixed(ch, np.zeros_like(ch), rom, cfg.wl, cfg.rounding))
+        Xr, Xi = _merge_fixed(*(v.reshape(-1, CH) for v in (Ar[:, :-1], Ai[:, :-1], Ar[:, 1:], Ai[:, 1:])), cfg)
+        Wr, Wi = _window_fixed(Xr, Xi, cfg)
+        out[a:a + n] = rshift((Wr * Wr + Wi * Wi).reshape(n, S, SEG).sum(axis=1), shift, cfg.rounding)
+    return out, hw_power_scale(cfg.wl, S, shift)

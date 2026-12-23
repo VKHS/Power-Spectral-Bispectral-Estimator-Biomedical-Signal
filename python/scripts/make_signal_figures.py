@@ -14,7 +14,7 @@ from _common import FIGS, RESULTS
 from _figdata import PSD_EXAMPLE_HEADER, psd_example_rows, psd_examples
 from _sheet import PAPER, card, labels, legend
 from btpsd.estimator import HwConfig
-from btpsd.viz import GRID, INK, INK2, MUTED, PAL, Diagram, tint
+from btpsd.viz import GRID, INK, INK2, MUTED, PAL, Diagram, fill_between, tint
 from btpsd.windows import TABLE4_SIGNIFICANT_TAPS, kernel_exactness, window, window_metrics
 
 BLUE, ORANGE, AQUA, VIOLET = PAL["blue"], PAL["orange"], PAL["aqua"], PAL["violet"]
@@ -55,7 +55,7 @@ def fig21_window_responses():
         # ---- impulse response ---------------------------------------------------------------------------------------
         w = window(name, L)
         ax = D.inset(x0 + 7.0, 96.6, 26.0, 16.0, fs=4.4)
-        ax.fill_between(n, w, color=tint(col, 0.82), lw=0)
+        fill_between(ax, n, w, color=tint(col, 0.82), lw=0)
         ax.plot(n, w, color=col, lw=1.0)
         ax.set_xlim(0, L - 1)
         ax.set_ylim(0, 1.1)

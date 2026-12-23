@@ -1,3 +1,6 @@
 # Every file is checked out byte for byte as it is stored, on Windows as well: results/ and data/ carry SHA-256 checksums,
 # and the smoke test compares generated files with the stored ones.
 * -text
+# the language bar of GitHub shows the sources, not generated pages and notebooks
+*.ipynb linguist-documentation
+docs/demo/index.html linguist-generated
