@@ -1,4 +1,4 @@
-"""The configuration matrix of the RTL simulation: what is run, how it is generated, and what the CI run found."""
+"""The configuration matrix of the RTL simulation: what is run, how it is generated, and what the stored run found."""
 import csv
 import json
 import math
@@ -108,7 +108,7 @@ def test_the_segment_runs_reach_every_part_of_the_average():
     assert d["S"] == 1 and d["avg_shift"] == 0 and np.abs(d["x"]).max() >= 2047  # the shortest record reaches full scale, too
 
 
-@pytest.mark.skipif(not (RESULTS / "rtl_config_matrix.csv").exists(), reason="no CI matrix result stored")
+@pytest.mark.skipif(not (RESULTS / "rtl_config_matrix.csv").exists(), reason="no matrix result stored")
 def test_stored_matrix_result_is_the_full_matrix_and_passes():
     rows = list(csv.DictReader((RESULTS / "rtl_config_matrix.csv").read_text(encoding="utf-8").splitlines()))
     assert [r["tag"] for r in rows] == [c.tag for c in M.configurations()]
@@ -120,4 +120,4 @@ def test_stored_matrix_result_is_the_full_matrix_and_passes():
         # the clamp of the half difference can only fire with rounding, and the vectors are made to reach it
         assert (int(r["model_clamped_diffs"]) > 0) == bool(c.rnd)
     prov = json.loads((RESULTS / "rtl_config_matrix_provenance.json").read_text(encoding="utf-8"))
-    assert prov["configurations"] == prov["passed"] == len(rows)
+    assert prov["configurations"] == prov["passed"] == len(rows) and prov["simulator"].startswith("Icarus Verilog version ")

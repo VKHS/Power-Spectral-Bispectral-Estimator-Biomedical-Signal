@@ -12,6 +12,9 @@ make check        # tests of the model and structural check of the Verilog, abou
 make smoke        # the whole repository at a glance
 ```
 
+Without installing anything: open your fork in GitHub Codespaces (*Code*, *Codespaces*). It starts in the frozen environment of
+[`reproduce/`](REPRODUCE.md), with every tool of the table below.
+
 Other tools are needed only for the part they belong to:
 
 | Tool | For | Target |
@@ -26,8 +29,9 @@ In a fork, GitHub runs all checks on every push once you allow Actions in the *A
 
 1. **The Python model defines the words.** The Verilog and the JavaScript have to give the same integers. A change of the arithmetic starts in
    `python/btpsd`, goes on to `rtl/` and `web/estimator.js`, and ends with new golden vectors (`make vectors`).
-2. **Every number comes out of a script.** Tables, figures and the numbers in the text are generated or tested. Generated files are committed; change the
-   script, run it, and commit both. `make compare` tells whether they still agree.
+2. **Every number comes out of a script.** Tables, figures and the numbers in the text are generated or tested. Generated files are committed.
+   `make reproduce` computes all of them again in a copy and says which ones your change touches; `make reproduce ARGS=--update` takes them over. A new
+   script gets a line in `python/scripts/_steps.py`. [`REPRODUCE.md`](REPRODUCE.md) explains it.
 3. **Values keep their origin.** Numbers of the paper are marked *paper*, projections are marked as such, and neither is mixed with measurements.
 4. **Recordings keep their licence.** A new source goes into `data/recordings/sources.json` with a fixed version, the SHA-256 of its files and its
    licence; an excerpt goes into the repository only if the licence allows it.

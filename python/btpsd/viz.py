@@ -7,6 +7,7 @@ tokens, never the series colour.  Diagrams are drawn in 'drawing units' of 0.086
 from __future__ import annotations
 
 import hashlib
+import io
 import re
 import sys
 from dataclasses import dataclass
@@ -15,6 +16,8 @@ from pathlib import Path
 import matplotlib
 import mpl_toolkits
 import numpy as np
+
+from .compare import same_picture
 
 
 def _toolkits_of_this_matplotlib() -> None:
@@ -55,7 +58,15 @@ def _fonts() -> list[str]:
     return ["Inter", "DejaVu Sans"] if "Inter" in known else ["DejaVu Sans"]
 
 
-plt.rcParams["font.family"] = _fonts()
+#: What the drawings take from matplotlib's settings beyond its defaults.  It is stated here, and everything else goes back to the
+#: defaults first, so that a ``matplotlibrc`` of the user or of the machine changes no figure.
+matplotlib.rcdefaults()
+plt.rcParams.update({
+    "font.family": _fonts(),
+    "text.hinting": "no_hinting",  # the outlines of the typeface as they are: the same letters at every size
+    "figure.dpi": 200,             # also the resolution of the colour maps inside the SVG files
+    "svg.hashsalt": "bt-psd-bispectrum-estimator",  # reproducible ids: regenerating a figure changes the SVG only if the figure changed
+})
 
 PAL = {
     "blue": "#2a78d6", "orange": "#eb6834", "aqua": "#1baf7a", "yellow": "#eda100",
@@ -121,18 +132,29 @@ def stable_clip_ids(svg: str) -> str:
     return re.sub(r"url\(#([^)]+)\)", lambda m: f"url(#{new.get(m.group(1), m.group(1))})", svg)
 
 
+def write_picture(path: Path, data: bytes) -> None:
+    """Write a picture, unless the file already holds the same drawing in another compression (it depends on the version of Pillow)."""
+    path = Path(path)
+    if not (path.is_file() and same_picture(path.name, path.read_bytes(), data)):
+        path.write_bytes(data)
+
+
+def render(fig, form: str, **kw) -> bytes:
+    """The figure as the bytes of an SVG or PNG file that depends on nothing but the drawing."""
+    out = io.BytesIO()
+    fig.savefig(out, format=form, **({"metadata": {"Date": None}} if form == "svg" else {}), **kw)
+    data = out.getvalue()
+    return stable_clip_ids(data.decode("utf-8")).encode("utf-8") if form == "svg" and not STABLE_CLIP_IDS else data
+
+
 def savefig(fig, path_stem: Path, dpi: int = 200):
     path_stem = Path(path_stem)
     path_stem.parent.mkdir(parents=True, exist_ok=True)
-    svg = path_stem.with_suffix(".svg")
-    fig.savefig(svg, facecolor=SURF, metadata={"Date": None})
-    if not STABLE_CLIP_IDS:
-        svg.write_text(stable_clip_ids(svg.read_text(encoding="utf-8")), encoding="utf-8")
-    fig.savefig(path_stem.with_suffix(".png"), dpi=dpi, facecolor=SURF)
+    write_picture(path_stem.with_suffix(".svg"), render(fig, "svg", facecolor=SURF))
+    write_picture(path_stem.with_suffix(".png"), render(fig, "png", dpi=dpi, facecolor=SURF))
     plt.close(fig)
 
 
-plt.rcParams["svg.hashsalt"] = "bt-psd-bispectrum-estimator"  # reproducible ids: regenerating a figure changes the SVG only if the figure changed
 UNIT = 0.086  # inches per drawing unit
 
 #: When set, ``Diagram.save`` hands the finished sheet to ``SAVE_HOOK(diagram, stem)`` and writes nothing;

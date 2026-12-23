@@ -3,23 +3,33 @@
 # and a C compiler (on Ubuntu 24.04: apt install yosys nextpnr-ecp5 iverilog gcc), `make verilator` needs Verilator and g++.
 PY ?= python3
 HW = PYTHONPATH=python $(PY) python/scripts
+# make reproduce: model (default), verilog, hardware, recordings, tests, or all; more options in ARGS
+PARTS ?= model
+OUT ?= reproduction
+IMAGE ?= btpsd-reproduce
+# BUILD=no takes the image that Docker already has (docker load), instead of building it
+BUILD ?= yes
 
-.PHONY: help test lint strict smoke sim verilator matrix segments vectors experiments figures demo compare check hw hw-synth hw-pnr hw-gatesim hw-cycles hw-activity hw-xbar hos synthetic recordings recordings-fetch recordings-check
+.PHONY: help reproduce container reproduce-container test lint strict smoke sim traces verilator matrix segments vectors experiments figures demo compare check hw hw-synth hw-pnr hw-gatesim hw-cycles hw-activity hw-xbar hos synthetic recordings recordings-fetch recordings-check
 
 help:
+	@echo "reproduce    computes and draws everything again in a clean copy and compares it with the stored files, file by file (PARTS=model: about six minutes;"
+	@echo "             PARTS=verilog, hardware, recordings, tests or all; report in reproduction/report.md; see REPRODUCE.md)"
+	@echo "reproduce-container   the same in the frozen environment of reproduce/ (needs Docker)"
 	@echo "test         unit tests of the Python model and of the RTL transliteration"
 	@echo "lint         structural check of the Verilog sources"
 	@echo "strict       the Verilog sources through slang, a strict language front end (pip install pyslang)"
 	@echo "smoke        check of the whole repository: files, generated sources, vectors, models, higher-order spectra, synthetic data set, the paper's register tables and Fig. 17, Model Composer pack, lint, figures (about 15 s); with iverilog installed the testbenches add about 4 minutes"
 	@echo "sim          RTL testbenches with Icarus Verilog (needs the golden vectors in sim/vectors)"
+	@echo "traces       the same, and their cycle traces and counts as results/rtl_*.csv"
 	@echo "verilator    the same testbenches in a second simulator, and both logs compared line by line (Verilator 5.020 or newer, a C++ compiler)"
 	@echo "matrix       RTL against the model for 25 word-length, window, rounding and squarer variants (Icarus Verilog)"
 	@echo "segments     RTL against the model with 1, 2, 4 and 9 segments, rounding and truncation (Icarus Verilog, about five minutes)"
-	@echo "vectors      regenerate rtl/cru_rom.v, rtl/btpsd_consts.vh and sim/vectors/*"
+	@echo "vectors      regenerate rtl/cru_rom.v, rtl/btpsd_consts.vh, sim/vectors/*, the generated files of modelcomposer/ and the ROM tables in data/"
 	@echo "experiments  regenerate results/*.csv (about half a minute)"
 	@echo "figures      regenerate docs/figures/* (63 sheets; fig19, fig20, fig23, fig31, fig32 to fig36 and fig38 to fig63 read results/ or data/), the README's large single plots and tags"
 	@echo "demo         the interactive page docs/demo/index.html from web/ and data/recordings"
-	@echo "compare      are the generated files what the commit holds, up to the last printed digit (after vectors synthetic experiments hos figures)"
+	@echo "compare      are the files that you have just generated here what the commit holds (after vectors synthetic experiments hos figures)"
 	@echo "check        test + lint"
 	@echo "hw           all hardware runs below, in order (about two hours on two cores; results/hw_*.csv, results/hw/)"
 	@echo "hw-synth     Yosys synth_xilinx of 23 configurations, resources per block (about seven minutes)"
@@ -33,6 +43,19 @@ help:
 	@echo "recordings-check  the experiments on public recordings, a subset (fetches 80 MB), compared with results/rec_*.csv (a few minutes)"
 	@echo "recordings-fetch  the complete recordings (about 1 GB) into data/recordings/download, checked by their SHA-256"
 	@echo "recordings   all experiments on them, both top levels on the excerpts, fig54 to fig63, tables (needs recordings-fetch; REC_SIM=verilator is faster)"
+
+reproduce:
+	$(PY) python/scripts/reproduce.py --parts $(PARTS) --out $(OUT) $(ARGS)
+
+container:
+	docker build --platform linux/amd64 -t $(IMAGE) reproduce
+
+# The repository is mounted read-only, and without a network unless the recordings are to be fetched.
+FETCH = $(filter recordings all,$(PARTS))
+reproduce-container: $(if $(filter no,$(BUILD)),,container)
+	mkdir -p $(OUT) $(if $(FETCH),data/recordings/download)
+	docker run --rm --platform linux/amd64 --user $$(id -u):$$(id -g) $(if $(FETCH),-v "$(CURDIR)/data/recordings/download":/recordings,--network none) \
+	  -v "$(CURDIR)":/repository:ro -v "$(abspath $(OUT))":/reproduction $(IMAGE) --parts $(PARTS) $(ARGS)
 
 test:
 	$(PY) -m pytest -q
@@ -54,6 +77,10 @@ check: test lint
 sim:
 	$(MAKE) -C sim -k all
 
+# the cycle traces and counts of the testbenches as results/rtl_*.csv
+traces: sim
+	$(PY) python/scripts/store_simulation.py
+
 verilator: sim
 	$(MAKE) -C sim -k all SIM=verilator
 	$(MAKE) -C sim agree
@@ -66,6 +93,10 @@ segments:
 
 vectors:
 	$(MAKE) -C sim vectors
+	$(PY) python/scripts/gen_mc.py
+	$(PY) python/scripts/gen_cru_rom.py
+	$(PY) python/scripts/gen_cru_rom.py --tol 0.0025 --out data/cru_rom_tol0.0025.csv
+	$(PY) python/scripts/measure_paper_window_stems.py
 
 experiments:
 	$(PY) python/scripts/run_experiments.py
@@ -89,6 +120,8 @@ figures:
 	$(PY) python/scripts/make_hw_tables.py
 	$(PY) python/scripts/make_hos_tables.py
 	$(PY) python/scripts/make_recording_tables.py
+	$(PY) python/scripts/make_reproduce_figure.py
+	$(PY) python/scripts/make_reproduce_tables.py
 	$(PY) python/scripts/make_tags.py
 	$(PY) python/scripts/make_hero.py
 	$(PY) python/scripts/make_demo.py

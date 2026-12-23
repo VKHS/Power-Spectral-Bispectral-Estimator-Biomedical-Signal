@@ -1,25 +1,22 @@
 """Figure sheets drawn from the RTL-simulation results in ``results/rtl_*.csv`` (19: interface timing, 20: cycle budget,
 23: configuration matrix).
 
-Every number on these sheets was printed by the testbenches during the Icarus Verilog run of the CI workflow
-(``scripts/ingest_ci_traces.py`` stores it, ``results/rtl_sim_provenance.json`` says which run; the matrix of sheet 23 comes
-from ``scripts/ingest_ci_matrix.py`` and ``results/rtl_config_matrix_provenance.json``); the Python models enter
-only as hollow markers that are compared with the simulation, never as data.
+Every number on these sheets was printed by the testbenches in Icarus Verilog (``make sim``, stored by ``store_simulation.py``; the
+matrix of sheet 23 by ``make matrix``); the Python models enter only as hollow markers that are compared with the simulation, never
+as data.
 """
 from __future__ import annotations
 
 import csv
-import json
-import math
 import textwrap
 
 import numpy as np
 from matplotlib.patches import Polygon, Rectangle
 
-from _common import FIGS, RESULTS
+from _common import FIGS, RESULTS, simulated_by
 from btpsd import rtlmodel
 from btpsd import vectors as V
-from btpsd.rtlparse import RTL_DIR, define_values
+from btpsd.rtlparse import define_values
 from btpsd.viz import GRID, INK, INK2, MUTED, PAL, Diagram, tint
 from make_rtl_figures import _colors, _panel_card
 
@@ -33,10 +30,6 @@ STATE_KIND = {"S_IDLE": "io", "S_END": "io", "S_CLR": "control", "M_A": "memory"
 def rows(name):
     with (RESULTS / name).open(encoding="utf-8") as f:
         return list(csv.DictReader(f))
-
-
-def provenance():
-    return json.loads((RESULTS / "rtl_sim_provenance.json").read_text(encoding="utf-8"))
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -97,12 +90,11 @@ def model_wait_histogram():
 
 
 def fig19_interface_timing():
-    prov = provenance()
     fft = rows("rtl_trace_fft512.csv")
     sq = rows("rtl_trace_squarer.csv")
     col = lambda name, a, b: [int(r[name]) for r in fft if a <= int(r["cycle"]) <= b]  # noqa: E731
     D = Diagram(150, 168, "Handshakes of the FFT core and the squarer: waveforms from the RTL simulation",
-                subtitle=f"Signals printed by the testbenches (Icarus Verilog, CI run {prov['run_id']}, commit {prov['commit'][:7]}); "
+                subtitle=f"Signals printed by the testbenches (make sim, {simulated_by()}); "
                          f"sampled at the rising edge, cycle 0 = start high. No Python model is involved.")
 
     # ---- (a) fft512_mem -----------------------------------------------------------------------------------------------
@@ -214,7 +206,6 @@ def _bars(ax, states, occ, want, per, fs=4.6):
 
 
 def fig20_cycle_budget():
-    prov = provenance()
     occ_rows = rows("rtl_state_occupancy.csv")
     occ = lambda tb: {r["state"]: int(r["cycles"]) for r in occ_rows if r["testbench"] == tb}  # noqa: E731
     psd, pe = occ("psd_top"), occ("psd_engine")
@@ -225,7 +216,7 @@ def fig20_cycle_budget():
     want_p = rtlmodel.psd_engine_state_cycles(S, dp["PSD_SQUARER_CYCLES"])
     want_b = rtlmodel.bispectrum_engine_state_cycles(F, db["BSP_MAX_BIN"].bit_length() - 1)
     D = Diagram(150, 148, "Where the cycles go: state occupancy of the two estimators in the RTL simulation",
-                subtitle=f"Cycles per state from reset release to the last result (CI run {prov['run_id']}, commit {prov['commit'][:7]}); "
+                subtitle=f"Cycles per state from reset release to the last result (make sim, {simulated_by()}); "
                          f"hollow diamonds: the per-state formulas of btpsd.rtlmodel.")
 
     # ---- (a) psd_engine -------------------------------------------------------------------------------------------------
@@ -303,13 +294,13 @@ def fig23_rtl_config_matrix(src=RESULTS, out=None):
     """Which configurations of the PSD and bispectrum top levels were simulated, and that each matched the model bit for bit."""
     with (src / "rtl_config_matrix.csv").open(encoding="utf-8") as f:
         data = list(csv.DictReader(f))
-    prov = json.loads((src / "rtl_config_matrix_provenance.json").read_text(encoding="utf-8"))
+    simulator = simulated_by(src / "rtl_config_matrix_provenance.json")
     cell = {(r["kind"], int(r["round"]), r["squarer"], r["window"], int(r["wl"])): r for r in data}
     n_psd = sum(r["kind"] == "psd" for r in data)
     n_bsp = len(data) - n_psd
     D = Diagram(150, 106, "RTL against the model: word length, window, rounding and squarer variants",
-                subtitle=f"One run of tb_psd_top or tb_bispectrum_top per cell, on vectors made by the model (CI run {prov['run_id']}, commit "
-                         f"{prov['commit'][:7]}, Icarus Verilog). PASS: every result word equals the model's. Empty cell: not run.")
+                subtitle=f"One run of tb_psd_top or tb_bispectrum_top per cell, on vectors made by the model (make matrix, {simulator}). "
+                         f"PASS: every result word equals the model's. Empty cell: not run.")
     wls = (10, 12, 14, 16)
     windows = (("rect", "rectangular"), ("hann", "Hann"), ("hamming", "Hamming"), ("blackman", "Blackman"))
     cw, ch, gap = 7.6, 6.0, 0.7

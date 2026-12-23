@@ -23,7 +23,7 @@ sum-of-odds squarer (``PsdResult.squarer_cycles``).  ``T_FFT`` and ``T_SEG_EXTRA
 ``tb_psd_top`` (``results/rtl_state_occupancy.csv``: 836 cycles in ``T_FFT`` for 4 chunks, 115 462 cycles in ``T_SEG``
 for 3 segments against 115 456 in the engine states); the handshake of the wrapper adds the final ``+ 2``.  The testbench
 ``tb/tb_bt_psd_mc.v`` prints the cycle count that the simulation really takes (``MC,run,0,cycles_from_start_to_done``);
-``results/rtl_mc_cycles.csv`` holds the counts of the CI run and :func:`testbench_cycle_predictions` the prediction for the same
+``results/rtl_mc_cycles.csv`` holds the counts of the simulation and :func:`testbench_cycle_predictions` the prediction for the same
 records, which ``python/tests/test_sim_results.py`` compares.
 """
 from __future__ import annotations
@@ -41,7 +41,7 @@ __all__ = ["CHUNK", "BINS", "T_FFT_PER_CHUNK", "T_SEG_EXTRA", "McConfig", "gatew
 
 CHUNK = 512
 BINS = 1024
-T_FFT_PER_CHUNK = 209  # cycles of the top-level state T_FFT per chunk (836 for 4 chunks in the CI run of tb_psd_top)
+T_FFT_PER_CHUNK = 209  # cycles of the top-level state T_FFT per chunk (836 for 4 chunks in the simulation of tb_psd_top)
 T_SEG_EXTRA = 2  # cycles per segment in T_SEG beyond the engine's busy states (115 462 - 115 456 = 6 for 3 segments)
 READOUT_MARGIN = 2048  # cycles kept after the predicted done: a free-running 10-bit address counter needs 1 025
 

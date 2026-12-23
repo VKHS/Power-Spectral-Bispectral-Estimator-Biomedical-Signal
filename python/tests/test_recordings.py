@@ -125,7 +125,8 @@ def test_read_bci2a_returns_the_converter_words(tmp_path):
 def test_the_source_list():
     assert set(R.SOURCES) == {"bci2a", "cap", "mitdb", "bsnb", "emg3dc"}
     for s in R.SOURCES.values():
-        assert re.fullmatch(r"https://raw\.githubusercontent\.com/[\w-]+/[\w-]+/[0-9a-f]{40}/.*", s.base), s.base  # a fixed version
+        for address in (s.base, *s.also):  # a fixed version, by its commit or by the version of the database
+            assert re.fullmatch(r"https://raw\.githubusercontent\.com/[\w-]+/[\w-]+/[0-9a-f]{40}/.*|https://physionet\.org/files/\w+/1\.0\.0/", address), address
         assert s.files and all(re.fullmatch(r"[0-9a-f]{64}", h) for h in s.files.values())
     assert len(R.SOURCES["bci2a"].files) == 18 and len(R.SOURCES["emg3dc"].files) == 22
     for f in ("100.hea", "100.dat", "100.atr"):  # these are part of the repository, unchanged
@@ -134,20 +135,43 @@ def test_the_source_list():
     assert same == ["Participant19", "Participant21"] and X.SAME_AS_19 == 21
 
 
-def test_fetching_checks_the_content(tmp_path, monkeypatch):
+def test_fetching_checks_the_content(tmp_path, monkeypatch, capsys):
     import fetch_recordings as F
 
     monkeypatch.setenv("PSBE_RECORDINGS", str(tmp_path))
-    store = {f: (R.DATA / f).read_bytes() for f in ("100.hea", "100.dat", "100.atr")}
+    s = R.SOURCES["mitdb"]
+    files = {f: (R.DATA / f).read_bytes() for f in ("100.hea", "100.dat", "100.atr")}
+    listed = "".join(f"{h} {f}\n" for f, h in s.files.items()).encode() + b"0" * 64 + b" 101.dat\n"
+    web = {**{s.base + f: b for f, b in files.items()}, s.official: listed}
     asked = []
-    monkeypatch.setattr(F, "get", lambda url: asked.append(url) or store[url.rsplit("/", 1)[1]])
-    assert F.main(["mitdb"]) == 0 and len(asked) == 3 and (tmp_path / "mitdb" / "100.dat").read_bytes() == store["100.dat"]
-    assert F.main(["mitdb"]) == 0 and len(asked) == 3  # present and intact: nothing is fetched
+
+    def get(url):
+        asked.append(url)
+        if url not in web:
+            raise RuntimeError(f"no answer from {url}")
+        return web[url]
+
+    monkeypatch.setattr(F, "get", get)
+    assert F.main(["mitdb"]) == 0 and len(asked) == 4 and (tmp_path / "mitdb" / "100.dat").read_bytes() == files["100.dat"]
+    assert "100.hea, 100.dat, 100.atr have the checksums that their owner publishes" in capsys.readouterr().out
+    assert F.main(["mitdb"]) == 0 and len(asked) == 5  # present and intact: only the published list is read again
+    # the first address has another file: the second one is asked
     (tmp_path / "mitdb" / "100.atr").write_bytes(b"x")
-    store["100.atr"] = b"y"
-    with pytest.raises(RuntimeError, match="SHA-256"):
+    web[s.base + "100.atr"], web[s.also[0] + "100.atr"] = b"y", files["100.atr"]
+    assert F.main(["mitdb"]) == 0 and (tmp_path / "mitdb" / "100.atr").read_bytes() == files["100.atr"]
+    # nobody has it: an error, and what does not match is not written
+    (tmp_path / "mitdb" / "100.atr").write_bytes(b"x")
+    del web[s.also[0] + "100.atr"]
+    with pytest.raises(RuntimeError, match="(?s)SHA-256 differs.*no answer"):
         F.main(["mitdb"])
-    assert (tmp_path / "mitdb" / "100.atr").read_bytes() == b"x"  # what does not match is not written
+    assert (tmp_path / "mitdb" / "100.atr").read_bytes() == b"x"
+    # the owner publishes another checksum: an error; no list at all: a remark
+    web[s.base + "100.atr"], web[s.official] = files["100.atr"], listed.replace(s.files["100.dat"].encode(), b"1" * 64)
+    with pytest.raises(RuntimeError, match="100.dat differ from"):
+        F.main(["mitdb"])
+    del web[s.official]
+    capsys.readouterr()
+    assert F.main(["mitdb"]) == 0 and "could not be read" in capsys.readouterr().out
     assert set(F.SMALL) <= set(R.SOURCES) and all(set(v) <= set(R.SOURCES[k].files) for k, v in F.SMALL.items())
     assert len(F.members(R.SOURCES["emg3dc"], "Participant3")) == 88
 

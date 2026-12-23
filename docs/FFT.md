@@ -2,7 +2,7 @@
 
 How the transform at the centre of both estimators works, from the mathematics down to the signals of the Verilog.
 Every number below is computed by the models in `python/btpsd` on synthetic signals, read from the sources in `rtl/`, or
-taken from the cycle traces of the CI simulation; nothing is a value reported in the paper unless it is marked *paper*,
+taken from the cycle traces of the simulation (`make sim`); nothing is a value reported in the paper unless it is marked *paper*,
 and nothing is measured on hardware (the RTL is simulated with Icarus Verilog, not synthesised).
 
 | Sheet | Shows | Generator | Based on |

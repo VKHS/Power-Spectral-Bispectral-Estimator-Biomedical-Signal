@@ -10,7 +10,7 @@ Sixty-three sheets, each as PNG (for reading) and SVG (for editing). They are dr
 |---|---|
 | *model* | computed by `python/btpsd` on synthetic signals (bit-accurate fixed-point models, floating-point references) |
 | *Verilog* | read from `rtl/` by `btpsd.rtlparse` (hierarchy, states, transitions, register widths); the generator fails if a drawn transition is not in the source |
-| *simulation* | cycle traces printed by the testbenches during the Icarus Verilog run of the CI workflow, stored in `results/rtl_*.csv` with the run id and commit in `results/rtl_sim_provenance.json` |
+| *simulation* | cycle traces printed by the testbenches in Icarus Verilog (`make sim`), stored in `results/rtl_*.csv` by `store_simulation.py`, with the simulator in `results/rtl_sim_provenance.json` |
 | *MATLAB source* | block names, ports, types and parameters read as text from `modelcomposer/matlab/*.m`; those scripts have not been run where this repository was written (no MATLAB there), so the sheet shows what they set, not what Simulink did |
 | *hardware runs* | reports and counts of the open-source runs on the RTL (`make hw`): Yosys synthesis for 7-series cells, nextpnr place and route on an ECP5, Icarus Verilog cycle counts, state timelines and switching activity, stored in `results/hw_*` with tools, versions and hashes in `results/hw_provenance.json` (`docs/HARDWARE.md`) |
 | *recordings* | public recordings (`docs/RECORDINGS.md`): the excerpts in `data/recordings` run through the model when the sheet is drawn, the complete files through `results/rec_*.csv` |
@@ -150,6 +150,10 @@ The moving picture above them (`hero_light.svg`, `hero_dark.svg`) is drawn by `m
 double precision, and the squared bicoherence of the 12-bit words above the 1 % level of noise, all computed by the model when the picture is drawn.
 `social_preview.png` is its still version for links to the repository (`make_hero.py --card`).
 
+The figure of the reproduction guide (`reproduction.svg`, `reproduction.png`) is drawn by `make_reproduce_figure.py` from the list of all steps
+(`_steps.py`) and the report of the last complete run (`reproduce/report.json`): the way from the sources to the documents, one square for every
+file that was deleted and computed again, and the time of each part.
+
 ## Reading the RTL sheets
 
 * The cycle counts on `fig19` and `fig20` belong to the **sequential reference engines** of this repository (one
@@ -158,7 +162,7 @@ double precision, and the squared bicoherence of the 12-bit words above the 1 % 
 * Area and frequency appear only on the hardware sheets `fig32` to `fig34`, from open-source tools (Yosys for 7-series
   cells, nextpnr on an ECP5); power appears only as the paper-reported values of Table 9 on `fig37`.
 * The clock-cycle timeline of `fig31` (b) is a **prediction** of the model, drawn hatched and labelled as such; the counts
-  that the CI simulation prints are compared with it in `docs/MODEL_COMPOSER.md`. The Simulink side of `fig30` is read from
+  that the simulation prints are compared with it in `docs/MODEL_COMPOSER.md`. The Simulink side of `fig30` is read from
   the MATLAB scripts and has not been executed.
 * `fig23` compares the RTL with the model: the expected values of every run come from the model, so it does not test the
   model against the paper.

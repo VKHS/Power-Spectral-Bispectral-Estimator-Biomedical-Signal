@@ -29,6 +29,10 @@
  "cap": {
   "title": "CAP Sleep Database, record n16",
   "base": "https://raw.githubusercontent.com/MIT-LCP/wfdb-python/86b60db80b9db52920b78aec5933d46ff2dc3145/sample-data/",
+  "also": [
+   "https://physionet.org/files/capslpdb/1.0.0/"
+  ],
+  "official": "https://physionet.org/files/capslpdb/1.0.0/SHA256SUMS.txt",
   "licence": "ODC-BY 1.0",
   "doi": "10.13026/C2VC79",
   "reference": "M. G. Terzano et al., Atlas, rules, and recording techniques for the scoring of cyclic alternating pattern (CAP) in human sleep, Sleep Medicine 2 (2001) 537-553",
@@ -38,12 +42,16 @@
  },
  "mitdb": {
   "title": "MIT-BIH Arrhythmia Database, record 100",
-  "base": "https://raw.githubusercontent.com/MIT-LCP/wfdb-python/86b60db80b9db52920b78aec5933d46ff2dc3145/sample-data/",
+  "base": "https://physionet.org/files/mitdb/1.0.0/",
+  "also": [
+   "https://raw.githubusercontent.com/MIT-LCP/wfdb-python/86b60db80b9db52920b78aec5933d46ff2dc3145/sample-data/"
+  ],
+  "official": "https://physionet.org/files/mitdb/1.0.0/SHA256SUMS.txt",
   "licence": "ODC-BY 1.0",
   "doi": "10.13026/C2F305",
   "reference": "G. B. Moody, R. G. Mark, The impact of the MIT-BIH Arrhythmia Database, IEEE Engineering in Medicine and Biology Magazine 20 (2001) 45-50",
   "files": {
-   "100.hea": "95fbdda0454fffae1a2dab1a5ac53e924ae97691c028cdd3ee82f2446b73c066",
+   "100.hea": "60ebc904c7bf3e04d142638d3fd5c903e8dc9f10f1ea3264e07926aa089ee75e",
    "100.dat": "b2ea3c250e56e48f4b7b90697832b8ecd1afa1e0bb31f2dcfea4ed6e1075a639",
    "100.atr": "8d8a5349fb16638ebbf649f1779d12e96d91b736b2aafe59db43719ae583d471"
   }

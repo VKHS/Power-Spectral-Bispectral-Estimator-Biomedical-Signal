@@ -12,21 +12,24 @@ This script generates the golden vectors of the model for further configurations
 
 What varies is what the RTL exposes as parameters: ``WL`` (word length), the window taps ``WM2 .. WP2``, ``ROUND``
 (1: round half up, 0: truncate) and ``SQ_SERIAL`` (serial sum-of-odds squarer or multiplier).  The number of segments, and
-with it the shift of the average, is 3 (PSD) and 5 (bispectrum) there; ``--segments`` varies it on its own and writes
-``results/rtl_segment_counts.csv``.  The vectors are written to ``sim/work/matrix`` (not tracked).  Every finished configuration prints one ``MCSV`` line, so that the result can be read
-back from a CI log (``ingest_ci_matrix.py``); the exit status is 0 only if all configurations pass.
+with it the shift of the average, is 3 (PSD) and 5 (bispectrum) there; ``--segments`` varies it on its own.  The vectors are
+written to ``sim/work/matrix`` (not tracked).
+
+If all configurations pass, a complete run writes ``results/rtl_config_matrix.csv`` with ``rtl_config_matrix_provenance.json``, or with
+``--segments`` ``results/rtl_segment_counts.csv``; a run of some configurations (``--only``, ``--shard``) writes nothing.  The exit
+status is 0 only if all configurations pass.
 """
 from __future__ import annotations
 
 import argparse
 import contextlib
 import csv
+import json
 import re
 import subprocess
 import sys
 import time
 from dataclasses import dataclass
-from pathlib import Path
 
 import numpy as np
 
@@ -35,6 +38,8 @@ from _common import RESULTS, ROOT
 from btpsd import r8fft as R
 from btpsd import vectors as V
 from btpsd.windows import spectral_kernel
+
+from store_simulation import simulator
 
 WORK = ROOT / "sim" / "work" / "matrix"
 
@@ -222,13 +227,39 @@ def simulate(c: Config, iverilog: str, vvp: str) -> tuple[str, int]:
     return "PASS", n
 
 
+def store(rows: list[list], simulated_by: str) -> None:
+    """The table of a complete run and how it was made."""
+    with (RESULTS / "rtl_config_matrix.csv").open("w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(CSV_HEADER)
+        w.writerows(rows)
+    prov = {
+        "what": "RTL simulation (Icarus Verilog) of tb/tb_psd_top.v and tb/tb_bispectrum_top.v for the configurations of "
+                "python/scripts/run_rtl_matrix.py; the Python model only supplies the expected values",
+        "commands": ["make matrix"],
+        "simulator": simulated_by,
+        "configurations": len(rows),
+        "passed": sum(r[-1] == "PASS" for r in rows),
+        "columns": {
+            "round": "RTL parameter ROUND (1: round half up, 0: truncate)",
+            "squarer": "serial sum-of-odds squarer or multiplier (RTL parameter SQ_SERIAL; psd only)",
+            "segments": "PSD segments or bispectrum frames of the vectors",
+            "words_checked": "result words compared with the model: 1024 PSD bins, or 32 x 32 bispectrum bins "
+                             "(real and imaginary part compared together)",
+            "model_clamped_diffs": "rounded butterfly differences that the model's clamp changed while building the "
+                                   "vectors (reachable only with rounding)",
+        },
+    }
+    (RESULTS / "rtl_config_matrix_provenance.json").write_text(json.dumps(prov, indent=2) + "\n", encoding="utf-8")
+    print(f"wrote results/rtl_config_matrix.csv ({len(rows)} rows) and its provenance")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--list", action="store_true", help="print the configurations and exit")
     ap.add_argument("--only", nargs="*", default=None, help="run only these tags")
     ap.add_argument("--shard", default=None, metavar="I/N", help="run shard I of N (1-based), balanced by estimated time")
     ap.add_argument("--segments", action="store_true", help="1, 2, 4 and 9 segments; writes results/rtl_segment_counts.csv")
-    ap.add_argument("--csv", type=Path, default=None, help="also write the result table to this CSV file")
     ap.add_argument("--iverilog", default="iverilog")
     ap.add_argument("--vvp", default="vvp")
     args = ap.parse_args()
@@ -269,11 +300,8 @@ def main() -> int:
             w.writerow(["kind", "wl", "window", "round", "segments", "average_shift", "input_pauses", "words_checked", "model_clamped_diffs",
                         "result"])
             w.writerows([r[0], r[2], r[3], r[4], r[6], s, "yes" if c.pauses else "no", *r[7:]] for r, s, c in zip(rows, shifts, cfgs))
-    if args.csv:
-        with args.csv.open("w", newline="", encoding="utf-8") as f:
-            w = csv.writer(f, lineterminator="\n")
-            w.writerow(CSV_HEADER)
-            w.writerows(rows)
+    if not (args.segments or args.only or args.shard or failed):
+        store(rows, simulator(args.iverilog))
     if failed:
         print(f"not passing: {failed}", file=sys.stderr)
         return 1

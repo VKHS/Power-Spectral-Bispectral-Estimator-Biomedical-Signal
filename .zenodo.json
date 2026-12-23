@@ -1,0 +1,25 @@
+{
+  "title": "Memory-based radix-8 FFT power spectral and bispectral estimator: models, reference RTL and figures",
+  "upload_type": "software",
+  "description": "<p>Power spectrum and bispectrum of biomedical signals (EEG, EOG, EMG, ECG) from one memory-based 512-point radix-8 FFT: bit-accurate Python models, a Verilog-2001 implementation with self-checking testbenches, golden vectors, experiments on public recordings, open-source hardware runs, and the figures made from them. It implements the estimator of A. Khalili Sadaghiani, B. Forouzandeh, Integration, the VLSI Journal 99 (2024) 102241.</p><p>One command, <code>make reproduce</code>, computes every test vector, result table and figure again from the sources and compares it with the stored one; REPRODUCE.md is the guide, and the folder reproduce/ holds the frozen environment.</p><p>The MIT licence covers the files of this repository except the figures of the article in docs/paper_figures (copyright 2024 Elsevier B.V.) and the recordings in data/recordings, which keep the licences of their authors.</p>",
+  "creators": [
+    { "name": "Khalili Sadaghiani, Abdolvahab", "orcid": "0000-0003-4870-2768" }
+  ],
+  "license": "mit",
+  "access_right": "open",
+  "language": "eng",
+  "keywords": [
+    "power spectrum estimation",
+    "bispectrum",
+    "memory-based FFT",
+    "CORDIC",
+    "fixed-point",
+    "Verilog",
+    "FPGA",
+    "EEG",
+    "reproducible research"
+  ],
+  "related_identifiers": [
+    { "identifier": "https://doi.org/10.1016/j.vlsi.2024.102241", "relation": "isSupplementTo", "resource_type": "publication-article" }
+  ]
+}

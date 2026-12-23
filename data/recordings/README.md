@@ -30,7 +30,8 @@ as 16-bit integers. The samples are consecutive words of the converter, unchange
 
 `sources.json` names the complete files at a fixed version, with their SHA-256. `make recordings-fetch` brings them into `download/`, which git
 ignores (about 1 GB). For the 3DC data set one SHA-256 covers the 88 EMG files of a participant, one after the other: training before test,
-repetition by repetition, gesture by gesture.
+repetition by repetition, gesture by gesture. The files of the two PhysioNet databases have a second address, and their stored checksums are
+compared with the list that PhysioNet publishes.
 
 ## Licences and credit
 

@@ -53,18 +53,20 @@ jobs:
           make check smoke PY=/usr/bin/python3
 
   regenerate:
-    # Everything that Python writes, from scratch with the packages of Ubuntu 24.04. The generated Verilog, the vectors, the synthetic
+    # make reproduce without the container: everything that Python writes, from deleted files, with the packages of Ubuntu 24.04, which
+    # are two years older than those of the frozen environment (workflow "reproduce"). The generated Verilog, the vectors, the synthetic
     # data set, the results and the tables in the documents must come out as they are stored: the text exactly, a floating-point
-    # number up to one unit in its last printed digit, because its last bits depend on the processor that the job gets.
+    # number up to one unit in its last printed digit. The figures are drawn, but not compared: the old matplotlib draws them differently.
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
       - name: Install the packages of Ubuntu
         run: sudo apt-get update && sudo apt-get install -y make python3-numpy python3-scipy python3-matplotlib python3-pil python3-pytest fonts-inter
-      - name: Write all generated files again
-        run: make vectors synthetic experiments hos figures PY=/usr/bin/python3
-      - name: Compare with the stored files
-        run: python3 python/scripts/compare_generated.py
+      - name: Delete all generated files, write them again, compare them with the stored ones
+        run: make reproduce PY=/usr/bin/python3
+      - name: Show the report on the page of the run
+        if: always()
+        run: cat reproduction/report.md >> "$GITHUB_STEP_SUMMARY"
 
   recordings:
     # The experiments on public recordings (docs/RECORDINGS.md), a subset: the files come from their authors' repositories (80 MB, each

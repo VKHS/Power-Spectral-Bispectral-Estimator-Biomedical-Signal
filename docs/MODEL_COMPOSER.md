@@ -4,7 +4,7 @@ How to drive the PSD estimator from Simulink signal sources inside AMD's model-b
 System Generator for DSP) and, without MATLAB, from a signal generator inside the FPGA fabric. The estimator is the same
 bit-exact design as everywhere else in this repository (`rtl/bt_psd_top.v`); this pack adds a wrapper, a generator and test
 benches around it. Every number below is computed by the models in `python/btpsd`, read from the sources in `rtl/` and
-`modelcomposer/`, or (where a table says so) printed by the CI simulation. Nothing is a value reported in the paper and
+`modelcomposer/`, or (where a table says so) printed by the simulation. Nothing is a value reported in the paper and
 nothing is measured on hardware. The clock-cycle counts of section 8 are predictions of the model, shown next to the counts
 that the RTL simulation printed.
 
@@ -369,10 +369,9 @@ cycles, the length that `export_mc_stimulus.py` and `bt_mc_run` use):
 | 9 | 8 | 290 245 | 298 098 |
 
 **Prediction against simulation.** The testbenches print the cycle counts of the RTL (`MC,run,<n>,cycles_from_start_to_done,<c>`
-for the two runs of `tb_bt_psd_mc`, `MC,selftest,cycles_from_reset_to_done,<c>` for the self-test). The CI run 44903890126
-(Icarus Verilog, commit `16a5172`) printed the counts below, stored in `results/rtl_mc_cycles.csv` with the run in
-`results/rtl_sim_provenance.json`; `btpsd.mcmodel.testbench_cycle_predictions` predicts them and
-`python/tests/test_sim_results.py` compares the two.
+for the two runs of `tb_bt_psd_mc`, `MC,selftest,cycles_from_reset_to_done,<c>` for the self-test). `make sim` (Icarus Verilog 12.0)
+printed the counts below; `python/scripts/store_simulation.py` keeps them in `results/rtl_mc_cycles.csv`.
+`btpsd.mcmodel.testbench_cycle_predictions` predicts them and `python/tests/test_sim_results.py` compares the two.
 
 | Testbench | Record | Cycles simulated | Cycles predicted |
 |---|---|---:|---:|
@@ -412,7 +411,7 @@ PYTHONPATH=python python3 python/scripts/make_mc_figures.py
 **Established by the tests and the simulation.**
 
 * The wrapper's result equals `btpsd.estimator.psd_fixed` word for word on the testbench records; the bundle behaves as the
-  sources; the generator equals its model; the self-test equals the model on its record (Icarus Verilog, CI run 44903890126).
+  sources; the generator equals its model; the self-test equals the model on its record (`make sim`, Icarus Verilog 12.0 and Verilator 5.020).
 * The clock cycles to `done` of the RTL simulation equal the model's prediction on those records (section 8).
 * The ports, widths, types and port order that the MATLAB files set agree with the Verilog, and the checker finds a wrong word, a
   wrong read lag and a log that is too short.

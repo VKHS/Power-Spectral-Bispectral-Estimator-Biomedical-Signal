@@ -14,7 +14,7 @@ def test_the_block_in_the_readme_states_what_the_files_hold():
     tags = T.tags(T.facts())
     assert T.BLOCK.search(README).group(0) == "<!-- artifact-tags -->\n" + T.block(tags) + "<!-- /artifact-tags -->", "run python/scripts/make_tags.py"
     assert README.index("<!-- artifact-tags -->") < README.index("**Status.**")  # at the top
-    assert len(tags) == 10 and len({t.name for t in tags}) == 10
+    assert len(tags) == 12 and len({t.name for t in tags}) == 12
 
 
 def test_every_tag_has_a_drawing_and_leads_somewhere(tmp_path):
@@ -38,5 +38,5 @@ def test_the_text_fits_with_every_typeface(tmp_path, monkeypatch):
         with plt.rc_context({"font.family": family}):
             for t in T.tags(T.facts()):
                 T.draw(t, tmp_path)
-        assert len(widths) == 60 and all(x <= (2.95 if ha == "center" else T.W - 0.15) + 0.01 for x, ha, _ in widths)
+        assert len(widths) == 72 and all(x <= (2.95 if ha == "center" else T.W - 0.15) + 0.01 for x, ha, _ in widths)
         assert min(size for *_, size in widths) > 9

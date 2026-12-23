@@ -1,0 +1,124 @@
+name: reproduce
+
+# Builds the frozen environment of reproduce/ and computes the repository again in it, from deleted results (REPRODUCE.md): what Python
+# computes and draws on every push, with the pictures compared pixel by pixel; the simulations, the two hours of hardware runs and the
+# experiments on 1 GB of recordings as well on the first of every month, for a release, when somebody starts this workflow by hand
+# with parts "all", or when the message of the last commit of a push holds [reproduce all].  Every part has a machine of its own; the last
+# job makes one report of them, which stands on the page of the run.
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "23 2 1 * *"
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      parts:
+        description: "model, verilog, hardware, recordings, tests or all"
+        default: all
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    # a pull request from this repository has a push of its own
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-24.04
+    outputs:
+      parts: ${{ steps.choose.outputs.parts }}
+    steps:
+      - id: choose
+        env:
+          EVENT: ${{ github.event_name }}
+          MESSAGE: ${{ github.event.head_commit.message }}
+          ASKED: ${{ inputs.parts }}
+        run: |
+          parts="model tests"
+          case "$EVENT" in
+            schedule|release) parts=all ;;
+            workflow_dispatch) parts="$ASKED" ;;
+            push) case "$MESSAGE" in *"[reproduce all]"*) parts=all ;; esac ;;
+          esac
+          if [ "$parts" = all ]; then parts="model verilog hardware recordings tests"; fi
+          echo "$parts" | tr ', ' '\n\n' | grep -xE "model|verilog|hardware|recordings|tests" | sed 's/.*/"&"/' | paste -sd, | sed 's/^/parts=[/; s/$/]/' | tee -a "$GITHUB_OUTPUT"
+
+  part:
+    needs: plan
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(needs.plan.outputs.parts) }}
+    name: ${{ matrix.part }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v7
+      - name: Keep the recordings between runs
+        if: matrix.part == 'recordings'
+        uses: actions/cache@v6
+        with:
+          path: data/recordings/download
+          key: recordings-all-${{ hashFiles('data/recordings/sources.json', 'python/scripts/fetch_recordings.py') }}
+      - name: Build the frozen environment
+        run: make container
+      - name: Compute again and compare
+        run: make reproduce-container PARTS=${{ matrix.part }}
+      - name: Show the report on the page of the run
+        if: always()
+        run: cat reproduction/report.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: reproduction-${{ matrix.part }}
+          path: reproduction
+          retention-days: 90
+
+  together:
+    # one report of all parts
+    needs: part
+    if: always() && needs.part.result != 'skipped'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Make one report of the parts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pip install numpy scipy
+          gh run download ${{ github.run_id }} --dir reports
+          python python/scripts/reproduce.py --merge reports/reproduction-*/report.json
+      - name: Show it on the page of the run
+        if: always()
+        run: cat reproduction/report.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: reproduction
+          path: reproduction
+          retention-days: 90
+
+  attach:
+    # the reports as a file of the release
+    needs: together
+    if: github.event_name == 'release'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ github.event.release.tag_name }}
+    steps:
+      - run: |
+          gh run download ${{ github.run_id }} --dir reports
+          (cd reports && zip -qr "../btpsd-${TAG#v}-reproduction.zip" .)
+          gh release upload "$TAG" "btpsd-${TAG#v}-reproduction.zip" --clobber

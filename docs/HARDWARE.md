@@ -144,7 +144,7 @@ over the eight constant slices (`results/hw/xbar/fft512_mem_xbar_mux.patch`; the
 results) and measures the variant like the reference:
 
 * the testbenches of the FFT core, the PSD top level and the bispectrum top level pass against the golden vectors, with
-  the same clock cycles (207 per transform; T_FFT and T_SEG, B_FFT and B_ENG as in CI);
+  the same clock cycles (207 per transform; T_FFT and T_SEG, B_FFT and B_ENG as in the reference);
 * the crossbar block grows steadily with the word length (1 080 to 1 928 LUTs) and is never larger than the
   reference's; at WL = 8 and 16 the two are the same, at WL = 12 it is 1 488 LUTs instead of 4 084 and the whole core
   5 084 instead of 7 879;
@@ -218,7 +218,7 @@ CI job `hw-synth` repeats this simulation on every push.
 ## 6. Where the clock cycles go (`fig35`)
 
 `python/scripts/run_hw_cycles.py` runs ten configurations of the matrix (Hann window, rounding) and reads the cycles per
-state that the testbenches print. Every run passes against the model, and the WL = 12 counts are those of the CI run
+state that the testbenches print. Every run passes against the model, and the WL = 12 counts are those of `make sim`
 (`results/rtl_state_occupancy.csv`). With the pipeline full, one chunk of 512 new samples costs the PSD top level a
 load (512 cycles), an FFT (209) and one segment of the engine; one hop of 256 samples costs the bispectrum top level 256
 cycles to accept them, a copy (257), an FFT (209) and one engine frame (5 219).

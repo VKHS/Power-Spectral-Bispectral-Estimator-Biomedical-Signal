@@ -1,12 +1,10 @@
 {
   "what": "Measurements of the RTL simulation (Icarus Verilog) of the self-checking testbenches in tb/; nothing here comes from the Python models",
-  "repository": "VKHS/bt-psd-bispectrum-estimator",
-  "workflow": "ci / job rtl-sim (make -C sim -k all)",
-  "run_id": 44903890126,
-  "run_url": "https://github.com/VKHS/bt-psd-bispectrum-estimator/actions/runs/44903890126",
-  "commit": "16a5172a3d141b93477c54b57f9f03b4876d758c",
-  "run_created_utc": "2026-11-21T12:26:10Z",
-  "simulator": "Icarus Verilog, apt package of the ubuntu-latest runner (version not printed in the log)",
+  "commands": [
+    "make sim",
+    "python python/scripts/store_simulation.py"
+  ],
+  "simulator": "Icarus Verilog version 12.0 (stable) ()",
   "testbenches_passed": [
     "tb_bispectrum_top",
     "tb_bt_psd_mc",

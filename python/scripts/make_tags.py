@@ -18,7 +18,7 @@ import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
-from _common import DATA, FIGS, RESULTS, ROOT
+from _common import FIGS, RESULTS, ROOT
 
 TAGS = FIGS / "tags"
 BLOCK = re.compile(r"(<!-- artifact-tags -->\n).*?(<!-- /artifact-tags -->)", re.S)
@@ -36,14 +36,16 @@ def _n(v: int) -> str:
 
 def facts() -> dict[str, int]:
     """What the tags state, counted from the files."""
-    from btpsd import recordings as R
-    from btpsd import smoke, synthetic
-
+    import _environment as E
     import run_rtl_matrix as M
+    from btpsd import compare, smoke, synthetic
+    from btpsd import recordings as R
 
     rtl, sqnr = _rows(RESULTS / "rec_rtl.csv"), _rows(RESULTS / "rec_sqnr_records.csv")
     matrix, segments = _rows(RESULTS / "rtl_config_matrix.csv"), _rows(RESULTS / "rtl_segment_counts.csv")
+    again = json.loads((ROOT / "reproduce" / "report.json").read_text(encoding="utf-8"))
     assert all(r["result"] == "PASS" for r in rtl + matrix + segments) and len(matrix) == len(M.configurations())
+    assert again["result"] == "reproduced" and all(f["outcome"] in compare.GOOD for f in again["files"])
     return {
         "testbenches": len(list((ROOT / "tb").glob("tb_*.v"))),
         "rtl_runs": len(rtl) + len(matrix) + len(segments),
@@ -60,6 +62,8 @@ def facts() -> dict[str, int]:
         "pnr": len(_rows(RESULTS / "hw_pnr_ecp5.csv")),
         "tables": len(list(RESULTS.glob("*.csv"))),
         "paper_figures": len(list((ROOT / "docs" / "paper_figures").glob("paperfig*.*"))),
+        "reproduced": len(again["files"]),
+        "fixed": len([p for p in E.locked() if p != "colorama"]) + len(json.loads(E.FACTS.read_text(encoding="utf-8"))["programs"]),
         "guides": len([p for p in (ROOT / "docs").glob("*.md") if p.name != "README.md"]),
     }
 
@@ -79,10 +83,12 @@ def tags(f: dict[str, int]) -> list[Tag]:
     return [
         Tag("recordings", _n(f["records"]), "recorded signals", "Public recordings", ("EEG, EOG, EMG, ECG and sleep from five sources;", f"{f['excerpts']} excerpts included, checksums for the rest"), "docs/RECORDINGS.md", "blue"),
         Tag("experiments", "8", "questions to recordings", "Experiments", ("closed eyes, imagined movements, sleep,", "a tiring muscle, gestures, the heartbeat"), "#experiments-on-recorded-signals", "orange"),
+        Tag("reproduce", str(f["reproduced"]), "files come out again", "Reproducible", ("one command deletes every result and figure,", "computes it again and compares it"), "REPRODUCE.md", "green"),
+        Tag("environment", str(f["fixed"]), "versions fixed", "Frozen environment", ("Docker or Codespaces: Ubuntu 24.04, Yosys,", "nextpnr, two simulators, Python packages"), "reproduce/", "violet"),
         Tag("verilog", str(f["rtl_runs"]), "simulated configurations", "Verilog, bit for bit", (f"two top levels, {f['testbenches']} testbenches, two simulators;", f"{_n(f['recorded_words'])} words on recordings, none differs"), "rtl/", "aqua"),
-        Tag("hardware", str(f["synth"]), "synthesised configurations", "Hardware runs", (f"Yosys and nextpnr: area, {f['pnr']} routed runs, timing,", "clock cycles and switching activity"), "docs/HARDWARE.md", "violet"),
+        Tag("hardware", str(f["synth"]), "synthesised configurations", "Hardware runs", (f"Yosys and nextpnr: area, {f['pnr']} routed runs, timing,", "clock cycles and switching activity"), "docs/HARDWARE.md", "orange"),
         Tag("synthetic", str(f["synthetic"]), "synthetic records", "Data with known answers", ("coupled and uncoupled signals, references", "and golden outputs for third and fourth order"), "data/synthetic/", "yellow"),
-        Tag("vectors", str(f["vectors"]), "vector files", "Golden vectors", ("inputs and expected words of every block", "for your own simulator or board"), "sim/vectors/", "green"),
+        Tag("vectors", str(f["vectors"]), "vector files", "Golden vectors", ("inputs and expected words of every block", "for your own simulator or board"), "sim/vectors/", "aqua"),
         Tag("smoke", str(f["smoke"]), "checks, one command", "Smoke test", ("make smoke: sources, models, data sets,", "the paper's tables, testbenches, figures"), "python/btpsd/smoke.py", "red"),
         Tag("figures", str(f["sheets"]), "figure sheets", "Figures", (f"PNG and SVG, and {f['panels']} large single plots;", f"the paper's {f['paper_figures']} figures with their counterparts"), "docs/figures/", "magenta"),
         Tag("guides", str(f["guides"]), "guides", "Explanations", ("the FFT, the estimator, the trispectrum,", "hardware, recordings, notes on the paper"), "docs/", "blue"),
@@ -121,9 +127,7 @@ def draw(t: Tag, folder: Path) -> Path:
         room = (2 * (2.95 - 1.60) if centred else W - 0.15 - 3.22) * fig.dpi
         x.set_fontsize(x.get_fontsize() * min(1.0, room / x.get_window_extent().width))
     out = folder / f"tag_{t.name}.svg"
-    fig.savefig(out, transparent=True, metadata={"Date": None})
-    if not viz.STABLE_CLIP_IDS:
-        out.write_text(viz.stable_clip_ids(out.read_text(encoding="utf-8")), encoding="utf-8")
+    viz.write_picture(out, viz.render(fig, "svg", transparent=True))
     plt.close(fig)
     return out
 
