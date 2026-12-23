@@ -14,7 +14,7 @@ The design computes a 1024-bin power spectrum from overlapping 512-sample chunks
 memory-based radix-8 FFT, a 6-tap fractional-delay merge of the chunk spectra, a frequency-domain window and a
 sum-of-odds squarer, and a direct bispectrum `B(f1, f2) = F(f1) F(f2) F*(f1 + f2)` from the same FFT core.
 
-**Status.** The Python model is tested (749 tests). The RTL is simulated: `make -C sim all` compiles it with Icarus
+**Status.** The Python model is tested (766 tests). The RTL is simulated: `make -C sim all` compiles it with Icarus
 Verilog (`iverilog -g2005 -Wall`) and runs nine self-checking testbenches, which match the golden vectors of the model bit
 for bit: six for the estimator (rotator 9216 vectors, butterfly 2048, squarer 1024, FFT 4 chunks, PSD 1024 bins, bispectrum
 32 x 32 bins) and three for the Model Composer pack (record-and-replay wrapper, test-signal generator, in-fabric self-test).
@@ -799,7 +799,7 @@ python/btpsd/        models: fixedpoint, windows, fdfilter, reference (Welch), c
                      hwreport (reads the Yosys and nextpnr reports); trispectrum (fourth order, principal domain,
                      bit-accurate), synthetic (the data set of data/synthetic); regseq (the register sequences of
                      Tables 1 and 2), crunet (the network of Fig. 17 as a netlist)
-python/tests/        749 tests: model, RTL transliteration, structure of the Verilog, simulation results, figure data,
+python/tests/        766 tests: model, RTL transliteration, structure of the Verilog, simulation results, figure data,
                      configuration matrix, Model Composer pack and its guide, smoke test, the README's large plots,
                      the hardware runs, the higher-order spectra and the synthetic data set, the licence and the citation,
                      Figs. 3 and 17 and Tables 1, 2 and 6 of the paper with their guide, the tables and links of the Markdown pages
@@ -811,7 +811,8 @@ python/scripts/      run_experiments; make_diagrams_a/b/c, make_plots, make_rtl_
                      run_hos_experiments, make_hos_figures, make_hos_tables, gen_synthetic (higher-order spectra,
                      docs/TRISPECTRUM.md, data/synthetic);
                      make_paper_figures (fig46 to fig53, docs/ESTIMATOR_EXPLAINED.md), extract_paper_fig17;
-                     run_rtl_matrix (25 configurations against the model); smoke_test;
+                     run_rtl_matrix (25 configurations against the model); compare_generated (are the generated
+                     files what the commit holds); smoke_test;
                      ingest_ci_traces, ingest_ci_matrix (simulation output -> results/);
                      gen_mc, export_mc_stimulus, compare_mc_result (Model Composer pack);
                      measure_paper_window_stems; gen_cru_rom, gen_rtl, gen_vectors, extract_paper_tables;

@@ -50,8 +50,8 @@ jobs:
 
   regenerate:
     # Everything that Python writes, from scratch with the packages of Ubuntu 24.04. The generated Verilog, the vectors, the synthetic
-    # data set, the results and the tables in the documents must come out as they are stored. The provenance files name the run, and
-    # the drawings, with their display width in the README, differ by some pixels from one matplotlib version to the next.
+    # data set, the results and the tables in the documents must come out as they are stored: the text exactly, a floating-point
+    # number up to one unit in its last printed digit, because its last bits depend on the processor that the job gets.
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
@@ -60,11 +60,7 @@ jobs:
       - name: Write all generated files again
         run: make vectors synthetic experiments hos figures PY=/usr/bin/python3
       - name: Compare with the stored files
-        run: |
-          git add --all
-          git diff --cached -I 'width="[0-9]*"' -- . ':!docs/figures' ':!results/provenance.json' ':!results/hos_provenance.json' | tee /tmp/changed
-          git diff --cached --name-status --diff-filter=AD | tee --append /tmp/changed
-          test ! -s /tmp/changed
+        run: python3 python/scripts/compare_generated.py
 
   smoke:
     runs-on: ubuntu-latest

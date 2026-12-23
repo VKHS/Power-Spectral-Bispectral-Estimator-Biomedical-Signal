@@ -4,7 +4,7 @@
 PY ?= python3
 HW = PYTHONPATH=python $(PY) python/scripts
 
-.PHONY: help test lint strict smoke sim verilator matrix segments vectors experiments figures check hw hw-synth hw-pnr hw-gatesim hw-cycles hw-activity hw-xbar hos synthetic
+.PHONY: help test lint strict smoke sim verilator matrix segments vectors experiments figures compare check hw hw-synth hw-pnr hw-gatesim hw-cycles hw-activity hw-xbar hos synthetic
 
 help:
 	@echo "test         unit tests of the Python model and of the RTL transliteration"
@@ -18,6 +18,7 @@ help:
 	@echo "vectors      regenerate rtl/cru_rom.v, rtl/btpsd_consts.vh and sim/vectors/*"
 	@echo "experiments  regenerate results/*.csv (about half a minute)"
 	@echo "figures      regenerate docs/figures/* (53 sheets; fig19, fig20, fig23, fig31, fig32 to fig36 and fig38 to fig53 read results/ or data/) and the README's large single plots"
+	@echo "compare      are the generated files what the commit holds, up to the last printed digit (after vectors synthetic experiments hos figures)"
 	@echo "check        test + lint"
 	@echo "hw           all hardware runs below, in order (about two hours on two cores; results/hw_*.csv, results/hw/)"
 	@echo "hw-synth     Yosys synth_xilinx of 23 configurations, resources per block (about seven minutes)"
@@ -40,6 +41,9 @@ strict:
 
 smoke:
 	$(PY) python/scripts/smoke_test.py
+
+compare:
+	$(PY) python/scripts/compare_generated.py
 
 check: test lint
 
