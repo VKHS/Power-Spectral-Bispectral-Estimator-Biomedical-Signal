@@ -29,7 +29,7 @@ power domain with the analytic output scale (no fitting).
 ## RTL simulation
 
 Cycle traces and counts printed by the testbenches in `tb/` in Icarus Verilog. `make reproduce PARTS=verilog` computes all of them again
-in about a quarter of an hour; on their own, `make sim` and `python/scripts/store_simulation.py` write the traces, `make matrix` and
+in less than half an hour; on their own, `make sim` and `python/scripts/store_simulation.py` write the traces, `make matrix` and
 `make segments` the two tables. No Python model is involved in producing them; `python/tests/test_sim_results.py` compares them with
 the model formulas.
 
@@ -51,7 +51,7 @@ overlapped architecture of the paper (Table 9) and are not to be compared with i
 ## Hardware runs (open-source tools)
 
 Synthesis, place and route, gate-level simulation, clock cycles and switching activity of the reference RTL, run with
-Yosys 0.33, nextpnr-ecp5 0.6 and Icarus Verilog 12.0 on Ubuntu 24.04 (`make hw`, about two hours on two cores; each
+Yosys 0.33, nextpnr-ecp5 0.6 and Icarus Verilog 12.0 on Ubuntu 24.04 (`make hw`, about an hour and a half on two cores; each
 part has its own target, see `Makefile`). `hw_provenance.json` records the tools, their versions, the commands and the
 SHA-256 of every file below; `python/tests/test_hw_results.py` checks the tables against the reports they come from, the
 cycle counts against the simulation and the provenance against the files. `docs/HARDWARE.md` explains the runs and

@@ -143,7 +143,7 @@ STEPS = (
     Step("Fig. 17 of the article", "paper", "blocks and wires of the figure, read from the PDF", ((PY, S + "extract_paper_fig17.py", PDF),),
          ("data/paper_fig17_*.csv",), modules=("pdfplumber",)),
     Step("second reading", "paper", "all ten tables and Fig. 17 against the PDF, with another library and other rules",
-         ((PY, S + "check_paper_data.py", PDF),), modules=("fitz",)),
+         ((PY, S + "check_paper_data.py", PDF),), modules=("pymupdf",)),
 )
 
 #: files from outside -> (where they come from, how the copy here can be checked)

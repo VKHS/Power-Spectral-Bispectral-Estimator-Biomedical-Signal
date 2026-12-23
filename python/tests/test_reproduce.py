@@ -173,6 +173,7 @@ def test_parts_that_ran_apart_make_one_report(small, tmp_path, capsys):
     both = json.loads((tmp_path / "both" / "report.json").read_text(encoding="utf-8"))
     assert both["parts"] == ["model", "hardware"] and len(both["files"]) == 3 and both["seconds"] == pytest.approx(2 * good["seconds"], abs=0.11)
     assert "3 generated files, 3 identical" in capsys.readouterr().out
+    assert both["runs"] == 2 and "in 2 runs of the same commit" in (tmp_path / "both" / "report.md").read_text(encoding="utf-8")
 
 
 def test_a_report_can_be_kept_as_the_one_of_the_guide(small):
@@ -182,9 +183,11 @@ def test_a_report_can_be_kept_as_the_one_of_the_guide(small):
 
 
 def test_update_takes_the_new_files_over(small):
-    assert small(TABLE.replace("9.18", "8.18"), "", "--update")[0] == 1
+    assert small(TABLE.replace("9.18", "8.18"), "", "--update")[0] == 0
     assert (small.repo / "results" / "t.csv").read_text(encoding="utf-8") == TABLE.replace("9.18", "8.18")
     assert (small.repo / "page.md").read_text(encoding="utf-8") == PAGE
+    rows = [dict(file=k, outcome=k) for k in R.WORDS]
+    assert R.to_take_over(rows) == ["rounding", "different", "additional", "undeclared"]
 
 
 def test_single_steps_and_missing_tools(small, monkeypatch, capsys):
@@ -317,4 +320,5 @@ def test_github_runs_every_part():
     release = (ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
     assert "docker save btpsd-reproduce" in release and "docker load -i" in release and "make reproduce-container BUILD=no" in release
     make = (ROOT / "Makefile").read_text(encoding="utf-8")
-    assert "python/scripts/reproduce.py --parts $(PARTS)" in make and "--network none" in make and "/repository:ro" in make
+    assert "python/scripts/reproduce.py --parts $(PARTS)" in make and "--network none" in make
+    assert "/repository:$(ACCESS)" in make and "ACCESS = $(if $(findstring --update,$(ARGS))$(findstring --store,$(ARGS)),rw,ro)" in make

@@ -20,7 +20,7 @@ What happens:
 5. ``reproduction/report.md`` and ``report.json`` say what came out; ``reproduction/different/`` holds the new version of every file that
    differs, ``reproduction/logs/`` what the steps printed.
 
-The exit status is 0 if everything came out again.  ``REPRODUCE.md`` is the guide.
+The exit status is 0 if everything came out again, or was taken over by ``--update``.  ``REPRODUCE.md`` is the guide.
 """
 from __future__ import annotations
 
@@ -184,6 +184,11 @@ def judge(files: list[str], steps: list[Step], documents: dict[str, int], stored
     return sorted(rows, key=lambda r: r["file"])
 
 
+def to_take_over(result: list[dict]) -> list[str]:
+    """What ``--update`` copies: every new file with another content, but no picture that only another version of matplotlib has drawn."""
+    return [r["file"] for r in result if r["outcome"] not in ("identical", "same content", "redrawn", "missing")]
+
+
 def undeclared(before: dict, after: dict, step: Step, documents: dict[str, int], stored: Path, work: Path) -> list[str]:
     """Files that a step changed although it does not name them.  Writing a file again as it was is no change."""
     out = []
@@ -210,7 +215,8 @@ def summary(kinds: Counter) -> str:
 
 def markdown(r: dict) -> str:
     lines = ["# Reproduction report", "", f"**{headline(r)}**", "", "| | |", "|---|---|", f"| Commit | `{r['commit'] or 'unknown (no git)'}`{', with local changes' if r['local_changes'] else ''} |",
-              f"| Started | {r['started']} |", f"| Duration | {clock(r['seconds'])} |", f"| Parts | {', '.join(r['parts'])} |",
+              f"| Started | {r['started']} |", f"| Duration | {clock(r['seconds'])} |",
+              f"| Parts | {', '.join(r['parts'])}{several_runs(r)} |",
               f"| Machine | {r['machine']['processor']}, {r['machine']['cores']} processors, {r['machine']['system']} |",
               f"| Environment | {'the frozen one of `reproduce/`' if r['frozen'] else 'another than the frozen one: see the table at the end'} |",
               f"| Before the run | {r['deleted']} files deleted, {sum(r['emptied'].values())} tables and lists in {len(r['emptied'])} documents emptied |", ""]
@@ -239,6 +245,11 @@ def markdown(r: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
+def several_runs(r: dict) -> str:
+    """How a report came about that ``--merge`` made of several."""
+    return f"; in {r['runs']} runs of the same commit, the duration is their sum" if r.get("runs", 1) > 1 else ""
+
+
 def headline(r: dict) -> str:
     """The result in one sentence."""
     kinds = Counter(f["outcome"] for f in r["files"])
@@ -261,7 +272,7 @@ def merge(reports: list[dict]) -> dict:
     for r in reports:  # a difference on any of the machines counts
         rows.update({e["name"]: e for e in r["environment"] if not e["same"]})
     out = dict(result=one([r["result"] for r in reports], "different"), commit=one([r["commit"] for r in reports], ""),
-               local_changes=any(r["local_changes"] for r in reports), started=min(r["started"] for r in reports),
+               runs=sum(r.get("runs", 1) for r in reports), local_changes=any(r["local_changes"] for r in reports), started=min(r["started"] for r in reports),
                seconds=round(sum(r["seconds"] for r in reports), 1), parts=[p for p in PARTS if any(p in r["parts"] for r in reports)],
                frozen=all(r["frozen"] for r in reports),
                machine=dict(system=one([m["system"] for m in machines], "several systems"), processor="; ".join(dict.fromkeys(m["processor"] for m in machines)),
@@ -333,7 +344,7 @@ def main(argv=None) -> int:
     for old in ("logs", "different"):
         shutil.rmtree(out / old, ignore_errors=True)
     out.mkdir(parents=True, exist_ok=True)
-    rows = E.table()
+    rows, machine = E.table(), E.machine()
     frozen = E.frozen_drawings(rows)
     files = repository_files()
     temp = Path(tempfile.mkdtemp(prefix="btpsd-"))
@@ -347,7 +358,8 @@ def main(argv=None) -> int:
         copy(files, work)
         deleted, emptied = clear(files, steps, work)
         print(f"{len(files)} files copied, {deleted} of them deleted, {sum(emptied.values())} tables in {len(emptied)} documents emptied"
-              + ("; the frozen environment" if frozen else "; not the frozen environment: drawings are made, but not compared"), flush=True)
+              + ("; the frozen environment" if frozen else "; not the frozen environment: drawings are made, but not compared"))
+        print(f"on {machine['processor']}, {machine['cores']} processors, {machine['system']}", flush=True)
         env = environment(work, temp)
         done, errors = [], []
         before = state(work)
@@ -360,7 +372,8 @@ def main(argv=None) -> int:
             strangers = [f"{s.name} {'wrote' if f in after else 'deleted'} {f}, which it does not name" for f in undeclared(before, after, s, emptied, stored, work)]
             errors += strangers
             before = after
-            kinds = Counter(r["outcome"] for r in judge(files, [s], {}, stored, work, frozen))
+            sofar = judge(files, steps[:i + 1], {}, stored, work, frozen)  # a record may name checksums of files from earlier steps
+            kinds = Counter(r["outcome"] for r in sofar if r["step"] == s.name)
             print(f"[{i + 1:2d}/{len(steps)}] {s.name:26s} {clock(seconds):>8s}  " + (f"FAILED, see {log}" if code else summary(kinds) if s.files else "passed"), flush=True)
             for text in strangers:
                 print(f"         {text}", flush=True)
@@ -373,19 +386,24 @@ def main(argv=None) -> int:
                 shutil.copy2(work / r["file"], out / "different" / r["file"])
         report = dict(result="reproduced" if not bad and not errors else "different", commit=git("rev-parse", "HEAD").strip(),
                       local_changes=bool(git("status", "--porcelain").strip()), started=started, seconds=round(time.monotonic() - t0, 1),
-                      parts=[p for p in PARTS if any(s.part == p for s in steps)], frozen=frozen, machine=E.machine(), environment=rows, deleted=deleted,
+                      parts=[p for p in PARTS if any(s.part == p for s in steps)], frozen=frozen, machine=machine, environment=rows, deleted=deleted,
                       emptied=emptied, steps=done, left_out=left_out, errors=errors, files=result)
         write(report, out, a.store)
         if a.update:
-            new = [r["file"] for r in result if r["outcome"] not in ("identical", "same content", "missing")]
+            new = to_take_over(result)
             for f in new:
                 shutil.copy2(work / f, ROOT / f)
             print(f"{len(new)} files taken over")
+            others = sum(r["outcome"] == "redrawn" for r in result)
+            if others:
+                print(f"{others} pictures stay as they are, because this is another version of matplotlib than the frozen one: "
+                      "make reproduce-container ARGS=--update takes over those that have changed")
         print("\n" + headline(report))
         for e in errors + [f"{r['file']}: {WORDS[r['outcome']]}, {r['detail']}" for r in bad][:40]:
             print("  " + e)
         print(f"report: {out.name}/report.md")
-        return 0 if report["result"] == "reproduced" else 1
+        updated = a.update and not errors and all(r["outcome"] != "missing" for r in bad)
+        return 0 if report["result"] == "reproduced" or updated else 1
     finally:
         shutil.rmtree(temp, ignore_errors=True)
 

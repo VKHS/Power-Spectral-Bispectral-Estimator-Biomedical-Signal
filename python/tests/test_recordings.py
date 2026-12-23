@@ -153,7 +153,7 @@ def test_fetching_checks_the_content(tmp_path, monkeypatch, capsys):
 
     monkeypatch.setattr(F, "get", get)
     assert F.main(["mitdb"]) == 0 and len(asked) == 4 and (tmp_path / "mitdb" / "100.dat").read_bytes() == files["100.dat"]
-    assert "100.hea, 100.dat, 100.atr have the checksums that their owner publishes" in capsys.readouterr().out
+    assert "100.hea, 100.dat, 100.atr are the ones that the owner publishes" in capsys.readouterr().out
     assert F.main(["mitdb"]) == 0 and len(asked) == 5  # present and intact: only the published list is read again
     # the first address has another file: the second one is asked
     (tmp_path / "mitdb" / "100.atr").write_bytes(b"x")

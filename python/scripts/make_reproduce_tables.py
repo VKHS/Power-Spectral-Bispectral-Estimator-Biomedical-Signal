@@ -18,7 +18,7 @@ from collections import Counter
 import _environment as E
 from _common import ROOT
 from _steps import EXTERNAL, PARTS, RECORDS, SCREENSHOTS, STEPS, matches, shown, step_of
-from reproduce import clock, headline, repository_files
+from reproduce import clock, headline, repository_files, several_runs
 
 from btpsd import compare as C
 
@@ -41,8 +41,8 @@ def table(header: list[str], rows: list[list], align: list[str]) -> str:
 
 def minutes(seconds: float) -> str:
     if seconds < 90:
-        return "a minute" if seconds >= 45 else f"{max(1, round(seconds))} s"
-    return f"{round(seconds / 60)} min" if seconds < 5700 else f"{seconds / 3600:.1f} h"
+        return "a&nbsp;minute" if seconds >= 45 else f"{max(1, round(seconds))}&nbsp;s"
+    return f"{round(seconds / 60)}&nbsp;min" if seconds < 5700 else f"{seconds / 3600:.1f}&nbsp;h"
 
 
 def verdict(files: list[dict], failed: int = 0) -> str:
@@ -74,7 +74,7 @@ def t_parts() -> str:
 def t_run() -> str:
     r = report()
     m = r["machine"]
-    rows = [["Result", f"**{headline(r)}**"], ["When, how long", f"{r['started']}, {clock(r['seconds'])} hours of computing"],
+    rows = [["Result", f"**{headline(r)}**"], ["When, how long", f"{r['started']}, {clock(r['seconds'])} hours of computing{several_runs(r)}"],
             ["Where", f"{m['processor']}, {m['cores']} processors, {m['system']}, the frozen environment" + ("" if r["frozen"] else " with differences")],
             ["Of which state", f"commit `{r['commit'][:12]}`" + (", with local changes" if r["local_changes"] else "")],
             ["Before the run", f"{r['deleted']} files deleted, {sum(r['emptied'].values())} tables and lists in {len(r['emptied'])} documents emptied"]]

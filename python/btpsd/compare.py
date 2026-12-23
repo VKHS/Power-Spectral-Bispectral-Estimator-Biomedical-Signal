@@ -5,8 +5,8 @@
 ``identical``
     The same bytes.
 ``same content``
-    Other bytes, but nothing that counts: a picture with exactly the same pixels in another compression (it depends on the version of
-    Pillow), a log or a table that differs only in its run times, a record of a run that differs only in its date and versions.
+    Other bytes, but nothing that counts: a picture with exactly the same pixels in another compression (it depends on Pillow and on the
+    zlib library of the system), a log or a table that differs only in its run times, a record of a run that differs only in its date and versions.
 ``rounding``
     The same text, in which numbers with a decimal point or an exponent differ by one unit in their last printed digit at most.  The last
     bit of a floating-point result depends on the processor, and a value on the edge between two roundings is then printed differently.

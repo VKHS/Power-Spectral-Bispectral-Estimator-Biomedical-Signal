@@ -24,20 +24,20 @@ help:
 	@echo "traces       the same, and their cycle traces and counts as results/rtl_*.csv"
 	@echo "verilator    the same testbenches in a second simulator, and both logs compared line by line (Verilator 5.020 or newer, a C++ compiler)"
 	@echo "matrix       RTL against the model for 25 word-length, window, rounding and squarer variants (Icarus Verilog)"
-	@echo "segments     RTL against the model with 1, 2, 4 and 9 segments, rounding and truncation (Icarus Verilog, about five minutes)"
+	@echo "segments     RTL against the model with 1, 2, 4 and 9 segments, rounding and truncation (Icarus Verilog, about seven minutes)"
 	@echo "vectors      regenerate rtl/cru_rom.v, rtl/btpsd_consts.vh, sim/vectors/*, the generated files of modelcomposer/ and the ROM tables in data/"
 	@echo "experiments  regenerate results/*.csv (about half a minute)"
 	@echo "figures      regenerate docs/figures/* (63 sheets; fig19, fig20, fig23, fig31, fig32 to fig36 and fig38 to fig63 read results/ or data/), the README's large single plots and tags"
 	@echo "demo         the interactive page docs/demo/index.html from web/ and data/recordings"
 	@echo "compare      are the files that you have just generated here what the commit holds (after vectors synthetic experiments hos figures)"
 	@echo "check        test + lint"
-	@echo "hw           all hardware runs below, in order (about two hours on two cores; results/hw_*.csv, results/hw/)"
+	@echo "hw           all hardware runs below, in order (about an hour and a half on two cores; results/hw_*.csv, results/hw/)"
 	@echo "hw-synth     Yosys synth_xilinx of 23 configurations, resources per block (about seven minutes)"
-	@echo "hw-pnr       Yosys synth_ecp5 and nextpnr-ecp5 of the FFT core and the engines, 12 routed runs (about an hour)"
+	@echo "hw-pnr       Yosys synth_ecp5 and nextpnr-ecp5 of the FFT core and the engines, 12 routed runs (40 to 60 minutes)"
 	@echo "hw-gatesim   gate-level simulation of the synthesised FFT core on its RTL testbench (about four minutes)"
 	@echo "hw-cycles    clock cycles of 10 configurations of the two top levels (Icarus Verilog, about six minutes)"
 	@echo "hw-activity  switching activity and state timeline of the PSD, bispectrum and FFT testbenches (about a minute)"
-	@echo "hw-xbar      the FFT core with its crossbar written as multiplexers: simulation, synthesis, place and route (about 40 minutes)"
+	@echo "hw-xbar      the FFT core with its crossbar written as multiplexers: simulation, synthesis, place and route (15 to 20 minutes)"
 	@echo "hos          higher-order spectra: experiments (results/hos_*.csv), the synthetic data set, fig38 to fig45, tables (a few minutes)"
 	@echo "synthetic    regenerate data/synthetic (records, bispectrum and trispectrum references, golden outputs)"
 	@echo "recordings-check  the experiments on public recordings, a subset (fetches 80 MB), compared with results/rec_*.csv (a few minutes)"
@@ -50,12 +50,14 @@ reproduce:
 container:
 	docker build --platform linux/amd64 -t $(IMAGE) reproduce
 
-# The repository is mounted read-only, and without a network unless the recordings are to be fetched.
+# The repository is mounted read-only unless ARGS says --update or --store, and there is no network unless the recordings are to be fetched.
+# On GitHub the result also stands on the page of the run.
 FETCH = $(filter recordings all,$(PARTS))
+ACCESS = $(if $(findstring --update,$(ARGS))$(findstring --store,$(ARGS)),rw,ro)
 reproduce-container: $(if $(filter no,$(BUILD)),,container)
 	mkdir -p $(OUT) $(if $(FETCH),data/recordings/download)
 	docker run --rm --platform linux/amd64 --user $$(id -u):$$(id -g) $(if $(FETCH),-v "$(CURDIR)/data/recordings/download":/recordings,--network none) \
-	  -v "$(CURDIR)":/repository:ro -v "$(abspath $(OUT))":/reproduction $(IMAGE) --parts $(PARTS) $(ARGS)
+	  $(if $(GITHUB_ACTIONS),-e GITHUB_ACTIONS) -v "$(CURDIR)":/repository:$(ACCESS) -v "$(abspath $(OUT))":/reproduction $(IMAGE) --parts $(PARTS) $(ARGS)
 
 test:
 	$(PY) -m pytest -q

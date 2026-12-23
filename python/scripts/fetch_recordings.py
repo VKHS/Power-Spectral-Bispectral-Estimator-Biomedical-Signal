@@ -68,7 +68,7 @@ def official(source: R.Source, names: list[str]) -> str:
     wrong = [n for n in names if published.get(n) != source.files[n]]
     if wrong:
         raise RuntimeError(f"{source.key}: {', '.join(wrong)} differ from {source.official}")
-    return f"{source.key}: {', '.join(names)} have the checksums that their owner publishes ({source.official})"
+    return f"{source.key}: the checksums of {', '.join(names)} are the ones that the owner publishes ({source.official})"
 
 
 def members(source: R.Source, name: str) -> list[str]:

@@ -17,13 +17,14 @@ from matplotlib.patches import Rectangle  # after btpsd.viz, which chooses the b
 
 REPORT = ROOT / "reproduce" / "report.json"
 W, H = 112.0, 196.0
-PART_COLOUR = {"model": "blue", "verilog": "aqua", "hardware": "orange", "recordings": "magenta", "tests": "violet"}
+PART_COLOUR = {"model": "blue", "verilog": "aqua", "hardware": "orange", "recordings": "magenta", "tests": "violet", "paper": "green"}
 #: outcome -> (colour, words of the legend)
 SQUARE = {"identical": (PAL["blue"], "identical, byte for byte"), "same content": ("#9ec5f4", "same content: same pixels, or all but run times"),
           "rounding": (PAL["yellow"], "equal up to the last digit"), "different": (PAL["red"], "different")}
 GROUPS = {"hardware": "hardware runs", "recordings": "recordings", "verilog": "simulation", "inputs": "vectors, data", "results": "experiments",
-          "sheets": "figure sheets, SVG and PNG", "plots": "large single plots", "page": "tags, page", "documents": "documents"}
-ROWS = (("hardware", "recordings", "inputs", "results", "verilog"), ("sheets", "plots", "page", "documents"))
+          "sheets": "figure sheets, SVG and PNG", "plots": "large single plots", "page": "tags, page", "documents": "documents",
+          "paper": "article"}
+ROWS = (("hardware", "recordings", "inputs", "results", "verilog"), ("sheets", "plots", "page", "documents", "paper"))
 
 
 def group_of(f: dict) -> str:
@@ -117,7 +118,8 @@ def times(D: Diagram, x: float, top: float, w: float, r: dict) -> None:
     parts = [p for p in PARTS if p in r["parts"]]
     total = {p: sum(s["seconds"] for s in r["steps"] if s["part"] == p) for p in parts}
     longest = max(total.values())
-    pitch, h = 6.0, 4.3
+    pitch = min(6.0, 31.0 / len(parts))
+    h = 0.72 * pitch
     for i, p in enumerate(parts):
         y, at, colour = top - h - i * pitch, x, PAL[PART_COLOUR.get(p, "blue")]
         D.text(x - 1.5, y + h / 2, p, fs=8.8, color=INK, ha="right")
@@ -136,8 +138,9 @@ def main() -> None:
     files = r["files"]
     n = Counter(f["outcome"] for f in files) + Counter(group_of(f) for f in files)
     n["all"], n["own"] = len(files), n["inputs"] + n["results"]
-    parts = "all" if set(PARTS) - {"paper"} <= set(r["parts"]) else f'"{" ".join(r["parts"])}"'
-    D = Diagram(W, H, "Everything again, from the sources", subtitle=f"One run of make reproduce PARTS={parts}, {r['started'][:10]}: every generated file is deleted first, "
+    parts = r["parts"] if set(PARTS) - {"paper"} - set(r["parts"]) else ["all", *(p for p in r["parts"] if p == "paper")]
+    parts = parts[0] if len(parts) == 1 else f'"{" ".join(parts)}"'
+    D = Diagram(W, H, "Everything again, from the sources", subtitle=f"make reproduce PARTS={parts}, {r['started'][:10]}: every generated file is deleted first, "
                 "computed again and compared with the stored one")
     D.card(1.5, 106.0, W - 3.0, 81.5)
     D.panel(3.6, 184.0, "(a)", "What is computed, and from what", fs=10.0)

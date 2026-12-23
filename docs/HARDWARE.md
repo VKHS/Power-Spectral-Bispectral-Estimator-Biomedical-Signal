@@ -310,8 +310,8 @@ make hw-synth       # 23 configurations, about seven minutes
 make hw-gatesim     # about four minutes
 make hw-cycles      # about six minutes
 make hw-activity    # about a minute
-make hw-pnr         # 12 routed runs, about an hour on two cores
-make hw-xbar        # the experiment, about 40 minutes
+make hw-pnr         # 12 routed runs, 40 to 60 minutes on two cores
+make hw-xbar        # the experiment, 15 to 20 minutes
 python python/scripts/hw_provenance.py                       # the record of tools, commands and hashes
 python python/scripts/make_hw_figures.py && python python/scripts/make_readme_panels.py && python python/scripts/make_hw_tables.py
 ```

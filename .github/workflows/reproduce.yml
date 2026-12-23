@@ -1,7 +1,7 @@
 name: reproduce
 
 # Builds the frozen environment of reproduce/ and computes the repository again in it, from deleted results (REPRODUCE.md): what Python
-# computes and draws on every push, with the pictures compared pixel by pixel; the simulations, the two hours of hardware runs and the
+# computes and draws on every push, with the pictures compared pixel by pixel; the simulations, the hardware runs of an hour and a half and the
 # experiments on 1 GB of recordings as well on the first of every month, for a release, when somebody starts this workflow by hand
 # with parts "all", or when the message of the last commit of a push holds [reproduce all].  Every part has a machine of its own; the last
 # job makes one report of them, which stands on the page of the run.
