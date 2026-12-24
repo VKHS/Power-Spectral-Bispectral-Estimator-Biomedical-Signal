@@ -7,14 +7,15 @@ computes both from one 512-point FFT, for EEG, EOG, EMG and ECG: in Python for y
 try it out. All three give the same integers. The estimator is published: A. Khalili Sadaghiani, B. Forouzandeh, *Integration, the VLSI Journal* 99
 (2024) 102241, [doi:10.1016/j.vlsi.2024.102241](https://doi.org/10.1016/j.vlsi.2024.102241).
 
-[![ci](https://github.com/VKHS/Power-Spectral-Bispectral-Estimator-Biomedical-Signal/actions/workflows/ci.yml/badge.svg)](https://github.com/VKHS/Power-Spectral-Bispectral-Estimator-Biomedical-Signal/actions/workflows/ci.yml) [![DOI](https://img.shields.io/badge/DOI-10.1016%2Fj.vlsi.2024.102241-blue)](https://doi.org/10.1016/j.vlsi.2024.102241) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![Open the notebook in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/VKHS/Power-Spectral-Bispectral-Estimator-Biomedical-Signal/blob/main/notebooks/quickstart.ipynb)
+[![ci](https://github.com/VKHS/Power-Spectral-Bispectral-Estimator-Biomedical-Signal/actions/workflows/ci.yml/badge.svg)](https://github.com/VKHS/Power-Spectral-Bispectral-Estimator-Biomedical-Signal/actions/workflows/ci.yml) [![reproduce](https://github.com/VKHS/Power-Spectral-Bispectral-Estimator-Biomedical-Signal/actions/workflows/reproduce.yml/badge.svg)](https://github.com/VKHS/Power-Spectral-Bispectral-Estimator-Biomedical-Signal/actions/workflows/reproduce.yml) [![DOI](https://img.shields.io/badge/DOI-10.1016%2Fj.vlsi.2024.102241-blue)](https://doi.org/10.1016/j.vlsi.2024.102241) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![Open the notebook in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/VKHS/Power-Spectral-Bispectral-Estimator-Biomedical-Signal/blob/main/notebooks/quickstart.ipynb)
 
-[**Interactive demo**](docs/demo/) | [**Notebook**](notebooks/quickstart.ipynb) | [**Your own signal**](#try-it-on-your-own-signal) | [**Verilog**](#take-the-verilog) | [**Guides**](docs/README.md) | [**Build on it**](CONTRIBUTING.md)
+[**Interactive demo**](docs/demo/) | [**Notebook**](notebooks/quickstart.ipynb) | [**Your own signal**](#try-it-on-your-own-signal) | [**Verilog**](#take-the-verilog) | [**Reproduce**](REPRODUCE.md) | [**Guides**](docs/README.md) | [**Build on it**](CONTRIBUTING.md)
 
 <!-- artifact-tags -->
 
 <p>
 <a href="docs/RECORDINGS.md"><img src="docs/figures/tags/tag_recordings.svg" width="49%" alt="Public recordings: 5907 recorded signals; EEG, EOG, EMG, ECG and sleep from five sources; 13 excerpts included, checksums for the rest"></a> <a href="#experiments-on-recorded-signals"><img src="docs/figures/tags/tag_experiments.svg" width="49%" alt="Experiments: 8 questions to recordings; closed eyes, imagined movements, sleep, a tiring muscle, gestures, the heartbeat"></a>
+<a href="REPRODUCE.md"><img src="docs/figures/tags/tag_reproduce.svg" width="49%" alt="Reproducible: 525 files come out again; one command deletes every result and figure, computes it again and compares it"></a> <a href="reproduce/"><img src="docs/figures/tags/tag_environment.svg" width="49%" alt="Frozen environment: 25 versions fixed; Docker or Codespaces: Ubuntu 24.04, Yosys, nextpnr, two simulators, Python packages"></a>
 <a href="rtl/"><img src="docs/figures/tags/tag_verilog.svg" width="49%" alt="Verilog, bit for bit: 67 simulated configurations; two top levels, 9 testbenches, two simulators; 26 624 words on recordings, none differs"></a> <a href="docs/HARDWARE.md"><img src="docs/figures/tags/tag_hardware.svg" width="49%" alt="Hardware runs: 23 synthesised configurations; Yosys and nextpnr: area, 12 routed runs, timing, clock cycles and switching activity"></a>
 <a href="data/synthetic/"><img src="docs/figures/tags/tag_synthetic.svg" width="49%" alt="Data with known answers: 14 synthetic records; coupled and uncoupled signals, references and golden outputs for third and fourth order"></a> <a href="sim/vectors/"><img src="docs/figures/tags/tag_vectors.svg" width="49%" alt="Golden vectors: 17 vector files; inputs and expected words of every block for your own simulator or board"></a>
 <a href="python/btpsd/smoke.py"><img src="docs/figures/tags/tag_smoke.svg" width="49%" alt="Smoke test: 20 checks, one command; make smoke: sources, models, data sets, the paper&#x27;s tables, testbenches, figures"></a> <a href="docs/figures/"><img src="docs/figures/tags/tag_figures.svg" width="49%" alt="Figures: 63 figure sheets; PNG and SVG, and 111 large single plots; the paper&#x27;s 32 figures with their counterparts"></a>
@@ -84,6 +85,34 @@ bt_psd_top #(.WL(12)) psd (
 
 Nine self-checking testbenches compare them with the Python model word by word (`make sim`), also on recorded signals. Ports, parameters and
 files: `rtl/README.md`. Measurements: [Hardware analysis](#hardware-analysis).
+
+## Reproduce every number
+
+Every test vector, result table and figure here is computed by a script. One command deletes all of them in a copy of the repository, computes
+them again from the sources, and compares each new file with the stored one, pictures pixel by pixel:
+
+```bash
+make reproduce-container     # in the frozen environment, with Docker: ten minutes the first time
+make reproduce               # the same on your own Ubuntu 24.04; REPRODUCE.md says what to install
+```
+
+![What one reproduction run does](docs/figures/reproduction.png)\
+What a complete run, `make reproduce PARTS=all`, does: the steps from the sources to the documents, one square for every file that came out again, and the time of each part
+
+<!-- repro-table: brief -->
+| Part | What is computed again | Needs | Files | Time | Last complete run |
+|---|---|---|---:|---:|---|
+| `model` | Everything that Python computes and draws: Verilog constants, test vectors, the synthetic data set, experiments, figures, tables in the documents, the interactive page | Python | 317 | 5&nbsp;min | 152 byte for byte, 165 the same content |
+| `verilog` | The Verilog in simulation: nine testbenches in two simulators, 25 configurations, 16 numbers of segments | Icarus Verilog, Verilator, g++ | 9 | 26&nbsp;min | 9 byte for byte |
+| `hardware` | The hardware runs: 23 syntheses, a gate-level simulation, clock cycles, switching activity, 12 routed blocks, the crossbar experiment | Yosys, nextpnr, Icarus Verilog, a C compiler | 139 | 87&nbsp;min | 125 byte for byte, 14 the same content |
+| `recordings` | The experiments on public recordings: fetched, checked, cut and evaluated, and the Verilog on the excerpts | 1 GB of downloads, Verilator, g++ | 53 | 17&nbsp;min | 53 byte for byte |
+| `tests` | The unit tests, both checks of the Verilog and the smoke test, on the files that were just written | Python; Node.js for the browser's estimator |  | 2&nbsp;min | passed |
+| `paper` | What was read from the article: its tables and the lines of Fig. 17, and a second, independent reading of all ten tables | the PDF of the article (`--pdf`), pdfplumber, PyMuPDF | 7 | 19&nbsp;s | 7 byte for byte |
+<!-- /repro-table -->
+
+`reproduce/` fixes every version: the Ubuntu packages by the day of the archive, the Python packages by their checksums. GitHub repeats the part `model` on
+every push and all parts once a month. [`REPRODUCE.md`](REPRODUCE.md) leads from each file to its command, says what of the paper comes out here
+and what does not, and what may differ on another machine. In a fork, `make reproduce` tells which files a change touches.
 
 ## Build on it
 
@@ -906,7 +935,7 @@ Paper Fig. 32: EMG-1, Hamming window: bispectrum phase
 
 **Status.** Everything below is repeated by GitHub Actions on every push, except where it says so.
 
-* **Python model**: 957 tests, with the oldest and the newest versions of numpy, scipy and matplotlib and with the packages of Ubuntu 24.04.
+* **Python model**: 993 tests, with the oldest and the newest versions of numpy, scipy and matplotlib and with the packages of Ubuntu 24.04.
 * **Verilog in simulation**: `make -C sim all` compiles it with Icarus Verilog (`iverilog -g2005 -Wall`) and runs nine self-checking testbenches,
   which match the golden vectors of the model bit for bit: six for the estimator (rotator 9216 vectors, butterfly 2048, squarer 1024, FFT 4 chunks,
   PSD 1024 bins, bispectrum 32 x 32 bins) and three for the Model Composer pack. The inputs of the top levels end in full-scale, hard-clipped
@@ -916,12 +945,14 @@ Paper Fig. 32: EMG-1, Hamming window: bispectrum phase
   simulator, runs the same testbenches, and its logs agree with those of Icarus Verilog line by line, cycle traces included.
 * **Hardware flows**: synthesis for Xilinx 7-series cells with Yosys (23 configurations), place and route on a Lattice ECP5 with nextpnr (12 runs), and
   a gate-level simulation of the synthesised FFT core; clock cycles and the switching activity of every net were measured in simulation. The complete
-  set takes two hours and was run once; GitHub repeats five syntheses and the gate-level run (`docs/HARDWARE.md`).
+  set takes an hour and a half; GitHub repeats five syntheses and the gate-level run on every push, and everything once a month (`docs/HARDWARE.md`).
 * **Recorded signals**: `docs/RECORDINGS.md` runs the estimator on public recordings of EEG, EOG, EMG and ECG, among them the database that the paper
   names, and both top levels on ten of these signals. GitHub repeats a subset.
 * **Higher orders**: `docs/TRISPECTRUM.md` takes the estimator one order further, to the trispectrum, with a bit-accurate model and a synthetic data set
   with known answers (`data/synthetic`).
 * **Browser**: every word of the JavaScript estimator (`web/estimator.js`) is compared with the Python model.
+* **Reproduction**: `make reproduce` deletes every generated file in a copy and computes it again; pictures are compared pixel by pixel in a frozen
+  environment. GitHub does this on every push for all that Python computes and once a month for everything, the hour and a half of hardware runs included.
 * **The paper**: `docs/ESTIMATOR_EXPLAINED.md` explains Figs. 3 and 17 and Tables 1, 2 and 6, `docs/FFT.md` the 512-point FFT; the printed tables were
   read a second time by an independent method (once, it needs the PDF). Sixty-three figure sheets are drawn from the models, the Verilog sources, the simulation traces, the
   hardware runs, the recordings and the paper's tables; the 32 figures of the paper are included with a manifest.
@@ -935,13 +966,14 @@ named.
 |---|---|---|
 | Floating-point references, fixed-point models, schedule model | `python/btpsd/` | tested |
 | Reference RTL (rotator, butterfly, FFT core, PSD and bispectrum engines) | `rtl/` | simulated (Icarus Verilog), lint-clean; synthesised (Yosys, 7-series cells), routed block by block (nextpnr, ECP5), FFT core simulated at gate level |
-| Hardware analysis: resources per block, word-length sweep, routed timing and critical paths, clock cycles, switching activity, a crossbar experiment | `docs/HARDWARE.md`, `results/hw_*`, `fig32` to `fig37` | `make hw` (about two hours; synthesis alone seven minutes); CI job `hw-synth` resynthesises and simulates the netlist |
+| Hardware analysis: resources per block, word-length sweep, routed timing and critical paths, clock cycles, switching activity, a crossbar experiment | `docs/HARDWARE.md`, `results/hw_*`, `fig32` to `fig37` | `make hw` (about an hour and a half; synthesis alone eight minutes); CI job `hw-synth` resynthesises and simulates the netlist |
 | Testbenches and golden vectors | `tb/`, `sim/` | 9 of 9 pass (`make sim`, CI; the wrapper testbench runs on the sources and on the bundle); 25 of 25 configurations (`make matrix`, CI) |
 | Higher-order spectra: the trispectrum explained, estimated (direct, indirect, bit-accurate), its symmetry and principal domain, coupling and closed-form demonstrations, word length, an engine sketch | `docs/TRISPECTRUM.md`, `python/btpsd/trispectrum.py`, `results/hos_*`, `fig38` to `fig45` | model tested; the engine is projected from the measured bispectrum engine, not implemented |
 | Synthetic data set: 14 records with known answers, bispectrum and trispectrum references, integer golden outputs | `data/synthetic/` (`data/synthetic/README.md`) | regenerated and compared by `make smoke` |
 | Experiments on public recordings: accuracy on 5907 records, closed eyes, imagined movements, the mu rhythm and its double, a night of sleep, a tiring muscle, gestures, the heartbeat; the Verilog on ten recorded signals | `docs/RECORDINGS.md`, `python/btpsd/recordings.py`, `python/btpsd/recstudy.py`, `data/recordings/`, `results/rec_*`, `fig54` to `fig63` | `make recordings` (after `make recordings-fetch`); a subset is computed again and compared by `make recordings-check` and by the CI job `recordings` |
 | Smoke test: files, generated sources, vectors, models, higher-order spectra, synthetic data set, the paper's register tables and rotational unit, Model Composer pack, lint, testbenches, figures | `python/scripts/smoke_test.py`, `make smoke` | CI job `smoke`; the Vivado simulator script `sim/xsim_smoke.sh` is not executed |
 | Experiments (model on synthetic signals; RTL simulation data with provenance) | `results/` (`results/README.md`) | `make experiments` |
+| Reproduction: every generated file deleted, computed again and compared; the frozen environment; the map from every file to its command | `REPRODUCE.md`, `python/scripts/reproduce.py`, `reproduce/` | `make reproduce`; workflow `reproduce` |
 | Figure sheets, 63 (architecture, RTL, simulation, windows, PSD examples, bispectra, FFT, spectral study, Model Composer, hardware analysis, higher-order spectra, recorded signals, the paper's Figs. 3 and 17 and Tables 1, 2 and 6 explained) | `docs/figures/` (`docs/figures/README.md`) | `make figures`; byte-identical on re-runs |
 | The 512-point FFT: mathematics, address map, block diagram, pass snapshots, twiddles, fixed-point accuracy | `docs/FFT.md`, `docs/figures/fig24` to `fig28` | model, Verilog, simulation traces |
 | Model Composer pack: Black Box wrapper, Simulink bench with signal-generator sources, in-fabric test-signal generator and self-test | `modelcomposer/`, `docs/MODEL_COMPOSER.md`, `fig30`, `fig31` | Verilog simulated (Icarus), cycles equal the model's prediction; MATLAB, Simulink and Vivado simulator parts not executed |
@@ -970,19 +1002,19 @@ pip install -r requirements.txt                   # numpy, scipy, matplotlib, pi
 ```
 
 Every push is tested with the packages of Ubuntu 24.04, with the oldest versions that `requirements.txt` allows (Python 3.10, numpy 1.24,
-scipy 1.10, matplotlib 3.6), and with the newest versions on Python 3.12 and 3.14. A further job writes all generated files again with
-Ubuntu's packages and compares them with the stored ones: the text must be the same, a floating-point number up to one unit in its last
-digit, because its last bits depend on the processor. Then:
+scipy 1.10, matplotlib 3.6), and with the newest versions on Python 3.12 and 3.14. Two further jobs delete all generated files and compute
+them again, in the frozen environment and with Ubuntu's packages ([`REPRODUCE.md`](REPRODUCE.md)). Then:
 
 ```bash
+make reproduce     # everything that Python computes and draws, again and compared, in a copy (PARTS=all: with simulations, hardware runs, recordings)
 make test          # unit tests of the model and of the RTL transliteration
 make lint          # structural check of the Verilog
 make strict        # the Verilog through slang, a strict language front end (pip install pyslang)
 make smoke         # whole-repository check in seconds; with Icarus Verilog installed it also runs the testbenches (about four minutes)
-make sim           # RTL testbenches (Icarus Verilog); prints TB_RESULT: PASS/FAIL per testbench
+make sim           # RTL testbenches (Icarus Verilog); prints TB_RESULT: PASS/FAIL per testbench (make traces: also stores their cycle traces)
 make verilator     # the same testbenches in a second simulator; the two logs must agree line by line
-make matrix        # both top levels against the model for 25 configurations (Icarus Verilog; about ten minutes on a CI runner)
-make segments      # the same with 1, 2, 4 and 9 segments, with rounding and with truncation (about five minutes)
+make matrix        # both top levels against the model for 25 configurations (Icarus Verilog; about a quarter of an hour)
+make segments      # the same with 1, 2, 4 and 9 segments, with rounding and with truncation (about seven minutes)
 make experiments   # results/*.csv from the models (about half a minute)
 make figures       # docs/figures/* (63 sheets; fig19, fig20, fig23, fig31, fig32 to fig36 and fig38 to fig63 read results/ or data/) and the README's large plots
 make hw            # synthesis, place and route, gate-level simulation, cycles, switching activity (Yosys, nextpnr, Icarus Verilog)
@@ -1023,8 +1055,8 @@ python/btpsd/        models: fixedpoint, windows, fdfilter, reference (Welch), c
                      bit-accurate), synthetic (the data set of data/synthetic); regseq (the register sequences of
                      Tables 1 and 2), crunet (the network of Fig. 17 as a netlist); recordings (readers for the public
                      recordings), recstudy (what is read from their spectra); analysis, files, picture, cli (the call `analyse`
-                     and the command `btpsd` for signals of your own)
-python/tests/        957 tests: model, RTL transliteration, structure of the Verilog, simulation results, figure data,
+                     and the command `btpsd` for signals of your own); compare (when two generated files count as the same)
+python/tests/        993 tests: model, RTL transliteration, structure of the Verilog, simulation results, figure data,
                      configuration matrix, Model Composer pack and its guide, smoke test, the README's large plots,
                      the hardware runs, the higher-order spectra and the synthetic data set, the licence and the citation,
                      Figs. 3 and 17 and Tables 1, 2 and 6 of the paper with their guide, the recorded signals, the JavaScript
@@ -1041,9 +1073,11 @@ python/scripts/      run_experiments; make_diagrams_a/b/c, make_plots, make_rtl_
                      make_recording_tables (recorded signals, fig54 to fig63, docs/RECORDINGS.md); make_tags (the tags at the top);
                      make_hero (the picture at the top), make_demo (docs/demo/index.html); make_release (the files that
                      GitHub attaches to a release);
-                     run_rtl_matrix (25 configurations against the model); compare_generated (are the generated
-                     files what the commit holds); smoke_test;
-                     ingest_ci_traces, ingest_ci_matrix (simulation output -> results/);
+                     run_rtl_matrix (25 configurations against the model); store_simulation (the cycle traces of the testbenches
+                     -> results/); smoke_test;
+                     reproduce (everything again in a copy, compared with the stored files), _steps (the list of all steps with their
+                     commands and files), compare_generated (the same comparison for files written in place), make_reproduce_figure,
+                     make_reproduce_tables (REPRODUCE.md);
                      gen_mc, export_mc_stimulus, compare_mc_result (Model Composer pack);
                      measure_paper_window_stems; gen_cru_rom, gen_rtl, gen_vectors, extract_paper_tables;
                      check_paper_data (all ten tables and Fig. 17 against the PDF, a second and independent reading)
@@ -1067,9 +1101,12 @@ docs/                ARCHITECTURE.md, ESTIMATOR_EXPLAINED.md, FFT.md, HARDWARE.m
                      their plots drawn large; tags/),
                      paper_figures/ (32; panels/: Figs. 18-20 and 24-32 cut into plots)
 web/                 the estimator in JavaScript (estimator.js) and the sources of the interactive page (web/README.md)
+REPRODUCE.md         how to compute every number again; reproduce/: the frozen environment (Dockerfile, requirements.lock) and the report
+                     of the last complete run; .devcontainer/: the same environment for GitHub Codespaces
 notebooks/           quickstart.ipynb: both spectra of an EEG, of artificial signals, of an ECG or of your own file
 CONTRIBUTING.md      how to set up a fork, the rules of the repository, starter projects; CODE_OF_CONDUCT.md, .github/ (forms, checks)
-CITATION.cff         how to cite this repository (author: Abdolvahab Khalili Sadaghiani) and the article it implements
+CITATION.cff         how to cite this repository (author: Abdolvahab Khalili Sadaghiani) and the article it implements; .zenodo.json: the same for an
+                     archive with a DOI
 LICENSE              MIT License for the repository's own files (the article's figures in docs/paper_figures/ and the recordings
                      in data/recordings/ excepted)
 legacy/              the original files of the repository, unchanged (legacy/README.md)
@@ -1080,6 +1117,7 @@ The original files of the repository are kept unchanged in `legacy/`; the mainta
 
 ## Further reading
 
+0. `REPRODUCE.md` - every file and its command, what of the paper comes out here and what does not, the frozen environment, tolerances, limits.
 1. `docs/ARCHITECTURE.md` - dataflow, arithmetic contract shared by model and RTL, FFT schedule, differences from the
    paper's overlapped design, verification map.
 2. `docs/PAPER_NOTES.md` - findings on the paper's claims, SQNR definitions, squarer throughput, candidate errata.

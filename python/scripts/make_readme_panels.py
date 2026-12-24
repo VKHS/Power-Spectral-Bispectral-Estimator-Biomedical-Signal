@@ -23,6 +23,7 @@ caption, display width in pixels), from which README.md shows them.  Run with ``
 """
 from __future__ import annotations
 
+import io
 import json
 import runpy
 import sys
@@ -296,6 +297,13 @@ def _scale(ax, k: float) -> None:
                   labelspacing=leg.labelspacing, columnspacing=leg.columnspacing, markerscale=leg.markerscale)
 
 
+def _write(out: Path, data: bytes) -> tuple[int, int]:
+    """Write a plot (a stored one with the same pixels stays) and return its size."""
+    viz.write_picture(out, data)
+    with Image.open(io.BytesIO(data)) as im:
+        return im.size
+
+
 def _draw_single(d, ax, box, out: Path, cbar=None, prepare=None) -> tuple[int, int]:
     """Show only ``ax`` (and ``cbar``) on the sheet's figure at README size and write it; returns the PNG size.
     ``prepare`` runs once the axes has its README size, before the figure is written (a redraw)."""
@@ -317,12 +325,11 @@ def _draw_single(d, ax, box, out: Path, cbar=None, prepare=None) -> tuple[int, i
     seen = fig.get_default_bbox_extra_artists()
     if hasattr(ax, "zaxis"):  # matplotlib < 3.8 leaves the names of the 3-D axes out of the tight box and cuts them off
         seen = [*seen, ax.xaxis.label, ax.yaxis.label, ax.zaxis.label]
-    fig.savefig(out, dpi=DPI, facecolor="#ffffff", bbox_inches="tight", pad_inches=0.1, bbox_extra_artists=seen)
+    data = viz.render(fig, "png", dpi=DPI, facecolor="#ffffff", bbox_inches="tight", pad_inches=0.1, bbox_extra_artists=seen)
     ax.set_visible(False)
     if cbar is not None:
         cbar.set_visible(False)
-    with Image.open(out) as im:
-        return im.size
+    return _write(out, data)
 
 
 def _draw_group(d, axes, spec: dict, out: Path, cbar=None) -> tuple[int, int]:
@@ -348,13 +355,12 @@ def _draw_group(d, axes, spec: dict, out: Path, cbar=None) -> tuple[int, int]:
         total = rows * h + (rows - 1) * gy
         cbar.set_position([(left + cols * w + (cols - 1) * gx + 0.25) / fw, (bottom + 0.12 * total) / fh, 0.24 / fw, 0.76 * total / fh])
         cbar.set_visible(True)
-    fig.savefig(out, dpi=DPI, facecolor="#ffffff", bbox_inches="tight", pad_inches=0.1)
+    data = viz.render(fig, "png", dpi=DPI, facecolor="#ffffff", bbox_inches="tight", pad_inches=0.1)
     for t in names:
         t.remove()
     for a in (*axes, *(() if cbar is None else (cbar,))):
         a.set_visible(False)
-    with Image.open(out) as im:
-        return im.size
+    return _write(out, data)
 
 
 def _uses_cbar(name: str) -> bool:
@@ -489,7 +495,9 @@ def make_paper_panels(manifest: list) -> None:
             a, b, c, e = _trim(np.asarray(piece.convert("L")).astype(int))
             out = PAPER_PANELS / f"{stem}.jpg"
             panel = piece.crop((a, b, c, e))
-            panel.save(out, quality=95, subsampling=0, optimize=True)
+            data = io.BytesIO()
+            panel.save(data, "JPEG", quality=95, subsampling=0, optimize=True)
+            viz.write_picture(out, data.getvalue())
             wide = panel.size[0] > 1.25 * panel.size[1]
             manifest.append(dict(file=out.relative_to(ROOT).as_posix(), source=src.relative_to(ROOT).as_posix(), caption=caption,
                                  width=min(panel.size[0], 880) if wide else 640, height=None))

@@ -4,4 +4,4 @@
 
 - [ ] `make check` passes
 - [ ] a test fails without this change
-- [ ] generated files were written again, if something they are made from has changed
+- [ ] `make reproduce` says that everything comes out again (after `make reproduce ARGS=--update`, if the change is meant to alter results)

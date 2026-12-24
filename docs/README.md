@@ -10,6 +10,7 @@
 | [HARDWARE.md](HARDWARE.md) | How large and how fast is the Verilog, and where does it spend its cycles and its switching? |
 | [MODEL_COMPOSER.md](MODEL_COMPOSER.md) | How is the estimator driven from Simulink signal sources in Vitis Model Composer? |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | What is implemented, how does the arithmetic round, and what differs from the paper? |
+| [REPRODUCE.md](../REPRODUCE.md) | How is every number, table and figure computed again, and what of the paper comes out here? |
 | [PAPER_TO_CODE.md](PAPER_TO_CODE.md) | Where is each section, equation, table and figure of the paper in this repository? |
 | [PAPER_NOTES.md](PAPER_NOTES.md) | What was found while reading the paper closely, and which numbers may be misprints? |
 | [figures](figures/README.md), [paper_figures](paper_figures/README.md) | All figure sheets, and the figures of the paper |

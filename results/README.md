@@ -28,19 +28,20 @@ power domain with the analytic output scale (no fitting).
 
 ## RTL simulation
 
-Cycle traces and counts printed by the testbenches in `tb/` during the Icarus Verilog run of the CI workflow. They are
-stored by `python/scripts/ingest_ci_traces.py`; `rtl_sim_provenance.json` names the workflow run and the commit. No Python
-model is involved in producing them; `python/tests/test_sim_results.py` compares them with the model formulas.
+Cycle traces and counts printed by the testbenches in `tb/` in Icarus Verilog. `make reproduce PARTS=verilog` computes all of them again
+in less than half an hour; on their own, `make sim` and `python/scripts/store_simulation.py` write the traces, `make matrix` and
+`make segments` the two tables. No Python model is involved in producing them; `python/tests/test_sim_results.py` compares them with
+the model formulas.
 
 | File | Content |
 |---|---|
-| `rtl_sim_provenance.json` | run id and URL, commit, testbenches that passed, description of each file |
+| `rtl_sim_provenance.json` | commands, simulator, testbenches that passed, description of each file |
 | `rtl_trace_fft512.csv` | `fft512_mem`, first transform: `ld_en`, `start`, `busy`, `done`, issue valid, pass, butterfly, state, per cycle (cycle 0 = `start` high) |
 | `rtl_trace_squarer.csv` | `mag_sq_odd`, three directed examples: `start`, `busy`, `done`, inputs, product, per cycle |
 | `rtl_state_occupancy.csv` | cycles per FSM state of `bt_psd_top` / `psd_engine` and `bt_bispectrum_top` / `bispectrum_engine`, from reset release to the last result |
 | `rtl_squarer_wait_hist.csv` | histogram of the time `psd_engine` waits in state `W_S` per bin |
 | `rtl_config_matrix.csv` | one row per configuration of `python/scripts/run_rtl_matrix.py` (25 configurations (16 PSD, 9 bispectrum): word length 10, 12, 14 and 16, the four windows, `ROUND` 0 and 1, serial squarer and multiplier): result of the top-level testbench against the model, words compared, clamped differences in the vectors |
-| `rtl_config_matrix_provenance.json` | the CI run and commit that produced `rtl_config_matrix.csv`, with the meaning of its columns |
+| `rtl_config_matrix_provenance.json` | command and simulator of `rtl_config_matrix.csv`, with the meaning of its columns |
 | `rtl_segment_counts.csv` | both top levels with 1, 2, 4 and 9 segments (shift of the average 0, 1, 2 and 4), with rounding and with truncation (there the samples come with random pauses), against the model: 16 runs, 1 024 words each; written by `make segments` with Icarus Verilog 12.0 and compared on every push |
 | `rtl_mc_cycles.csv` | clock cycles from the first sample (`tb_bt_psd_mc`, runs 0 and 1) or from reset (`tb_bt_psd_selftest`) to `done`, printed by the Model Composer pack testbenches; columns `testbench, run, measure, cycles`. `btpsd.mcmodel.testbench_cycle_predictions` predicts them and `python/tests/test_sim_results.py` compares the two |
 
@@ -50,10 +51,10 @@ overlapped architecture of the paper (Table 9) and are not to be compared with i
 ## Hardware runs (open-source tools)
 
 Synthesis, place and route, gate-level simulation, clock cycles and switching activity of the reference RTL, run with
-Yosys 0.33, nextpnr-ecp5 0.6 and Icarus Verilog 12.0 on Ubuntu 24.04 (`make hw`, about two hours on two cores; each
+Yosys 0.33, nextpnr-ecp5 0.6 and Icarus Verilog 12.0 on Ubuntu 24.04 (`make hw`, about an hour and a half on two cores; each
 part has its own target, see `Makefile`). `hw_provenance.json` records the tools, their versions, the commands and the
 SHA-256 of every file below; `python/tests/test_hw_results.py` checks the tables against the reports they come from, the
-cycle counts against the CI simulation and the provenance against the files. `docs/HARDWARE.md` explains the runs and
+cycle counts against the simulation and the provenance against the files. `docs/HARDWARE.md` explains the runs and
 what they show; `docs/figures/fig32` to `fig36` draw them. The paper's Table 9 figures (Vivado on Artix-7, power included)
 stay in `data/paper_table9_fpga_comparison.csv`, apart from these runs, which estimate no power.
 

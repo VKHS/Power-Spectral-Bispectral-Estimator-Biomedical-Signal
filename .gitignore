@@ -28,3 +28,6 @@ modelcomposer/work/
 slprj/
 sysgen/
 data/recordings/download/
+
+# the report and the logs of make reproduce
+reproduction/

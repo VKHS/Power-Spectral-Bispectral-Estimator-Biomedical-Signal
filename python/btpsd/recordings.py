@@ -60,13 +60,15 @@ class Source:
     reference: str
     doi: str
     files: dict = field(default_factory=dict, repr=False)  # name -> SHA-256
+    also: tuple = ()  # other addresses of the same files: asked if the first one does not answer or has another file
+    official: str = ""  # the list of checksums that the owner of the data publishes
 
 
 def _sources() -> dict[str, Source]:
     if not (DATA / "sources.json").exists():  # installed as a package, without the data of the repository
         return {}
     with open(DATA / "sources.json", encoding="utf-8") as f:
-        return {k: Source(key=k, **v) for k, v in json.load(f).items()}
+        return {k: Source(key=k, **{**v, "also": tuple(v.get("also", ()))}) for k, v in json.load(f).items()}
 
 
 SOURCES = _sources()

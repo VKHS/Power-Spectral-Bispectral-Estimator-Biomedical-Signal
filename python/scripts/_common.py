@@ -1,4 +1,6 @@
 """Shared helpers for the scripts in this folder."""
+import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -9,6 +11,11 @@ RESULTS = ROOT / "results"
 DATA = ROOT / "data"
 FIGS = ROOT / "docs" / "figures"
 VECTORS = ROOT / "sim" / "vectors"
+
+
+def simulated_by(record: Path = RESULTS / "rtl_sim_provenance.json") -> str:
+    """The simulator behind stored RTL results, for the text of a sheet: ``Icarus Verilog 12.0``."""
+    return re.sub(r"^(Icarus Verilog) version (\S+).*$", r"\1 \2", json.loads(record.read_text(encoding="utf-8"))["simulator"])
 
 
 def rtl_simulation(tag: str) -> str:

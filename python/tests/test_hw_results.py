@@ -1,5 +1,5 @@
 """The hardware runs in ``results/hw_*`` (``python/scripts/run_hw_*.py``): consistency of every table with the reports it
-was built from, with the simulation results of CI and with the model of the RTL, and the provenance record.
+was built from, with the stored simulation results and with the model of the RTL, and the provenance record.
 
 No tool is run here: the tests read the stored reports (Yosys ``stat -json``, nextpnr ``--report``) and tables.
 """
@@ -176,7 +176,7 @@ for _r in _rows("hw_cycles.csv"):
     CYC[_r["tag"]]["meta"] = _r
 
 
-def test_the_wl12_cycles_are_those_of_the_ci_simulation():
+def test_the_wl12_cycles_are_those_of_the_testbenches():
     occ = {(r["testbench"], r["state"]): int(r["cycles"]) for r in _rows("rtl_state_occupancy.csv")}
     for st, n in CYC["psd_wl12_hann_r1_s1"]["top"].items():
         assert occ[("psd_top", st)] == n

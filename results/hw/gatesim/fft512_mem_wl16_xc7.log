@@ -43,4 +43,4 @@ chunk 1: transform took 207 cycles from the start edge to done (= model: 4 stall
 chunk 2: transform took 207 cycles from the start edge to done (= model: 4 stall cycles included)
 chunk 3: transform took 207 cycles from the start edge to done (= model: 4 stall cycles included)
 TB_RESULT: PASS tb_fft512_mem (4 chunks)
-sim/work/gatesim/tb_fft512_mem_gl.v:87: $finish called at 49450000 (1ps)
+sim/work/gatesim/tb_fft512_mem_gl.v:100: $finish called at 49450000 (1ps)

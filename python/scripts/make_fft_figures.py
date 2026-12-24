@@ -629,7 +629,7 @@ def core_facts():
 
 
 def sim_done_cycle() -> int:
-    """Cycle (0 = ``start`` high) in which ``done`` is first high in the RTL simulation stored in ``results/rtl_trace_fft512.csv`` (CI run)."""
+    """Cycle (0 = ``start`` high) in which ``done`` is first high in the RTL simulation stored in ``results/rtl_trace_fft512.csv``."""
     with open(RESULTS / "rtl_trace_fft512.csv", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
     return next(int(r["cycle"]) for r in rows if r["done"] == "1")

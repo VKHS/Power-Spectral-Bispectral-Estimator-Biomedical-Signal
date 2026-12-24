@@ -1,12 +1,9 @@
 {
   "what": "RTL simulation (Icarus Verilog) of tb/tb_psd_top.v and tb/tb_bispectrum_top.v for the configurations of python/scripts/run_rtl_matrix.py; the Python model only supplies the expected values",
-  "repository": "VKHS/bt-psd-bispectrum-estimator",
-  "workflow": "ci / job rtl-matrix",
-  "run_id": 44810653980,
-  "run_url": "https://github.com/VKHS/bt-psd-bispectrum-estimator/actions/runs/44810653980",
-  "commit": "91ce7de1b694b873bb158f71432033023bb468de",
-  "run_created_utc": "2026-11-20T20:21:43Z",
-  "simulator": "Icarus Verilog, apt package of the ubuntu-latest runner (version not printed in the log)",
+  "commands": [
+    "make matrix"
+  ],
+  "simulator": "Icarus Verilog version 12.0 (stable) ()",
   "configurations": 25,
   "passed": 25,
   "columns": {

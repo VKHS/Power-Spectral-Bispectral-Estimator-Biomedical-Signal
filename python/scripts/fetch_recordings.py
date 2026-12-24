@@ -7,8 +7,9 @@
 
 The files go to ``data/recordings/download`` (or to the folder in ``PSBE_RECORDINGS``), which git ignores.  Every address
 names a fixed version, and the SHA-256 of each file is stored in ``data/recordings/sources.json``: a file that differs is
-an error.  Files that are already there are checked and not fetched again.  The recordings belong to their authors; their
-licences and the articles to cite are listed in ``data/recordings/README.md``.
+an error, wherever it comes from.  The databases of PhysioNet have two addresses, and their stored checksums are compared with the
+ones that PhysioNet publishes.  Files that are already there are checked and not fetched again.  The recordings belong to their
+authors; their licences and the articles to cite are listed in ``data/recordings/README.md``.
 """
 from __future__ import annotations
 
@@ -42,6 +43,34 @@ def get(url: str) -> bytes:
     raise RuntimeError(f"no answer from {url}")
 
 
+def collect(source: R.Source, name: str, files: list[str], pool: ThreadPoolExecutor) -> list[bytes]:
+    """The files behind one entry, from the first address that has them with the stored checksum."""
+    trouble = []
+    for base in (source.base, *source.also):
+        try:
+            got = list(pool.map(lambda f: get(base + f), files))
+        except (RuntimeError, OSError) as e:
+            trouble.append(f"{base}: {e}")
+            continue
+        if hashlib.sha256(b"".join(got)).hexdigest() == source.files[name]:
+            return got
+        trouble.append(f"{base}: the SHA-256 differs from data/recordings/sources.json")
+    raise RuntimeError(f"{source.key}/{name} is not to be had\n  " + "\n  ".join(trouble))
+
+
+def official(source: R.Source, names: list[str]) -> str:
+    """Compares the stored checksums with the ones that the owner of the data publishes."""
+    try:
+        lines = get(source.official).decode("utf-8").splitlines()
+    except (RuntimeError, OSError) as e:
+        return f"{source.key}: the published list of checksums could not be read ({e})"
+    published = {p[-1]: p[0] for p in (ln.split() for ln in lines) if len(p) == 2}
+    wrong = [n for n in names if published.get(n) != source.files[n]]
+    if wrong:
+        raise RuntimeError(f"{source.key}: {', '.join(wrong)} differ from {source.official}")
+    return f"{source.key}: the checksums of {', '.join(names)} are the ones that the owner publishes ({source.official})"
+
+
 def members(source: R.Source, name: str) -> list[str]:
     """Files behind one entry of ``sources.json``: the file itself, or the 88 gesture files of a participant."""
     if source.key != "emg3dc":
@@ -61,9 +90,7 @@ def fetch(source: R.Source, name: str, folder: Path, pool: ThreadPoolExecutor) -
     paths = [folder / source.key / f for f in files]
     if all(p.is_file() for p in paths) and digest(paths) == source.files[name]:
         return "present"
-    got = list(pool.map(lambda f: get(source.base + f), files))
-    if hashlib.sha256(b"".join(got)).hexdigest() != source.files[name]:
-        raise RuntimeError(f"{source.key}/{name}: the SHA-256 differs from data/recordings/sources.json")
+    got = collect(source, name, files, pool)
     for p, b in zip(paths, got):
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_bytes(b)
@@ -89,8 +116,11 @@ def main(argv=None) -> int:
     with ThreadPoolExecutor(8) as pool:
         for k in keys:
             s = R.SOURCES[k]
-            for name in SMALL.get(k, []) if a.small else s.files:
+            names = SMALL.get(k, []) if a.small else list(s.files)
+            for name in names:
                 print(f"{k}/{name}: {fetch(s, name, folder, pool)}", flush=True)
+            if s.official and names:
+                print(official(s, names), flush=True)
     print(f"all files match their SHA-256; they are in {folder}")
     return 0
 

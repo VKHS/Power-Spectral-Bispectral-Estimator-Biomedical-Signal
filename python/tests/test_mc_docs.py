@@ -465,7 +465,7 @@ def test_measured_cycle_table_equals_the_stored_results_and_the_predictions(text
         assert num(row[2]) == measured[key] and num(row[3]) == predicted[key], row
     prov = json.loads((ROOT / "results" / "rtl_sim_provenance.json").read_text(encoding="utf-8"))
     flat = re.sub(r"\s+", " ", text).replace("`", "")
-    assert f"CI run {prov['run_id']}" in flat and f"commit {prov['commit'][:7]}" in flat
+    assert "make sim (Icarus Verilog 12.0) printed the counts below" in flat and prov["simulator"].startswith("Icarus Verilog version 12.0")
     assert {"tb_bt_psd_mc", "tb_bt_psd_selftest", "tb_sig_gen"} <= set(prov["testbenches_passed"])
 
 

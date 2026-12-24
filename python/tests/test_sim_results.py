@@ -1,6 +1,6 @@
 """The committed RTL-simulation results (``results/rtl_*.csv``) against the model formulas.
 
-The CSV files are what the Icarus Verilog run of the testbenches in CI printed (``scripts/ingest_ci_traces.py``).  The
+The CSV files are what the testbenches printed in Icarus Verilog (``make sim``, ``scripts/store_simulation.py``).  The
 tests check that the simulated machine does what the model of the RTL says: the issue schedule of the FFT core, the
 handshake of the squarer, and the cycles per state of both engines.
 """
@@ -27,7 +27,8 @@ def test_provenance():
     p = json.loads((RESULTS / "rtl_sim_provenance.json").read_text(encoding="utf-8"))
     assert p["testbenches_passed"] == ["tb_bispectrum_top", "tb_bt_psd_mc", "tb_bt_psd_selftest", "tb_cru_rotate",
                                        "tb_fft512_mem", "tb_mag_sq_odd", "tb_psd_top", "tb_r8_butterfly", "tb_sig_gen"]
-    assert len(p["commit"]) == 40 and p["run_url"].endswith(str(p["run_id"]))
+    assert p["commands"] == ["make sim", "python python/scripts/store_simulation.py"] and p["simulator"].startswith("Icarus Verilog version ")
+    assert all((RESULTS / f).is_file() for f in p["files"])
     assert p["fft512_first_issue_to_done_cycles"] == [rtlmodel.LAT - 1 + 3 * 64 + rtlmodel.stall_cycles(rtlmodel.LAT)]
 
 

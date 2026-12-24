@@ -1,7 +1,8 @@
 name: release
 
-# When a release is published on GitHub (Releases, Draft a new release, tag v1.0.0, Publish), the files of
-# python/scripts/make_release.py are built from that tag and attached to it.
+# When a release is published on GitHub (Releases, Draft a new release, tag v1.0.0, Publish), two things are built from that tag and
+# attached to it: the files of python/scripts/make_release.py, and the finished image of the frozen environment, so that the release can
+# be reproduced when the servers with its packages have moved on. The workflow "reproduce" attaches the reports of a complete run.
 on:
   release:
     types: [published]
@@ -26,3 +27,25 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.event.release.tag_name }}
         run: gh release upload "$TAG" dist/* --clobber
+
+  environment:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build the image and save it
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          make container
+          docker save btpsd-reproduce | gzip > "btpsd-${TAG#v}-environment.tar.gz"
+          sha256sum btpsd-*-environment.tar.gz | tee "btpsd-${TAG#v}-environment.sha256"
+      - name: Load it again and use it
+        run: |
+          docker image rm btpsd-reproduce
+          docker load -i btpsd-*-environment.tar.gz
+          make reproduce-container BUILD=no ARGS='--only constants vectors'
+      - name: Attach it to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$TAG" btpsd-*-environment.tar.gz btpsd-*-environment.sha256 --clobber

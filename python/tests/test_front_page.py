@@ -9,8 +9,9 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "python" / "scripts"))
-import compare_generated as G  # noqa: E402
 import make_hero as H  # noqa: E402
+
+from btpsd.compare import compare_text  # noqa: E402
 
 README = (ROOT / "README.md").read_text(encoding="utf-8")
 CONTRIBUTING = (ROOT / "CONTRIBUTING.md").read_text(encoding="utf-8")
@@ -106,7 +107,7 @@ def test_the_notebook_runs_and_says_what_is_stored(monkeypatch, capsys):
         exec("\n".join(ln for ln in code.splitlines() if not ln.startswith(("%", "!"))), space)
         said = capsys.readouterr().out
         want = "".join("".join(o["text"]) for o in cell["outputs"] if o["output_type"] == "stream")
-        rounded, first = G.compare_text(want, said, {})
+        rounded, first = compare_text(want, said)
         assert not first, first
     space["plt"].close("all")
 
@@ -118,6 +119,29 @@ def test_the_notebook_is_stored_with_its_pictures_and_without_traces():
     assert not any(o["output_type"] == "error" for c in NOTEBOOK["cells"] for o in c.get("outputs", []))
     assert not re.search(r"/home/|/root/|/tmp/|/usr/|site-packages", "".join("".join(o.get("text", "")) for c in NOTEBOOK["cells"] for o in c.get("outputs", [])))
     assert "https://github.com/VKHS/Power-Spectral-Bispectral-Estimator-Biomedical-Signal" in _code_cells()[0]
+
+
+def test_the_number_of_tests_in_the_texts(request):
+    import count_tests as T
+
+    n = len(request.session.items)
+    if any("test_" in str(a) or str(a).startswith(("-k", "-m")) for a in request.config.invocation_params.args):
+        pytest.skip("only some of the tests run")
+    stated = [re.search(p, README).group(1) for p, _ in T.README] + [re.search(T.ARCHITECTURE, (ROOT / "docs" / "ARCHITECTURE.md").read_text(encoding="utf-8")).group(1)]
+    assert set(stated) == {str(n)}, "run python/scripts/count_tests.py"
+
+
+def test_the_archive_description_agrees_with_the_citation():
+    """Zenodo reads .zenodo.json and then ignores CITATION.cff."""
+    z = json.loads((ROOT / ".zenodo.json").read_text(encoding="utf-8"))
+    cff = (ROOT / "CITATION.cff").read_text(encoding="utf-8")
+    author, = z["creators"]  # the sole author
+    assert f'title: "{z["title"]}"' in cff and z["upload_type"] == "software" and z["license"] == "mit"
+    family, given = author["name"].split(", ")
+    assert f'family-names: "{family}"' in cff and f'given-names: "{given}"' in cff and f"https://orcid.org/{author['orcid']}" in cff
+    assert z["related_identifiers"][0]["identifier"] == re.search(r'url: "(https://doi\.org/[^"]+)"', cff).group(1)
+    assert set(re.findall(r"(?m)^  - ([\w -]+)$", cff)) <= set(z["keywords"])
+    assert "docs/paper_figures" in z["description"] and "data/recordings" in z["description"]  # what the MIT licence does not cover
 
 
 def test_versions_agree():
