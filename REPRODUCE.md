@@ -112,7 +112,7 @@ Single steps run by name: `make reproduce ARGS='--only "place and route"'`; `pyt
 ## 4. Where each file comes from
 
 <!-- repro-table: origins -->
-Of the 813 files of the repository, 519 are computed by the steps below, 42 come from outside ([section 8](#8-what-comes-from-outside)), 2 are screenshots, 2 are the report of the last complete run, and 248 were written by hand: the sources, the texts and the tests.
+Of the 831 files of the repository, 527 are computed by the steps below, 42 come from outside ([section 8](#8-what-comes-from-outside)), 2 are screenshots, 2 are the report of the last complete run, and 258 were written by hand: the sources, the texts and the tests.
 <!-- /repro-table -->
 
 The number of a sheet is the number of its figure: `fig33` belongs to "sheets 32 to 37". What each sheet and each table shows is listed in
@@ -146,8 +146,9 @@ The number of a sheet is the number of its figure: `fig33` belongs to "sheets 32
 | hardware tables | model | tables of the README and of docs/HARDWARE.md | the generated tables of the README and of docs/HARDWARE.md | `python python/scripts/make_hw_tables.py` | 0:01 | passed |
 | higher-order tables | model | tables of the README, docs/TRISPECTRUM.md and data/synthetic | the generated tables of the README, docs/TRISPECTRUM.md and data/synthetic | `python python/scripts/make_hos_tables.py` | 0:00 | passed |
 | recording tables | model | tables of the README, docs/RECORDINGS.md and data/recordings | the generated tables of the README, docs/RECORDINGS.md and data/recordings | `python python/scripts/make_recording_tables.py` | 0:04 | passed |
-| tags | model | the large tags at the top of the README, with their numbers | `docs/figures/tags/*` | `python python/scripts/make_tags.py` | 0:02 | 12 byte for byte |
 | top picture | model | the moving picture at the top of the README | `docs/figures/hero_light.svg`<br>`docs/figures/hero_dark.svg` | `python python/scripts/make_hero.py` | 0:04 | 2 byte for byte |
+| films | model | the four films of docs/FILMS.md | `docs/films/*.svg` | `python python/scripts/make_films.py` |  |  |
+| tags | model | the large tags at the top of the README, with their numbers | `docs/figures/tags/*` | `python python/scripts/make_tags.py` | 0:02 | 12 byte for byte |
 | interactive page | model | docs/demo/index.html with four recordings inside | `docs/demo/index.html` | `python python/scripts/make_demo.py` | 0:00 | 1 byte for byte |
 | reproduction guide | model | figure and tables of REPRODUCE.md, from the report of the last complete run | `docs/figures/reproduction.svg`<br>`docs/figures/reproduction.png` | `python python/scripts/make_reproduce_figure.py`<br>`python python/scripts/make_reproduce_tables.py` | 0:02 | 1 byte for byte, 1 the same content |
 | testbenches | verilog | nine self-checking testbenches in Icarus Verilog; their cycle traces and counts | `results/rtl_trace_*.csv`<br>`results/rtl_state_occupancy.csv`<br>`results/rtl_squarer_wait_hist.csv`<br>`results/rtl_mc_cycles.csv`<br>`results/rtl_sim_provenance.json` | `make -C sim -k all`<br>`python python/scripts/store_simulation.py` | 3:57 | 6 byte for byte |

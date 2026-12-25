@@ -6,7 +6,8 @@ that the power spectrum and the bispectrum cannot, how it is estimated from the 
 fixed-point arithmetic it needs, and what a hardware engine for it would cost. Everything here is this repository's
 model on synthetic signals (`python/btpsd/trispectrum.py`, `results/hos_*.csv`, `data/synthetic`). Section 6 is a design
 sketch whose cycles, memory and throughput are projected from the measured bispectrum engine, and is labelled as such.
-Figure sheets: `docs/figures/fig38` to `fig45`.
+Figure sheets: `docs/figures/fig38` to `fig45`. Three films show the same in motion: [how a bispectrum grows](FILMS.md#2-how-a-bispectrum-grows),
+[the trispectrum, plate by plate](FILMS.md#3-the-trispectrum-plate-by-plate) and [the whole cube](FILMS.md#4-the-whole-cube).
 
 Contents: 1 the family of spectra · 2 estimating the trispectrum · 3 symmetry and the principal domain ·
 4 demonstrations · 5 word length · 6 a trispectrum engine (projected) · 7 the synthetic data set and the smoke test ·

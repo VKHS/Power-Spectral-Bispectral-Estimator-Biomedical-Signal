@@ -1,6 +1,6 @@
 # Power spectrum and bispectrum of biomedical signals
 
-<a href="docs/demo/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/figures/hero_dark.svg"><img src="docs/figures/hero_light.svg" width="100%" alt="Four signals run over chart paper: an ECG, an EEG, three waves in step and the same waves out of step. Below each: its power spectrum in 12-bit words and in double precision, and its bispectrum. Only the bispectrum tells the last two apart."></picture></a>
+<a href="docs/demo/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/figures/hero_dark.svg"><img src="docs/figures/hero_light.svg" width="100%" alt="Signals run over chart paper: an ECG, an EEG, three waves in step and out of step, four waves in step and out of step, and the ECG again. Below each: its power spectrum in 12-bit words and in double precision, its bispectrum and, for the last three, its trispectrum as a turning pile of plates."></picture></a>
 
 **The power spectrum says how strong each frequency is. The bispectrum says which frequencies belong together.** This repository
 computes both from one 512-point FFT, for EEG, EOG, EMG and ECG: in Python for your data, in Verilog for your FPGA, and in the browser to
@@ -9,7 +9,7 @@ try it out. All three give the same integers. The estimator is published: A. Kha
 
 [![ci](https://github.com/VKHS/Power-Spectral-Bispectral-Estimator-Biomedical-Signal/actions/workflows/ci.yml/badge.svg)](https://github.com/VKHS/Power-Spectral-Bispectral-Estimator-Biomedical-Signal/actions/workflows/ci.yml) [![reproduce](https://github.com/VKHS/Power-Spectral-Bispectral-Estimator-Biomedical-Signal/actions/workflows/reproduce.yml/badge.svg)](https://github.com/VKHS/Power-Spectral-Bispectral-Estimator-Biomedical-Signal/actions/workflows/reproduce.yml) [![DOI](https://img.shields.io/badge/DOI-10.1016%2Fj.vlsi.2024.102241-blue)](https://doi.org/10.1016/j.vlsi.2024.102241) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![Open the notebook in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/VKHS/Power-Spectral-Bispectral-Estimator-Biomedical-Signal/blob/main/notebooks/quickstart.ipynb)
 
-[**Interactive demo**](docs/demo/) | [**Notebook**](notebooks/quickstart.ipynb) | [**Your own signal**](#try-it-on-your-own-signal) | [**Verilog**](#take-the-verilog) | [**Reproduce**](REPRODUCE.md) | [**Guides**](docs/README.md) | [**Build on it**](CONTRIBUTING.md)
+[**Interactive demo**](docs/demo/) | [**Films**](#four-films) | [**Notebook**](notebooks/quickstart.ipynb) | [**Your own signal**](#try-it-on-your-own-signal) | [**Verilog**](#take-the-verilog) | [**Reproduce**](REPRODUCE.md) | [**Guides**](docs/README.md) | [**Build on it**](CONTRIBUTING.md)
 
 <!-- artifact-tags -->
 
@@ -19,7 +19,7 @@ try it out. All three give the same integers. The estimator is published: A. Kha
 <a href="rtl/"><img src="docs/figures/tags/tag_verilog.svg" width="49%" alt="Verilog, bit for bit: 67 simulated configurations; two top levels, 9 testbenches, two simulators; 26 624 words on recordings, none differs"></a> <a href="docs/HARDWARE.md"><img src="docs/figures/tags/tag_hardware.svg" width="49%" alt="Hardware runs: 23 synthesised configurations; Yosys and nextpnr: area, 12 routed runs, timing, clock cycles and switching activity"></a>
 <a href="data/synthetic/"><img src="docs/figures/tags/tag_synthetic.svg" width="49%" alt="Data with known answers: 14 synthetic records; coupled and uncoupled signals, references and golden outputs for third and fourth order"></a> <a href="sim/vectors/"><img src="docs/figures/tags/tag_vectors.svg" width="49%" alt="Golden vectors: 17 vector files; inputs and expected words of every block for your own simulator or board"></a>
 <a href="python/btpsd/smoke.py"><img src="docs/figures/tags/tag_smoke.svg" width="49%" alt="Smoke test: 20 checks, one command; make smoke: sources, models, data sets, the paper&#x27;s tables, testbenches, figures"></a> <a href="docs/figures/"><img src="docs/figures/tags/tag_figures.svg" width="49%" alt="Figures: 63 figure sheets; PNG and SVG, and 111 large single plots; the paper&#x27;s 32 figures with their counterparts"></a>
-<a href="docs/"><img src="docs/figures/tags/tag_guides.svg" width="49%" alt="Explanations: 9 guides; the FFT, the estimator, the trispectrum, hardware, recordings, notes on the paper"></a> <a href="results/"><img src="docs/figures/tags/tag_results.svg" width="49%" alt="Results with provenance: 56 result tables; CSV files with versions and SHA-256; the model&#x27;s are computed again on every push"></a>
+<a href="docs/"><img src="docs/figures/tags/tag_guides.svg" width="49%" alt="Explanations: 10 guides; 4 films; the FFT, the estimator, the trispectrum, hardware, recordings, the paper"></a> <a href="results/"><img src="docs/figures/tags/tag_results.svg" width="49%" alt="Results with provenance: 56 result tables; CSV files with versions and SHA-256; the model&#x27;s are computed again on every push"></a>
 </p>
 
 <!-- /artifact-tags -->
@@ -85,6 +85,40 @@ bt_psd_top #(.WL(12)) psd (
 
 Nine self-checking testbenches compare them with the Python model word by word (`make sim`), also on recorded signals. Ports, parameters and
 files: `rtl/README.md`. Measurements: [Hardware analysis](#hardware-analysis).
+
+## Four films
+
+The picture at the top is one of five that move. These four go further: into the FFT, and from three waves in step to four. Nothing in them is drawn by hand;
+every number, colour and position comes from the models that are tested against the Verilog. [docs/FILMS.md](docs/FILMS.md) explains them second by second, and
+how to make MP4 files of them for a talk.
+
+### Inside the FFT
+
+<a href="docs/FILMS.md#1-inside-the-fft"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/films/fft_dark.svg"><img src="docs/films/fft_light.svg" width="100%" alt="One second of signal fills eight memories; one butterfly runs in slow motion through its 12 clock cycles; after three passes and 207 cycles only six bright words are left: the spectrum."></picture></a>
+
+One second of signal, 512 samples, becomes six words. Butterfly 19 goes through its 12 clock cycles in slow motion: eight words from eight different memories,
+the crossbar, three stages, the turns, and back to the same places. The other 191 pass at one per clock cycle, and after 207 cycles the spectrum stands in the memory.
+
+### How a bispectrum grows
+
+<a href="docs/FILMS.md#2-how-a-bispectrum-grows"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/films/bispectrum_dark.svg"><img src="docs/films/bispectrum_light.svg" width="100%" alt="The same three waves in step and out of step. Every half second adds an arrow. In step the arrows make a straight line and one bright spot stays in the map; out of step they curl up and nothing stays."></picture></a>
+
+Two records with the same power spectrum. Every half second adds one arrow for every pair of frequencies. Where three waves keep step, the arrows make a straight line;
+everywhere else they curl up, and the fog in the map clears.
+
+### The trispectrum, plate by plate
+
+<a href="docs/FILMS.md#3-the-trispectrum-plate-by-plate"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/films/trispectrum_dark.svg"><img src="docs/films/trispectrum_light.svg" width="100%" alt="The trispectrum of a heartbeat as a turning pile of plates, a lattice in space; four waves of 3, 7, 12 and 22 hertz in step light six places in a cube; out of step the cube is empty."></picture></a>
+
+Three frequencies are a place in space, and the fourth is their sum. A heartbeat fills this space with a lattice. Four waves of 3, 7, 12 and 22 Hz light six places when they
+keep step, and none when they do not, while the power spectrum stays the same and the bispectrum is empty in both cases.
+
+### The whole cube, and the part that is enough
+
+<a href="docs/FILMS.md#4-the-whole-cube"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/films/cube_dark.svg"><img src="docs/films/cube_light.svg" width="100%" alt="A turning cube of three frequencies. The three planes of pairs in Gaussian noise are taken off and nothing remains; one coupling of four waves has 48 images; a magenta tetrahedron, one part in 72 of the cube, holds one of them."></picture></a>
+
+Why a trispectrum is more than a triple product, and why it can be computed at all: the pairs of Gaussian noise have to be taken off first, and of the 48 images of one
+coupling one is enough. For a 512-point FFT that is 1 908 168 products instead of 134 217 728.
 
 ## Reproduce every number
 
@@ -935,7 +969,7 @@ Paper Fig. 32: EMG-1, Hamming window: bispectrum phase
 
 **Status.** Everything below is repeated by GitHub Actions on every push, except where it says so.
 
-* **Python model**: 993 tests, with the oldest and the newest versions of numpy, scipy and matplotlib and with the packages of Ubuntu 24.04.
+* **Python model**: 1021 tests, with the oldest and the newest versions of numpy, scipy and matplotlib and with the packages of Ubuntu 24.04.
 * **Verilog in simulation**: `make -C sim all` compiles it with Icarus Verilog (`iverilog -g2005 -Wall`) and runs nine self-checking testbenches,
   which match the golden vectors of the model bit for bit: six for the estimator (rotator 9216 vectors, butterfly 2048, squarer 1024, FFT 4 chunks,
   PSD 1024 bins, bispectrum 32 x 32 bins) and three for the Model Composer pack. The inputs of the top levels end in full-scale, hard-clipped
@@ -950,6 +984,8 @@ Paper Fig. 32: EMG-1, Hamming window: bispectrum phase
   names, and both top levels on ten of these signals. GitHub repeats a subset.
 * **Higher orders**: `docs/TRISPECTRUM.md` takes the estimator one order further, to the trispectrum, with a bit-accurate model and a synthetic data set
   with known answers (`data/synthetic`).
+* **Films**: the tests read the key frames of every film as a browser does, compare them with the models, check the drawing in space against the textbook
+  formula, and look for lettering that collides, moment by moment (`python/tests/test_films.py`).
 * **Browser**: every word of the JavaScript estimator (`web/estimator.js`) is compared with the Python model.
 * **Reproduction**: `make reproduce` deletes every generated file in a copy and computes it again; pictures are compared pixel by pixel in a frozen
   environment. GitHub does this on every push for all that Python computes and once a month for everything, the hour and a half of hardware runs included.
@@ -975,6 +1011,7 @@ named.
 | Experiments (model on synthetic signals; RTL simulation data with provenance) | `results/` (`results/README.md`) | `make experiments` |
 | Reproduction: every generated file deleted, computed again and compared; the frozen environment; the map from every file to its command | `REPRODUCE.md`, `python/scripts/reproduce.py`, `reproduce/` | `make reproduce`; workflow `reproduce` |
 | Figure sheets, 63 (architecture, RTL, simulation, windows, PSD examples, bispectra, FFT, spectral study, Model Composer, hardware analysis, higher-order spectra, recorded signals, the paper's Figs. 3 and 17 and Tables 1, 2 and 6 explained) | `docs/figures/` (`docs/figures/README.md`) | `make figures`; byte-identical on re-runs |
+| Films: the FFT on the clock of the Verilog, how a bispectrum grows, the trispectrum plate by plate, the whole cube; the moving picture at the top | `docs/FILMS.md`, `docs/films/`, `python/scripts/make_films.py` | drawn from the models, tested (`make films`) |
 | The 512-point FFT: mathematics, address map, block diagram, pass snapshots, twiddles, fixed-point accuracy | `docs/FFT.md`, `docs/figures/fig24` to `fig28` | model, Verilog, simulation traces |
 | Model Composer pack: Black Box wrapper, Simulink bench with signal-generator sources, in-fabric test-signal generator and self-test | `modelcomposer/`, `docs/MODEL_COMPOSER.md`, `fig30`, `fig31` | Verilog simulated (Icarus), cycles equal the model's prediction; MATLAB, Simulink and Vivado simulator parts not executed |
 | The paper's Figs. 3 and 17 and Tables 1, 2 and 6 explained: the estimator block by block, the register sequences clock by clock, the shift-and-add network with the multiple of every tree, the 128 rotations as geometry and as hardware | `docs/ESTIMATOR_EXPLAINED.md`, `python/btpsd/regseq.py`, `python/btpsd/crunet.py`, `data/paper_fig17_*.csv`, `fig46` to `fig53` | every number tested against the tables and the drawing of the paper |
@@ -1056,11 +1093,11 @@ python/btpsd/        models: fixedpoint, windows, fdfilter, reference (Welch), c
                      Tables 1 and 2), crunet (the network of Fig. 17 as a netlist); recordings (readers for the public
                      recordings), recstudy (what is read from their spectra); analysis, files, picture, cli (the call `analyse`
                      and the command `btpsd` for signals of your own); compare (when two generated files count as the same)
-python/tests/        993 tests: model, RTL transliteration, structure of the Verilog, simulation results, figure data,
+python/tests/        1021 tests: model, RTL transliteration, structure of the Verilog, simulation results, figure data,
                      configuration matrix, Model Composer pack and its guide, smoke test, the README's large plots,
                      the hardware runs, the higher-order spectra and the synthetic data set, the licence and the citation,
                      Figs. 3 and 17 and Tables 1, 2 and 6 of the paper with their guide, the recorded signals, the JavaScript
-                     estimator, the command, the notebook, the tables and links of the Markdown pages
+                     estimator, the command, the notebook, the films, the tables and links of the Markdown pages
 python/scripts/      run_experiments; make_diagrams_a/b/c, make_plots, make_rtl_figures, make_sim_figures,
                      make_signal_figures, make_fft_figures, make_spectral_figures, make_mc_figures, make_hw_figures (the
                      figure sheets); make_readme_panels (the large single plots of this README); make_hw_tables;
@@ -1071,7 +1108,9 @@ python/scripts/      run_experiments; make_diagrams_a/b/c, make_plots, make_rtl_
                      make_paper_figures (fig46 to fig53, docs/ESTIMATOR_EXPLAINED.md), extract_paper_fig17;
                      fetch_recordings, cut_recordings, run_recordings, run_recordings_rtl, make_recording_figures,
                      make_recording_tables (recorded signals, fig54 to fig63, docs/RECORDINGS.md); make_tags (the tags at the top);
-                     make_hero (the picture at the top), make_demo (docs/demo/index.html); make_release (the files that
+                     make_hero (the picture at the top), make_films (docs/films) with _motion (the engine), _films and
+                     _film_fft, _film_bispectrum, _film_trispectrum, _film_cube (one film each), film_to_mp4 (for talks);
+                     make_demo (docs/demo/index.html); make_release (the files that
                      GitHub attaches to a release);
                      run_rtl_matrix (25 configurations against the model); store_simulation (the cycle traces of the testbenches
                      -> results/); smoke_test;
@@ -1096,7 +1135,7 @@ data/                the ten tables of the paper as printed, values read from it
 results/             model experiments (provenance.json), RTL simulation data (rtl_*.csv, rtl_sim_provenance.json),
                      hardware runs (hw_*.csv, hw/: Yosys and nextpnr reports, logs, raw activity counts; hw_provenance.json),
                      higher-order spectra (hos_*.csv, hos_provenance.json), recorded signals (rec_*.csv, rec_provenance.json)
-docs/                ARCHITECTURE.md, ESTIMATOR_EXPLAINED.md, FFT.md, HARDWARE.md, MODEL_COMPOSER.md, PAPER_NOTES.md,
+docs/                ARCHITECTURE.md, ESTIMATOR_EXPLAINED.md, FFT.md, FILMS.md with films/, HARDWARE.md, MODEL_COMPOSER.md, PAPER_NOTES.md,
                      PAPER_TO_CODE.md, RECORDINGS.md, TRISPECTRUM.md, demo/ (the interactive page), figures/ (63 sheets; panels/:
                      their plots drawn large; tags/),
                      paper_figures/ (32; panels/: Figs. 18-20 and 24-32 cut into plots)
@@ -1135,7 +1174,9 @@ The original files of the repository are kept unchanged in `legacy/`; the mainta
 11. `docs/ESTIMATOR_EXPLAINED.md` - Figs. 3 and 17 and Tables 1, 2 and 6 of the paper, explained with eight sheets: blocks,
     control word, register sequences, shift-and-add network, rotations and their cost.
 12. `docs/demo/README.md`, `notebooks/quickstart.ipynb` - the interactive page and the notebook.
-13. `docs/RECORDINGS.md`, `data/recordings/README.md` - the estimator on public recordings: data, methods, eight experiments, the
+13. `docs/FILMS.md` - the four films and the picture at the top, second by second: what is seen, where every number comes from, how
+    they are made.
+14. `docs/RECORDINGS.md`, `data/recordings/README.md` - the estimator on public recordings: data, methods, eight experiments, the
     gain that real signals need, the Verilog on recordings; the excerpts and their licences.
 
 ## Citation
