@@ -67,6 +67,8 @@ def test_the_steps_can_be_run():
             assert c[0] == "make" or c[1] == "-m" or (ROOT / c[1]).is_file(), c
     assert _steps.select(["all"]) == [s for s in STEPS if s.part in ALL] and _steps.select(["all", "paper"]) == list(STEPS)
     assert [s.name for s in STEPS if s.part != "tests" and (s.files or s.blocks) and s.part in ALL][-1] == "reproduction guide"  # it counts all files
+    order = [s.name for s in STEPS]
+    assert max(order.index(n) for n in ("films", "large plots", "vectors", "higher orders")) < order.index("tags")  # the tags count what these steps write
     with pytest.raises(ValueError, match="unknown part nonsense"):
         _steps.select(["model", "nonsense"])
 

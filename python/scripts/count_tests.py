@@ -30,6 +30,7 @@ GROUPS = {
     "on the JavaScript estimator and the interactive page": "demo",
     "on the call, the readers and the command for own signals": "analysis",
     "on the front page, the notebook and the pages for contributors": "front_page",
+    "on the films": "films",
     "on the Markdown pages": "markdown",
     "on other installations: text encoding, versions, quick start, fonts, drawing with older matplotlib": "viz sources",
     "on the reproduction, the comparison of files and the frozen environment": "generated reproduce",
