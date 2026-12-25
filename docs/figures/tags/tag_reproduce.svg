@@ -73,8 +73,8 @@ z
 " clip-path="url(#p6a1245cd14)" style="fill: none; stroke: #008300; stroke-width: 2.2; stroke-linejoin: miter"/>
    </g>
    <g id="text_1">
-    <!-- 525 -->
-    <g style="fill: #0b0b0b" transform="translate(74.171953 77.56209) scale(0.43 -0.43)">
+    <!-- 533 -->
+    <g style="fill: #0b0b0b" transform="translate(73.701641 77.56209) scale(0.43 -0.43)">
      <defs>
       <path id="Inter-Bold-545" d="M 2075 -63 
 C 3097 -63 3797 609 3797 1547 
@@ -95,27 +95,31 @@ L 403 1306
 C 422 509 1119 -63 2075 -63 
 z
 " transform="scale(0.015625)"/>
-      <path id="Inter-Bold-541" d="M 388 0 
-L 3681 0 
-L 3681 784 
-L 1713 784 
-L 1713 819 
-L 2416 1513 
-C 3369 2391 3619 2822 3619 3344 
-C 3619 4150 2963 4719 1978 4719 
-C 1013 4719 344 4134 344 3228 
-L 1256 3228 
-C 1256 3681 1538 3956 1972 3956 
-C 2388 3956 2694 3700 2694 3284 
-C 2694 2909 2459 2647 2038 2234 
-L 388 688 
-L 388 0 
+      <path id="Inter-Bold-543" d="M 2059 -63 
+C 3097 -63 3838 509 3838 1303 
+C 3838 1881 3475 2297 2797 2388 
+L 2797 2422 
+C 3313 2522 3669 2891 3669 3413 
+C 3669 4141 3031 4719 2075 4719 
+C 1128 4719 413 4163 400 3366 
+L 1319 3366 
+C 1328 3728 1663 3956 2069 3956 
+C 2472 3956 2744 3713 2744 3353 
+C 2744 2981 2428 2728 1975 2728 
+L 1544 2728 
+L 1544 2019 
+L 1975 2019 
+C 2516 2019 2844 1750 2844 1366 
+C 2844 988 2522 728 2063 728 
+C 1622 728 1284 956 1269 1306 
+L 309 1306 
+C 322 497 1047 -63 2059 -63 
 z
 " transform="scale(0.015625)"/>
      </defs>
      <use xlink:href="#Inter-Bold-545"/>
-     <use xlink:href="#Inter-Bold-541" transform="translate(63.921875 0)"/>
-     <use xlink:href="#Inter-Bold-545" transform="translate(126.90625 0)"/>
+     <use xlink:href="#Inter-Bold-543" transform="translate(63.921875 0)"/>
+     <use xlink:href="#Inter-Bold-543" transform="translate(128.46875 0)"/>
     </g>
    </g>
    <g id="text_2">

@@ -15,7 +15,7 @@ try it out. All three give the same integers. The estimator is published: A. Kha
 
 <p>
 <a href="docs/RECORDINGS.md"><img src="docs/figures/tags/tag_recordings.svg" width="49%" alt="Public recordings: 5907 recorded signals; EEG, EOG, EMG, ECG and sleep from five sources; 13 excerpts included, checksums for the rest"></a> <a href="#experiments-on-recorded-signals"><img src="docs/figures/tags/tag_experiments.svg" width="49%" alt="Experiments: 8 questions to recordings; closed eyes, imagined movements, sleep, a tiring muscle, gestures, the heartbeat"></a>
-<a href="REPRODUCE.md"><img src="docs/figures/tags/tag_reproduce.svg" width="49%" alt="Reproducible: 525 files come out again; one command deletes every result and figure, computes it again and compares it"></a> <a href="reproduce/"><img src="docs/figures/tags/tag_environment.svg" width="49%" alt="Frozen environment: 25 versions fixed; Docker or Codespaces: Ubuntu 24.04, Yosys, nextpnr, two simulators, Python packages"></a>
+<a href="REPRODUCE.md"><img src="docs/figures/tags/tag_reproduce.svg" width="49%" alt="Reproducible: 533 files come out again; one command deletes every result and figure, computes it again and compares it"></a> <a href="reproduce/"><img src="docs/figures/tags/tag_environment.svg" width="49%" alt="Frozen environment: 25 versions fixed; Docker or Codespaces: Ubuntu 24.04, Yosys, nextpnr, two simulators, Python packages"></a>
 <a href="rtl/"><img src="docs/figures/tags/tag_verilog.svg" width="49%" alt="Verilog, bit for bit: 67 simulated configurations; two top levels, 9 testbenches, two simulators; 26 624 words on recordings, none differs"></a> <a href="docs/HARDWARE.md"><img src="docs/figures/tags/tag_hardware.svg" width="49%" alt="Hardware runs: 23 synthesised configurations; Yosys and nextpnr: area, 12 routed runs, timing, clock cycles and switching activity"></a>
 <a href="data/synthetic/"><img src="docs/figures/tags/tag_synthetic.svg" width="49%" alt="Data with known answers: 14 synthetic records; coupled and uncoupled signals, references and golden outputs for third and fourth order"></a> <a href="sim/vectors/"><img src="docs/figures/tags/tag_vectors.svg" width="49%" alt="Golden vectors: 17 vector files; inputs and expected words of every block for your own simulator or board"></a>
 <a href="python/btpsd/smoke.py"><img src="docs/figures/tags/tag_smoke.svg" width="49%" alt="Smoke test: 20 checks, one command; make smoke: sources, models, data sets, the paper&#x27;s tables, testbenches, figures"></a> <a href="docs/figures/"><img src="docs/figures/tags/tag_figures.svg" width="49%" alt="Figures: 63 figure sheets; PNG and SVG, and 111 large single plots; the paper&#x27;s 32 figures with their counterparts"></a>
@@ -136,12 +136,12 @@ What a complete run, `make reproduce PARTS=all`, does: the steps from the source
 <!-- repro-table: brief -->
 | Part | What is computed again | Needs | Files | Time | Last complete run |
 |---|---|---|---:|---:|---|
-| `model` | Everything that Python computes and draws: Verilog constants, test vectors, the synthetic data set, experiments, figures, tables in the documents, the interactive page | Python | 317 | 5&nbsp;min | 152 byte for byte, 165 the same content |
-| `verilog` | The Verilog in simulation: nine testbenches in two simulators, 25 configurations, 16 numbers of segments | Icarus Verilog, Verilator, g++ | 9 | 26&nbsp;min | 9 byte for byte |
-| `hardware` | The hardware runs: 23 syntheses, a gate-level simulation, clock cycles, switching activity, 12 routed blocks, the crossbar experiment | Yosys, nextpnr, Icarus Verilog, a C compiler | 139 | 87&nbsp;min | 125 byte for byte, 14 the same content |
-| `recordings` | The experiments on public recordings: fetched, checked, cut and evaluated, and the Verilog on the excerpts | 1 GB of downloads, Verilator, g++ | 53 | 17&nbsp;min | 53 byte for byte |
-| `tests` | The unit tests, both checks of the Verilog and the smoke test, on the files that were just written | Python; Node.js for the browser's estimator |  | 2&nbsp;min | passed |
-| `paper` | What was read from the article: its tables and the lines of Fig. 17, and a second, independent reading of all ten tables | the PDF of the article (`--pdf`), pdfplumber, PyMuPDF | 7 | 19&nbsp;s | 7 byte for byte |
+| `model` | Everything that Python computes and draws: Verilog constants, test vectors, the synthetic data set, experiments, figures, tables in the documents, the interactive page | Python | 325 | 6&nbsp;min | 160 byte for byte, 165 the same content |
+| `verilog` | The Verilog in simulation: nine testbenches in two simulators, 25 configurations, 16 numbers of segments | Icarus Verilog, Verilator, g++ | 9 | 63&nbsp;min | 9 byte for byte |
+| `hardware` | The hardware runs: 23 syntheses, a gate-level simulation, clock cycles, switching activity, 12 routed blocks, the crossbar experiment | Yosys, nextpnr, Icarus Verilog, a C compiler | 139 | 2.1&nbsp;h | 125 byte for byte, 14 the same content |
+| `recordings` | The experiments on public recordings: fetched, checked, cut and evaluated, and the Verilog on the excerpts | 1 GB of downloads, Verilator, g++ | 53 | 23&nbsp;min | 52 byte for byte, 1 the same content |
+| `tests` | The unit tests, both checks of the Verilog and the smoke test, on the files that were just written | Python; Node.js for the browser's estimator |  | 3&nbsp;min | passed |
+| `paper` | What was read from the article: its tables and the lines of Fig. 17, and a second, independent reading of all ten tables | the PDF of the article (`--pdf`), pdfplumber, PyMuPDF | 7 | 2&nbsp;min | 7 byte for byte |
 <!-- /repro-table -->
 
 `reproduce/` fixes every version: the Ubuntu packages by the day of the archive, the Python packages by their checksums. GitHub repeats the part `model` on
@@ -969,7 +969,7 @@ Paper Fig. 32: EMG-1, Hamming window: bispectrum phase
 
 **Status.** Everything below is repeated by GitHub Actions on every push, except where it says so.
 
-* **Python model**: 1021 tests, with the oldest and the newest versions of numpy, scipy and matplotlib and with the packages of Ubuntu 24.04.
+* **Python model**: 1022 tests, with the oldest and the newest versions of numpy, scipy and matplotlib and with the packages of Ubuntu 24.04.
 * **Verilog in simulation**: `make -C sim all` compiles it with Icarus Verilog (`iverilog -g2005 -Wall`) and runs nine self-checking testbenches,
   which match the golden vectors of the model bit for bit: six for the estimator (rotator 9216 vectors, butterfly 2048, squarer 1024, FFT 4 chunks,
   PSD 1024 bins, bispectrum 32 x 32 bins) and three for the Model Composer pack. The inputs of the top levels end in full-scale, hard-clipped
@@ -1093,7 +1093,7 @@ python/btpsd/        models: fixedpoint, windows, fdfilter, reference (Welch), c
                      Tables 1 and 2), crunet (the network of Fig. 17 as a netlist); recordings (readers for the public
                      recordings), recstudy (what is read from their spectra); analysis, files, picture, cli (the call `analyse`
                      and the command `btpsd` for signals of your own); compare (when two generated files count as the same)
-python/tests/        1021 tests: model, RTL transliteration, structure of the Verilog, simulation results, figure data,
+python/tests/        1022 tests: model, RTL transliteration, structure of the Verilog, simulation results, figure data,
                      configuration matrix, Model Composer pack and its guide, smoke test, the README's large plots,
                      the hardware runs, the higher-order spectra and the synthetic data set, the licence and the citation,
                      Figs. 3 and 17 and Tables 1, 2 and 6 of the paper with their guide, the recorded signals, the JavaScript
