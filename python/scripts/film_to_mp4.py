@@ -29,7 +29,11 @@ def main(argv=None) -> int:
     high = 2 * round(a.width * h / w / 2)
     part = a.mp4.with_name(a.mp4.stem + ".part.mp4")
     encode = ["ffmpeg", "-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", str(a.fps), "-c:v", "mjpeg", "-i", "-",
-              "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(part)]
+              # screenshots are BT.601, players expect BT.709: convert, and say so in the file
+              "-vf", "scale=in_range=full:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709"
+              ":flags=accurate_rnd+full_chroma_int+full_chroma_inp+bicubic,format=yuv420p",
+              "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
+              "-c:v", "libx264", "-preset", "medium", "-tune", "animation", "-crf", "23", "-movflags", "+faststart", str(part)]
     with sync_playwright() as p, subprocess.Popen(encode, stdin=subprocess.PIPE) as ffmpeg:
         browser = p.chromium.launch()
         page = browser.new_page(viewport={"width": a.width, "height": high})
