@@ -150,7 +150,8 @@ def main() -> None:
     squares(D, 91.0, files)
     legend(D, 44.2, n)
     D.card(1.5, 1.5, W - 3.0, 38.5)
-    D.panel(3.6, 36.6, "(c)", f"How long the parts take, one piece per step ({r['machine']['cores']} processors)", fs=10.0)
+    busy = f", up to {r['at_once']} parts at the same time" if r.get("at_once", 1) > 1 else ""
+    D.panel(3.6, 36.6, "(c)", f"How long the parts took, one piece per step ({r['machine']['cores']} processors{busy})", fs=10.0)
     times(D, 19.0, 33.0, 70.0, r)
     D.save(FIGS / "reproduction")
 
