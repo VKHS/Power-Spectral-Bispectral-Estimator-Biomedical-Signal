@@ -65,6 +65,7 @@ def facts() -> dict[str, int]:
         "reproduced": len(again["files"]),
         "fixed": len([p for p in E.locked() if p != "colorama"]) + len(json.loads(E.FACTS.read_text(encoding="utf-8"))["programs"]),
         "guides": len([p for p in (ROOT / "docs").glob("*.md") if p.name != "README.md"]),
+        "films": len(list((ROOT / "docs" / "films").glob("*_light.svg"))),
     }
 
 
@@ -91,7 +92,7 @@ def tags(f: dict[str, int]) -> list[Tag]:
         Tag("vectors", str(f["vectors"]), "vector files", "Golden vectors", ("inputs and expected words of every block", "for your own simulator or board"), "sim/vectors/", "aqua"),
         Tag("smoke", str(f["smoke"]), "checks, one command", "Smoke test", ("make smoke: sources, models, data sets,", "the paper's tables, testbenches, figures"), "python/btpsd/smoke.py", "red"),
         Tag("figures", str(f["sheets"]), "figure sheets", "Figures", (f"PNG and SVG, and {f['panels']} large single plots;", f"the paper's {f['paper_figures']} figures with their counterparts"), "docs/figures/", "magenta"),
-        Tag("guides", str(f["guides"]), "guides", "Explanations", ("the FFT, the estimator, the trispectrum,", "hardware, recordings, notes on the paper"), "docs/", "blue"),
+        Tag("guides", str(f["guides"]), "guides", "Explanations", (f"{f['films']} films; the FFT, the estimator, the", "trispectrum, hardware, recordings, the paper"), "docs/", "blue"),
         Tag("results", str(f["tables"]), "result tables", "Results with provenance", ("CSV files with versions and SHA-256;", "the model's are computed again on every push"), "results/", "aqua"),
     ]
 

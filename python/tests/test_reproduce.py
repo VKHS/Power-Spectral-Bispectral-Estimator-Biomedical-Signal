@@ -67,6 +67,8 @@ def test_the_steps_can_be_run():
             assert c[0] == "make" or c[1] == "-m" or (ROOT / c[1]).is_file(), c
     assert _steps.select(["all"]) == [s for s in STEPS if s.part in ALL] and _steps.select(["all", "paper"]) == list(STEPS)
     assert [s.name for s in STEPS if s.part != "tests" and (s.files or s.blocks) and s.part in ALL][-1] == "reproduction guide"  # it counts all files
+    order = [s.name for s in STEPS]
+    assert max(order.index(n) for n in ("films", "large plots", "vectors", "higher orders")) < order.index("tags")  # the tags count what these steps write
     with pytest.raises(ValueError, match="unknown part nonsense"):
         _steps.select(["model", "nonsense"])
 
@@ -174,6 +176,24 @@ def test_parts_that_ran_apart_make_one_report(small, tmp_path, capsys):
     assert both["parts"] == ["model", "hardware"] and len(both["files"]) == 3 and both["seconds"] == pytest.approx(2 * good["seconds"], abs=0.11)
     assert "3 generated files, 3 identical" in capsys.readouterr().out
     assert both["runs"] == 2 and "in 2 runs of the same commit" in (tmp_path / "both" / "report.md").read_text(encoding="utf-8")
+
+
+def test_a_report_says_when_its_runs_slowed_each_other_down(small, tmp_path, monkeypatch, capsys):
+    _, _, good, _ = small()
+    def merged(started, *seconds):  # noqa: E306
+        paths = [tmp_path / f"{i}.json" for i in range(len(started))]
+        for p, t, s in zip(paths, started, seconds):
+            p.write_text(json.dumps(dict(good, started=f"2026-12-25 {t} UTC", seconds=s)), encoding="utf-8")
+        R.main(["--merge", *map(str, paths), "--out", str(tmp_path / "all")])
+        return json.loads((tmp_path / "all" / "report.json").read_text(encoding="utf-8"))["at_once"], (tmp_path / "all" / "report.md").read_text(encoding="utf-8")
+
+    monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
+    n, text = merged(("10:20", "10:30", "11:50"), 8000, 3000, 60)  # the last one begins when the second one has ended
+    assert n == 2 and "in 3 runs of the same commit, up to 2 at the same time on" in text and "so that each took longer than alone; the duration is their sum" in text
+    n, text = merged(("10:20", "10:30"), 500, 3000)
+    assert n == 1 and "at the same time" not in text and "in 2 runs of the same commit; the duration is their sum" in text
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")  # there every part has a machine of its own
+    assert merged(("10:20", "10:30"), 8000, 3000)[0] == 1
 
 
 def test_a_report_can_be_kept_as_the_one_of_the_guide(small):

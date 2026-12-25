@@ -18,6 +18,9 @@ Earlier sheets that draw the same machine from other angles: `fig02` (loop), `fi
 `python/tests/test_fft_study.py` and `python/tests/test_fft_sheets.py` tie the numbers and structures printed on the
 sheets to the model and to the Verilog.
 
+The film [Inside the FFT](FILMS.md#1-inside-the-fft) shows all of this in motion: the load, one butterfly in its 12 clock cycles, the three passes, the
+spectrum.
+
 ---
 
 ## 1. The transform and why three passes are enough

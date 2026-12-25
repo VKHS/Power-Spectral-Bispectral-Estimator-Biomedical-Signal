@@ -25,6 +25,7 @@ The exit status is 0 if everything came out again, or was taken over by ``--upda
 from __future__ import annotations
 
 import argparse
+import calendar
 import json
 import os
 import re
@@ -247,7 +248,10 @@ def markdown(r: dict) -> str:
 
 def several_runs(r: dict) -> str:
     """How a report came about that ``--merge`` made of several."""
-    return f"; in {r['runs']} runs of the same commit, the duration is their sum" if r.get("runs", 1) > 1 else ""
+    if r.get("runs", 1) == 1:
+        return ""
+    busy = f", up to {r['at_once']} at the same time on {r['machine']['cores']} processors, so that each took longer than alone" if r.get("at_once", 1) > 1 else ""
+    return f"; in {r['runs']} runs of the same commit{busy}; the duration is their sum"
 
 
 def headline(r: dict) -> str:
@@ -262,6 +266,14 @@ def headline(r: dict) -> str:
     return f"Not reproduced: {r['errors'][0]}."
 
 
+def at_once(reports: list[dict]) -> int:
+    """How many of the runs overlapped, at most.  On GitHub every part has a machine of its own, so they do not slow each other down."""
+    if os.environ.get("GITHUB_ACTIONS"):
+        return 1
+    spans = [(t := calendar.timegm(time.strptime(r["started"], "%Y-%m-%d %H:%M UTC")), t + r["seconds"]) for r in reports]
+    return max(sum(a <= start < b for a, b in spans) for start, _ in spans)
+
+
 def merge(reports: list[dict]) -> dict:
     """One report of parts that ran apart, for example on five machines of GitHub."""
     order = {s.name: i for i, s in enumerate(STEPS)}
@@ -272,7 +284,7 @@ def merge(reports: list[dict]) -> dict:
     for r in reports:  # a difference on any of the machines counts
         rows.update({e["name"]: e for e in r["environment"] if not e["same"]})
     out = dict(result=one([r["result"] for r in reports], "different"), commit=one([r["commit"] for r in reports], ""),
-               runs=sum(r.get("runs", 1) for r in reports), local_changes=any(r["local_changes"] for r in reports), started=min(r["started"] for r in reports),
+               runs=sum(r.get("runs", 1) for r in reports), at_once=at_once(reports), local_changes=any(r["local_changes"] for r in reports), started=min(r["started"] for r in reports),
                seconds=round(sum(r["seconds"] for r in reports), 1), parts=[p for p in PARTS if any(p in r["parts"] for r in reports)],
                frozen=all(r["frozen"] for r in reports),
                machine=dict(system=one([m["system"] for m in machines], "several systems"), processor="; ".join(dict.fromkeys(m["processor"] for m in machines)),
