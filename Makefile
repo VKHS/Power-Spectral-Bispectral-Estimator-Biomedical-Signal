@@ -10,7 +10,7 @@ IMAGE ?= btpsd-reproduce
 # BUILD=no takes the image that Docker already has (docker load), instead of building it
 BUILD ?= yes
 
-.PHONY: help reproduce container reproduce-container test lint strict smoke sim traces verilator matrix segments vectors experiments figures demo compare check hw hw-synth hw-pnr hw-gatesim hw-cycles hw-activity hw-xbar hos synthetic recordings recordings-fetch recordings-check
+.PHONY: help reproduce container reproduce-container test lint strict smoke sim traces verilator matrix segments vectors experiments figures films demo compare check hw hw-synth hw-pnr hw-gatesim hw-cycles hw-activity hw-xbar hos synthetic recordings recordings-fetch recordings-check
 
 help:
 	@echo "reproduce    computes and draws everything again in a clean copy and compares it with the stored files, file by file (PARTS=model: about six minutes;"
@@ -28,6 +28,7 @@ help:
 	@echo "vectors      regenerate rtl/cru_rom.v, rtl/btpsd_consts.vh, sim/vectors/*, the generated files of modelcomposer/ and the ROM tables in data/"
 	@echo "experiments  regenerate results/*.csv (about half a minute)"
 	@echo "figures      regenerate docs/figures/* (63 sheets; fig19, fig20, fig23, fig31, fig32 to fig36 and fig38 to fig63 read results/ or data/), the README's large single plots and tags"
+	@echo "films        the four films docs/films/*.svg and the moving picture at the top of the README (about half a minute)"
 	@echo "demo         the interactive page docs/demo/index.html from web/ and data/recordings"
 	@echo "compare      are the files that you have just generated here what the commit holds (after vectors synthetic experiments hos figures)"
 	@echo "check        test + lint"
@@ -124,9 +125,14 @@ figures:
 	$(PY) python/scripts/make_recording_tables.py
 	$(PY) python/scripts/make_reproduce_figure.py
 	$(PY) python/scripts/make_reproduce_tables.py
-	$(PY) python/scripts/make_tags.py
 	$(PY) python/scripts/make_hero.py
+	$(PY) python/scripts/make_films.py
+	$(PY) python/scripts/make_tags.py
 	$(PY) python/scripts/make_demo.py
+
+films:
+	$(PY) python/scripts/make_hero.py
+	$(PY) python/scripts/make_films.py
 
 demo:
 	$(PY) python/scripts/make_demo.py
