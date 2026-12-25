@@ -30,7 +30,7 @@ def test_the_picture_shows_what_the_model_gives():
         assert a == b, "run python python/scripts/make_hero.py"  # the same drawing; the last digits may differ
         x, y = (np.array(re.findall(r"-?\d+(?:\.\d+)?", v), dtype=float) for v in (old, new))
         assert np.max(np.abs(x - y)) <= 0.11
-        assert len(new) < 400_000 and "prefers-reduced-motion" in new and 'role="img"' in new and "<text" not in new
+        assert len(new) < 700_000 and "prefers-reduced-motion" in new and 'role="img"' in new and "<text" not in new
         assert not re.search(r"(href|src)=\"(?!#)|url\((?!#)|<script", new)  # nothing from elsewhere, no program
 
 

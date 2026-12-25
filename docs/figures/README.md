@@ -146,8 +146,9 @@ the printed tables.
 
 The large tags at the top of the README (`tags/`) are drawn by `make_tags.py`, which counts every number on them from the files of the repository.
 
-The moving picture above them (`hero_light.svg`, `hero_dark.svg`) is drawn by `make_hero.py`: four signals, their power spectra in 12-bit words and in
-double precision, and the squared bicoherence of the 12-bit words above the 1 % level of noise, all computed by the model when the picture is drawn.
+The moving picture above them (`hero_light.svg`, `hero_dark.svg`) is drawn by `make_hero.py`: seven scenes with their power spectra in 12-bit words and in
+double precision, the squared bicoherence of the 12-bit words above the 1 % level of noise (0.01 % with the four waves), and for the last three the trispectrum in
+space, all computed by the model when the picture is drawn. The four films (`docs/films/`) are drawn by `make_films.py` and explained in [FILMS.md](../FILMS.md).
 `social_preview.png` is its still version for links to the repository (`make_hero.py --card`).
 
 The figure of the reproduction guide (`reproduction.svg`, `reproduction.png`) is drawn by `make_reproduce_figure.py` from the list of all steps
